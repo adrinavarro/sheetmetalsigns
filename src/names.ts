@@ -3,9 +3,14 @@ export type Sign = {
   name2?: string
   block?: string | number
   arrow?: 'left' | 'right'
+  outer?: 'left' | 'right'
   suffixDirection?: string
   district?: string | number
   range?: { from: string | number; to: string | number }
+}
+
+export function outerRight(sign: Sign) {
+  return (sign.outer ?? sign.arrow) === 'right'
 }
 
 const cities = {
@@ -25,10 +30,15 @@ const cities = {
 export type StyleId = keyof typeof cities
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
 
+const countries: Record<StyleId, string> = {
+  'san-francisco': 'us', 'new-york': 'us', 'los-angeles': 'us', 'new-orleans': 'us',
+  chicago: 'us', waikiki: 'us', london: 'gb', korea: 'kr', paris: 'fr', berlin: 'de',
+  tokyo: 'jp', 'hong-kong': 'hk',
+}
+
 // South, west, north, east. These are lookup hints, not municipal boundaries.
 const boxes: Partial<Record<StyleId, [number, number, number, number]>> = {
   'san-francisco': [37.707, -122.52, 37.834, -122.35],
-  'new-york': [40.49, -74.26, 40.92, -73.7],
   'los-angeles': [33.70, -118.67, 34.34, -118.15],
   london: [51.28, -0.51, 51.69, 0.34],
   korea: [33.1, 126.1, 38.62, 129.7],
@@ -38,6 +48,18 @@ const boxes: Partial<Record<StyleId, [number, number, number, number]>> = {
   'hong-kong': [22.15, 113.82, 22.56, 114.44],
   chicago: [41.64, -87.95, 42.03, -87.52],
 }
+
+// Follow the Hudson past Manhattan; keep Staten Island separate across the harbour.
+const newYork = [
+  [40.698,-74.023], [40.750,-74.011], [40.805,-73.982], [40.883,-73.929],
+  [40.915,-73.910], [40.882,-73.782], [40.838,-73.765], [40.805,-73.790],
+  [40.755,-73.700], [40.725,-73.730], [40.650,-73.725], [40.611,-73.765],
+  [40.592,-73.740], [40.540,-73.945], [40.570,-74.015], [40.640,-74.045],
+]
+const statenIsland = [
+  [40.496,-74.256], [40.550,-74.248], [40.640,-74.205], [40.650,-74.085],
+  [40.603,-74.047], [40.545,-74.118], [40.500,-74.222],
+]
 
 // Canal, Rampart, Esplanade and the bend of the Mississippi.
 const quarter = [
@@ -65,12 +87,12 @@ function key(text = '') {
     .toLowerCase().replace(/[-_,.\s]+/g, ' ').trim()
 }
 
-export function styleFor({ city, country, lat, lon }: Location): StyleId | undefined {
-  const place = key(city)
-  if (['kr', 'kor', 'korea', 'south korea', 'republic of korea', '대한민국'].includes(key(country))) return 'korea'
+function localStyle(place: string, lat?: number, lon?: number): StyleId | undefined {
   if (lat !== undefined && lon !== undefined) {
     if (inside(lat, lon, quarter)) return 'new-orleans'
     if (inside(lat, lon, waikiki)) return 'waikiki'
+    if (inside(lat, lon, newYork) || inside(lat, lon, statenIsland)) return 'new-york'
+    if (cities['new-york'].includes(place)) return
     if (['new orleans', 'nola', 'honolulu', ...cities['new-orleans'], ...cities.waikiki].includes(place)) return
     for (const id of Object.keys(boxes) as StyleId[]) {
       const [s, w, n, e] = boxes[id]!
@@ -78,6 +100,16 @@ export function styleFor({ city, country, lat, lon }: Location): StyleId | undef
     }
   }
   return (Object.keys(cities) as StyleId[]).find(id => cities[id].includes(place))
+}
+
+export function styleFor({ city, country, lat, lon }: Location): StyleId | undefined {
+  const id = localStyle(key(city), lat, lon)
+  const code = key(country)
+  if (!code) return id
+  if (['kr', 'kor', 'korea', 'south korea', 'republic of korea', '대한민국'].includes(code)) {
+    return !id || id === 'korea' ? 'korea' : undefined
+  }
+  return id && countries[id] === code ? id : undefined
 }
 
 const directions: Record<string, string> = { NORTH: 'N', SOUTH: 'S', EAST: 'E', WEST: 'W' }
@@ -96,7 +128,8 @@ export function abbreviate(style: StyleId, input: string) {
     const words = name.split(' ')
     const last = words[words.length - 1].toUpperCase().replace(/\.$/, '')
     const type = Object.entries(endings).find(([, list]) => list.includes(last))?.[0]
-    if (words.length > 1 && type && (style !== 'new-orleans' || type === 'ST')) {
+    const quarterType = type === 'ST' || (type === 'AVE' && /^(Orleans|Ursulines) /i.test(name))
+    if (words.length > 1 && type && (style !== 'new-orleans' || quarterType)) {
       words.pop()
       suffix = type
     }
@@ -133,7 +166,7 @@ export function abbreviate(style: StyleId, input: string) {
       if (name === name.toUpperCase() || name === name.toLowerCase()) {
         name = name.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase())
       }
-      name = name.replace(/^(?:st\.?|saint) /i, 'St. ')
+      name = name.replace(/^(?:st\.?|saint) /i, 'St. ').replace(/^(?:gov\.?|governor) Nicholls$/i, 'Gov. Nicholls')
       suffix = ''
       break
     case 'paris':
@@ -144,6 +177,24 @@ export function abbreviate(style: StyleId, input: string) {
 }
 
 export const frenchNames = new Map([
+  ['barracks', { name: 'Rue du Quartier', source: 'https://vcs.hnoc.org/property_info.php?lot=22867' }],
+  ['bienville', { name: 'Rue Bienville', source: 'https://vcs.hnoc.org/property_info.php?lot=11254' }],
+  ['bourbon', { name: 'Rue Bourbon', source: 'https://commons.wikimedia.org/wiki/File:Rue_Bourbon_street.jpg' }],
+  ['burgundy', { name: 'Rue Bourgogne', source: 'https://vcs.hnoc.org/property_info.php?lot=19101' }],
+  ['canal', { name: 'Rue du Canal', source: 'https://en.wikipedia.org/wiki/Canal_Street,_New_Orleans' }],
   ['chartres', { name: 'Rue de Chartres', source: 'https://vcs.hnoc.org/property_info.php?lot=18488' }],
+  ['conti', { name: 'Rue Conti', source: 'https://vcs.hnoc.org/property_info.php?lot=11263-01' }],
+  ['dauphine', { name: 'Rue Dauphine', source: 'https://vcs.hnoc.org/property_info.php?lot=18885' }],
+  ['decatur', { name: 'Rue de la Levée', source: 'https://vcs.hnoc.org/property_info.php?lot=18432' }],
+  ['dumaine', { name: 'Rue Dumaine', source: 'https://vcs.hnoc.org/property_info.php?lot=18589' }],
+  ['gov. nicholls', { name: 'Rue de l’Hôpital', source: 'https://vcs.hnoc.org/property_info.php?lot=23155-30' }],
+  ['iberville', { name: 'Rue de la Douane', source: 'https://vcs.hnoc.org/property_info.php?lot=11535' }],
+  ['orleans', { name: 'Rue d’Orléans', source: 'https://vcs.hnoc.org/property_info.php?lot=18916' }],
+  ['royal', { name: 'Rue Royale', source: 'https://vcs.hnoc.org/property_info.php?lot=11263-01' }],
   ['st. ann', { name: 'Rue Ste. Anne', source: 'https://vcs.hnoc.org/property_info.php?cotpage=2&lot=18519' }],
+  ['st. louis', { name: 'Rue St. Louis', source: 'https://vcs.hnoc.org/property_info.php?lot=18707' }],
+  ['st. peter', { name: 'Rue St. Pierre', source: 'https://vcs.hnoc.org/property_info.php?lot=18673' }],
+  ['st. philip', { name: 'Rue St. Philippe', source: 'https://vcs.hnoc.org/property_info.php?lot=22928-01' }],
+  ['toulouse', { name: 'Rue Toulouse', source: 'https://vcs.hnoc.org/property_info.php?lot=19021' }],
+  ['ursulines', { name: 'Rue des Ursulines', source: 'https://vcs.hnoc.org/property_info.php?lot=22981' }],
 ])

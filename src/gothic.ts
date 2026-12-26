@@ -34,14 +34,19 @@ type Letters = NonNullable<ReturnType<typeof letters>>
 function span(ch: string, k: number, s: number) {
   if ("I'il.".includes(ch)) return s
   if (ch === ' ') return widths[ch] * k
-  const min = 'Wwm'.includes(ch) ? 5.3 : ch === 'M' ? 4.5 : '1j-rtf'.includes(ch) ? 1.9 : 2.95
+  const min = 'Wwm'.includes(ch) ? 5 : ch === 'M' ? 4.5 : '1j-rtf'.includes(ch) ? 1.9 :
+    'EFLT'.includes(ch) ? 2.5 : 2.95
   return Math.max(min * s, widths[ch] * k)
 }
 
 function layout(chars: Letters, k: number, s: number, gap: number) {
   let width = 0
   const positions = chars.map(({ ch, mark }, i) => {
-    if (i) width += gap * ((sides[chars[i - 1].ch] ?? 1) + (sides[ch] ?? 1)) / 2
+    if (i) {
+      // Optical side bearings stay put when extra tracking fills a stock blank.
+      const bearing = ((sides[chars[i - 1].ch] ?? 1) + (sides[ch] ?? 1)) / 2
+      width += gap - Math.min(gap,.16)*(1-bearing)
+    }
     const x = width
     const w = Math.max(span(ch, k, s), mark ? .32 : 0)
     width += w
@@ -205,7 +210,7 @@ export function gothic(text: string, cap: number, k: number, stroke: number, gap
   if (room !== undefined) {
     const limit = room/cap
     while (k > .78 && at(k,gap).width > limit) k = Math.max(.78,k-.02)
-    while (gap < .32 && at(k,gap+.005).width <= limit) gap += .005
+    while (gap < .34 && at(k,gap+.005).width <= limit) gap += .005
   }
   const { width, positions } = at(k,gap)
   const glyphs = positions.map(g => ({ ...g, ...glyph(g.ch,g.w,stroke,g.mark) }))

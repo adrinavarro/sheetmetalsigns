@@ -1,7 +1,7 @@
 import { drawing, panel, path, polygon, put, rect, type Drawing, type Point } from './drawing.js'
 import { label } from './fonts.js'
 import { gothic } from './gothic.js'
-import { abbreviate, frenchNames, type Sign } from './names.js'
+import { abbreviate, frenchNames, outerRight, type Sign } from './names.js'
 
 const black = '#191a1c', white = '#f3f3ee', green = '#0c593c'
 
@@ -15,24 +15,26 @@ export function sanFrancisco(sign: Sign) {
   const count = Array.from(name).length
   const stock = count <= 5 ? .61 : count <= 8 ? .76 : .91
   const blank = stock * 92/.15
-  const run = gothic(name,54,1.32,.143,.165,blank-103)
-  const block = gothic(String(sign.block ?? ''),26,1.04,.136,.16)
-  const pw = block.width+(sign.arrow ? 72 : 26)
+  const cap = 49
+  const run = gothic(name,cap,1.24,.16,.20,blank*.75)
+  const block = gothic(String(sign.block ?? ''),30,1.24,.15,.135)
+  const pw = block.width+(sign.arrow ? 68 : 28)
   // For exceptional names, extend the metal rather than crush the counters.
-  const w = Math.max(blank,run.width+44,pw+52)
-  const top = block.width ? 44 : 0
+  const w = Math.max(blank,run.width+44,pw*2+1)
+  const top = block.width ? 49 : 0
   const d = drawing(w,92,.15,top)
   if (top) {
     const right = sign.arrow === 'right'
-    const x = !sign.arrow ? (w-pw)/2 : right ? w-pw-26 : 26
-    panel(d,'#f1f1eb',4,{ x, y: 0, width: pw, height: 44 })
-    rect(d,x+3.5,3.5,pw-7,37,3,black,2)
-    put(d,block,x+(sign.arrow === 'left' ? pw-block.width-13 : 13),35,black)
-    if (sign.arrow) arrow(d,right ? x+pw-44 : x+12,22,right,black)
+    const inset = Math.min(.31*w,.45*(w-pw))
+    const x = !sign.arrow ? (w-pw)/2 : right ? w-pw-inset : inset
+    panel(d,'#f1f1eb',3,{ x, y: 0, width: pw, height: top })
+    rect(d,x+3.5,3.5,pw-7,top-7,3,black,2)
+    put(d,block,x+(sign.arrow === 'left' ? 54 : 14),39.5,black)
+    if (sign.arrow) arrow(d,right ? x+pw-46 : x+14,top/2,right,black)
   }
-  panel(d,white,4)
-  rect(d,6,top+6,w-12,80,4,black,2.7)
-  put(d,run,w/2,top+73,black,'center')
+  panel(d,white,3)
+  rect(d,5,top+5,w-10,82,3,black,3.3)
+  put(d,run,w/2,top+(92+cap)/2,black,'center')
   return d
 }
 
@@ -54,19 +56,20 @@ export function newYork(sign: Sign) {
 
 export function losAngeles(sign: Sign) {
   const { name, suffix } = abbreviate('los-angeles',sign.name)
+  const right = outerRight(sign)
   const cap = /\p{M}/u.test(name.normalize('NFD')) ? 32 : 36
-  const main = gothic(name,cap,1.07,.122*36/cap,.13)
-  const end = gothic(suffix,36,1.04,.117,.12)
+  const main = gothic(name,cap,1.07,.135*36/cap,.13)
+  const end = gothic(suffix,36,1.04,.135,.12)
   const number = sign.block == null ? '' : [sign.block,sign.suffixDirection].filter(v => v != null).join(' ')
   const block = gothic(number,22,.99,.135,.15)
   const w = Math.max(236,main.width+end.width+84,block.width+48)
   const d = drawing(w,88,.32)
-  polygon(d,[[0,0],[w,0],[w,88],[12,88]],'#1c3690',true)
-  path(d,`M4.6 4H${w-4}V84H15.5Z`,'#fff',2)
+  polygon(d,[[0,0],[w,0],[right ? w-12 : w,88],[right ? 0 : 12,88]],'#1c3690',true)
+  path(d,right ? `M4 4H${w-4.6}L${w-15.5} 84H4Z` : `M4.6 4H${w-4}V84H15.5Z`,'#fff',2)
   const baseline = number ? 47 : 59
-  put(d,main,21,baseline)
-  put(d,end,w-15,baseline,'#fff','right')
-  put(d,block,w-15,79,'#fff','right')
+  put(d,main,right ? 15 : 21,baseline)
+  put(d,end,w-(right ? 21 : 15),baseline,'#fff','right')
+  put(d,block,w-(right ? 26 : 15),79,'#fff','right')
   return d
 }
 

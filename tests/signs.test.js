@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { examples } from '../demo/signs.js'
 import { abbreviate, fontsFor, measure, styleFor, toSVG } from '../src/index.ts'
-import { sanFrancisco } from '../src/america.ts'
+import { losAngeles, sanFrancisco } from '../src/america.ts'
+import { hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
 describe('local naming', () => {
@@ -36,6 +37,15 @@ describe('local naming', () => {
     expect(toSVG('new-orleans',{name:'Unknown Street'})).not.toContain('Rue')
     expect(toSVG('new-orleans',{name:'Unknown',name2:'My translation'})).toContain('My translation')
   })
+
+  it('recognises Quarter street titles, including saints, avenues and the governor', () => {
+    for (const [name,tab] of [
+      ['Bourbon Street','Rue Bourbon'], ['Royal St.','Rue Royale'], ['Saint Peter Street','Rue St. Pierre'],
+      ['Governor Nicholls Street','Rue de l’Hôpital'], ['GOV. NICHOLLS','Rue de l’Hôpital'],
+      ['Ursulines Avenue','Rue des Ursulines'], ['Orleans Ave','Rue d’Orléans'],
+    ]) expect(toSVG('new-orleans',{name})).toContain(`>${tab}</text>`)
+    expect(toSVG('new-orleans',{name:'Royal Street',name2:'Custom'})).not.toContain('Rue Royale')
+  })
 })
 
 describe('style lookup', () => {
@@ -60,6 +70,34 @@ describe('style lookup', () => {
     expect(styleFor({lat:35.68,lon:139.76})).toBe('tokyo')
     expect(styleFor({city:'Sydney'})).toBeUndefined()
   })
+
+  it('checks the country for city names, boxes and neighbourhood polygons', () => {
+    for (const [city,country,id] of [
+      ['Chicago','Us','chicago'], ['London','gb','london'], ['Paris','FR','paris'],
+      ['Berlin','dE','berlin'], ['Tokyo','jp','tokyo'], ['Kowloon','hk','hong-kong'],
+      ['Busan','Kr','korea'], ['Waikiki','US','waikiki'],
+    ]) {
+      expect(styleFor({city,country})).toBe(id)
+      expect(styleFor({city,country:'CA'})).toBeUndefined()
+    }
+    expect(styleFor({city:'Shenzhen',country:'CN',lat:22.5431,lon:114.0579})).toBeUndefined()
+    expect(styleFor({country:'hK',lat:22.32,lon:114.17})).toBe('hong-kong')
+    expect(styleFor({country:'fr',lat:29.9575,lon:-90.063})).toBeUndefined()
+    expect(styleFor({country:'jp',lat:21.278,lon:-157.827})).toBeUndefined()
+    expect(styleFor({country:'KR'})).toBe('korea')
+  })
+
+  it('includes all five boroughs, but stops at the Hudson even with a New York city hint', () => {
+    for (const [lat,lon] of [[40.7128,-74.006],[40.6782,-73.9442],[40.7282,-73.7949],
+      [40.8448,-73.8648],[40.5795,-74.1502]]) {
+      expect(styleFor({lat,lon})).toBe('new-york')
+      expect(styleFor({lat,lon,country:'gb'})).toBeUndefined()
+    }
+    for (const [lat,lon] of [[40.7178,-74.0431],[40.744,-74.0324],[40.7357,-74.1724]]) {
+      expect(styleFor({lat,lon})).toBeUndefined()
+      expect(styleFor({lat,lon,city:'New York',country:'US'})).toBeUndefined()
+    }
+  })
 })
 
 describe('centre-line lettering', () => {
@@ -71,10 +109,47 @@ describe('centre-line lettering', () => {
     expect(gap(short)).toBeGreaterThan(gap(long))
     const pens = [...short,...long,...letters('The Embarcadero')].map(i => i.stroke*i.scale)
     expect(new Set(pens).size).toBe(1)
-    for (const [name,w] of [['Hyde',.61],['Lombard',.76],['Leavenworth',.91]]) {
+    for (const [name,w] of [['Hyde',.61],['Mason',.61],['Lombard',.76],['Leavenworth',.91]]) {
       const { plate } = measure('san-francisco',{name})
       expect(plate.width).toBeCloseTo(w)
       expect(plate.height).toBeCloseTo(.15)
+    }
+  })
+
+  it('keeps the SF cap near half-height with open tracking and generous margins', () => {
+    const d = sanFrancisco({name:'Lombard'})
+    const run = letters('Lombard')
+    const cap = run[0].scale
+    expect(cap/d.plate.height).toBeCloseTo(.5,1)
+    expect(run[0].stroke).toBeCloseTo(.16,2)
+    expect(run[0].x/d.width).toBeGreaterThan(.12)
+    expect(run[0].x/d.width).toBeLessThan(.20)
+    const gaps = run.slice(1).map((g,i) => (g.x-run[i].x)/cap-run[i].clip.width)
+    expect(Math.min(...gaps)).toBeGreaterThan(.27)
+    expect(Math.max(...gaps)).toBeLessThan(.35)
+    const long = letters('Leavenworth')
+    expect(long[7].clip.width).toBeLessThan(run[1].clip.width*.94) // O
+    expect(long[0].scale).toBe(cap)
+    const border = d.items.find(i => i.kind === 'rect' && i.stroke)
+    expect(border.stroke/cap).toBeCloseTo(.068,2)
+  })
+
+  it('sets a compact SF number plate against the top edge, inset from the indicated end', () => {
+    for (const arrow of ['left','right']) {
+      const d = sanFrancisco({name:'Lombard',block:1000,arrow})
+      const tab = d.items[0]
+      const inset = arrow === 'left' ? tab.x : d.width-tab.width-tab.x
+      expect(inset/d.width).toBeCloseTo(1/3,1)
+      expect(tab.width).toBeLessThan(d.width/2)
+      expect(tab.y+tab.height).toBe(d.plate.y)
+      const number = d.items.filter(i => i.clip && i.y<d.plate.y)
+      const last = number.at(-1)
+      const tip = d.items.find(i => i.kind === 'path' && !i.stroke)
+      const xs = [...tip.d.matchAll(/([\d.]+),/g)].map(m => Number(m[1]))
+      const gap = arrow === 'left' ? number[0].x-Math.max(...xs)
+        : Math.min(...xs)-last.x-last.clip.width*last.scale
+      expect(gap).toBeGreaterThan(0)
+      expect(gap).toBeLessThan(number[0].scale/3)
     }
   })
 
@@ -93,6 +168,42 @@ describe('centre-line lettering', () => {
       }
       expect(edge).toBeLessThan(d.width-8)
     }
+  })
+
+  describe('outer end', () => {
+    it.each([
+      ['los-angeles',losAngeles,{name:'Hollywood Boulevard',block:6700,suffixDirection:'W'}],
+      ['korea',korea,{name:'풍무로69번길',name2:'Pungmu-ro 69beon-gil'}],
+      ['tokyo',tokyo,{name:'永代通り',name2:'Eitai-dori Ave.'}],
+      ['hong-kong',hongKong,{name:'Hing Wah Street',name2:'興華街'}],
+    ])('%s reflects the metal or chevron, not the lettering', (id,layout,sign) => {
+      const left = layout({...sign,outer:'left'})
+      const right = layout({...sign,outer:'right'})
+      expect(right.width).toBe(left.width)
+      expect(right.height).toBe(left.height)
+      const edge = d => {
+        if (id !== 'hong-kong') return d.outline[0]
+        const chevron = d.items.find(i => i.kind === 'path')
+        return [...chevron.d.matchAll(/([\d.]+),([\d.]+)/g)].map(([,x,y]) => [+x,+y])
+      }
+      const points = xy => xy.map(([x,y]) => `${x.toFixed(4)},${y.toFixed(4)}`).sort()
+      expect(points(edge(right))).toEqual(points(edge(left).map(([x,y]) => [left.width-x,y])))
+      expect(points(edge(right))).not.toEqual(points(edge(left)))
+      const runs = d => d.items.filter(i => i.kind === 'text' || i.clip)
+        .map(i => [i.value ?? i.d,i.sx ?? i.scale,i.y])
+      expect(runs(right)).toEqual(runs(left))
+      expect(toSVG(id,sign)).toBe(toSVG(id,{...sign,outer:'left'}))
+      expect(toSVG(id,{...sign,arrow:'right'})).toBe(toSVG(id,{...sign,outer:'right'}))
+      expect(toSVG(id,{...sign,arrow:'right',outer:'left'})).toBe(toSVG(id,sign))
+    })
+
+    it('keeps the Korean range arrow independent of the cutout', () => {
+      const sign = {name:'세종대로',outer:'right',range:{from:86,to:1}}
+      const left = {...sign,arrow:'left'}, right = {...sign,arrow:'right'}
+      expect(measure('korea',left)).toEqual(measure('korea',right))
+      expect(toSVG('korea',left)).not.toBe(toSVG('korea',right))
+      expect(toSVG('korea',left)).toMatch(/>86<.*>1</)
+    })
   })
 
   it('has a complete lower case, with real descenders, and composes Latin accents', () => {

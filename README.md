@@ -32,17 +32,23 @@ faces registered separately.
 `styleFor({ city, country, lat, lon })` returns a style ID or `undefined`.
 The IDs are `san-francisco`, `new-york`, `los-angeles`, `london`,
 `new-orleans`, `korea`, `paris`, `berlin`, `tokyo`, `hong-kong`, `waikiki`
-and `chicago`. City boxes and neighbourhood polygons are approximate. Supply
-coordinates for New Orleans and Honolulu, or explicitly name the French
-Quarter or Waikīkī. Country `KR` selects Korea regardless of city.
+and `chicago`. City boxes and the polygons for New York, the French Quarter
+and Waikīkī are approximate. Supply coordinates for New Orleans and Honolulu,
+or explicitly name the neighbourhood. Country codes are case-insensitive
+(`US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
+a match. `KR` alone selects Korea.
 
 `Sign` requires `name`. Other fields are optional:
 
-- `name2`: romanisation, local script or French. Automatic French labels are
-  limited to [St. Ann](https://vcs.hnoc.org/property_info.php?cotpage=2&lot=18519)
-  and [Chartres](https://vcs.hnoc.org/property_info.php?lot=18488).
+- `name2`: romanisation, local script or French. In the French Quarter this
+  overrides the [sourced French names](src/names.ts). The list includes
+  historical names; individual modern plates may differ.
 - `block`: string or number; `arrow`: `'left'` or `'right'`; `suffixDirection`:
   e.g. `'W'` for a Los Angeles block.
+- `outer`: the end away from the pole, `'left'` or `'right'`. Switch it for
+  the back face of a Los Angeles, Korean, Tokyo or Hong Kong sign. It moves
+  the slant, point or chevron without reversing the lettering or Korean range
+  arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
 - `district`: London postcode district or Paris arrondissement number.
   `range: { from, to }` supplies the Korean address range.
 

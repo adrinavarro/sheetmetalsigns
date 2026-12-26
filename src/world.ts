@@ -1,6 +1,6 @@
 import { drawing, panel, polygon, put, rect, type Point } from './drawing.js'
 import { label } from './fonts.js'
-import { abbreviate, type Sign } from './names.js'
+import { abbreviate, outerRight, type Sign } from './names.js'
 
 export function london(sign: Sign) {
   const { name } = abbreviate('london',sign.name)
@@ -95,7 +95,7 @@ function pointed(width: number, h: number, right: boolean, korea: boolean) {
 }
 
 export function korea(sign: Sign) {
-  const right = sign.arrow === 'right'
+  const right = outerRight(sign)
   const main = label(sign.name,'Gothic A1',32,1,.01)
   const roman = label(sign.name2 ?? '','Overpass',20,.88)
   const from = label(String(sign.range?.from ?? ''),'Overpass',16,.94)
@@ -109,7 +109,7 @@ export function korea(sign: Sign) {
     put(d,from,x,41)
     put(d,to,x+from.width+28,41)
     const arrow: Point[] = [[0,0],[8,-8],[10,-6],[5,-1.6],[17,-1.6],[17,1.6],[5,1.6],[10,6],[8,8]]
-    polygon(d,arrow.map(([a,b]) => [x+from.width+5+(right ? 17-a : a),33+b]),'#fff')
+    polygon(d,arrow.map(([a,b]) => [x+from.width+5+(sign.arrow === 'right' ? 17-a : a),33+b]),'#fff')
   }
   put(d,main,end,roman.width ? 47 : 62,'#fff','right')
   put(d,roman,end,80,'#fff','right')
@@ -127,7 +127,7 @@ export function tokyo(sign: Sign) {
   const main = label(local,'Japanese',28)
   const lower = label(english,'Overpass',17,.85)
   const w = Math.max(310,main.width+76,lower.width+76)
-  const right = sign.arrow === 'right'
+  const right = outerRight(sign)
   const d = pointed(w,84,right,false)
   const x = w/2+(right ? -16 : 16)
   put(d,main,x,english ? 41 : 53,'#fff','center')
@@ -141,7 +141,7 @@ export function hongKong(sign: Sign) {
   const lower = label(local,'Chinese',26,1,.22)
   const w = Math.max(310,main.width+68,lower.width+68)
   const d = drawing(w,84,.3)
-  const right = sign.arrow === 'right'
+  const right = outerRight(sign)
   panel(d,'#f4f4f0',5)
   const corner = d.outline[0]
   const end = corner.filter(([x]) => x <= 5)

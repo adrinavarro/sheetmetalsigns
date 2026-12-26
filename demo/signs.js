@@ -4,7 +4,7 @@ export const examples = [
     { name: 'Leavenworth Street', block: 2300, arrow: 'right' },
     { name: 'Hyde Street', block: 2100, arrow: 'right' },
     { name: '19th Avenue' },
-    { name: 'Van Ness Avenue' },
+    { name: 'Mason Street' },
     { name: 'Geary Boulevard' },
   ]],
   ['new-york', 'New York', [
@@ -14,7 +14,7 @@ export const examples = [
   ]],
   ['los-angeles', 'Los Angeles', [
     { name: 'Hollywood Boulevard', block: 6700, suffixDirection: 'W' },
-    { name: 'Sepulveda Boulevard', block: 1100, suffixDirection: 'S' },
+    { name: 'Sepulveda Boulevard', block: 1100, suffixDirection: 'S', outer: 'right' },
     { name: 'Figueroa Street', block: 800, suffixDirection: 'S' },
   ]],
   ['london', 'London', [
@@ -29,7 +29,7 @@ export const examples = [
   ]],
   ['korea', 'Korea', [
     { name: '풍무로69번길', name2: 'Pungmu-ro 69beon-gil', range: { from: 86, to: 1 } },
-    { name: '세종대로', name2: 'Sejong-daero', arrow: 'right' },
+    { name: '세종대로', name2: 'Sejong-daero', outer: 'right' },
     { name: '올림픽로35가길', name2: 'Olympic-ro 35ga-gil' },
   ]],
   ['paris', 'Paris', [
@@ -44,12 +44,12 @@ export const examples = [
   ]],
   ['tokyo', 'Tokyo', [
     { name: '永代通り', name2: 'Eitai-dori Ave.' },
-    { name: '青山通り', name2: 'Aoyama-dori Ave.', arrow: 'right' },
+    { name: '青山通り', name2: 'Aoyama-dori Ave.', outer: 'right' },
     { name: '明治通り', name2: 'Meiji-dori Ave.' },
   ]],
   ['hong-kong', 'Hong Kong', [
     { name: 'Hing Wah Street', name2: '興華街' },
-    { name: 'Queen’s Road Central', name2: '皇后大道中', arrow: 'right' },
+    { name: 'Queen’s Road Central', name2: '皇后大道中', outer: 'right' },
     { name: 'Nathan Road', name2: '彌敦道' },
   ]],
   ['waikiki', 'Waikīkī', [
