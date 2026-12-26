@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sheetmetalsigns — Street name signs</title>
+  <style>
+    @font-face {
+      font-family: Overpass;
+      src: url('../fonts/overpass-latin-600-normal.woff2') format('woff2');
+      font-weight: 600;
+    }
+    * { box-sizing: border-box }
+    body { margin: 0; background: #d2e1eb; color: #182e40; font: 600 16px/1.3 Overpass, sans-serif }
+    header, main { width: min(100% - 9vw, 1350px); margin: auto }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 25px; flex-wrap: wrap; padding: 42px 0 35px }
+    h1, h2, p { margin: 0; font-weight: inherit }
+    h1 { display: flex; align-items: center; gap: .28em; font-size: clamp(31px, 4vw, 55px); letter-spacing: -.065em; line-height: 1.1 }
+    h1 svg { width: .96em; height: .96em; color: #155486 }
+    header p { margin-top: 8px; color: #41586a; font-size: 17px }
+    nav, fieldset { display: flex; gap: 12px; align-items: center }
+    fieldset { padding: 3px; margin: 0; gap: 0; border: 1px solid #8099ac; border-radius: 7px }
+    label { position: relative; cursor: pointer }
+    input { position: absolute; opacity: 0 }
+    label span, select { font: inherit; line-height: 1; font-size: 15px; color: inherit }
+    select { height: 42px; padding: 0 12px; background: transparent; border: 1px solid #8099ac; border-radius: 7px; cursor: pointer }
+    label span { display: block; min-width: 73px; padding: 11px 12px 8px; border-radius: 4px; text-align: center }
+    input:checked + span { color: #fff; background: #18384f }
+    input:focus-visible + span { outline: 3px solid #1864a1; outline-offset: 2px }
+    section { border-top: 1px solid #96afc1; padding: 16px 0 38px; scroll-margin-top: 12px }
+    h2 { font-size: 21px; letter-spacing: -.025em; margin: 0 0 25px }
+    h2 span { font: 13px ui-monospace, monospace; color: #47647b; margin-right: 14px; vertical-align: 2px }
+    .plates { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px 3vw; align-items: center }
+    .plate { display: grid; place-items: center; justify-self: center }
+    .plate > * { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 1px #15304442) drop-shadow(0 6px 6px #22405722) }
+    [role=alert] { color: #932136 }
+    @media (max-width: 860px) {
+      .plates { grid-template-columns: repeat(2,minmax(0,1fr)) }
+      header { padding: 28px 0 }
+      nav { flex-wrap: wrap }
+    }
+    @media (max-width: 590px) {
+      header, main { width: 88% }
+      header p { font-size: 15px }
+      nav { gap: 10px }
+      select { width: 132px }
+      .plates { grid-template-columns: minmax(0,1fr) }
+      h2 { margin-bottom: 22px }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><svg viewBox="0 0 48 48" aria-hidden="true">
+        <path fill="currentColor" d="M22 1h4v44h-4zM2 5h38l7 7-7 7H2zM1 29l7-7h38v14H8z"/>
+        <path stroke="#d2e1eb" stroke-width="3" d="M8 12h27M13 29h27"/>
+      </svg>sheetmetalsigns</h1>
+      <p>Street signs from twelve cities in TypeScript.</p>
+    </div>
+    <nav aria-label="Gallery controls">
+      <select aria-label="Jump to city"><option value="">Jump to city</option></select>
+      <fieldset aria-label="Renderer">
+        <label><input type="radio" name="renderer" value="svg" checked><span>SVG</span></label>
+        <label><input type="radio" name="renderer" value="canvas"><span>Canvas</span></label>
+      </fieldset>
+    </nav>
+  </header>
+  <main aria-busy="true"></main>
+  <script type="module">
+    import { draw, loadFonts, measure, toSVG } from '../dist/index.js'
+    import { examples } from './signs.js'
+
+    const gallery = document.querySelector('main')
+    const menu = document.querySelector('select')
+    const plates = []
+    for (const [i, [id, city, signs]] of examples.entries()) {
+      menu.add(new Option(city, id))
+      const section = document.createElement('section')
+      section.id = id
+      section.innerHTML = `<h2><span>${String(i+1).padStart(2,'0')}</span>${city}</h2><div class="plates"></div>`
+      for (const sign of signs) {
+        const box = document.createElement('div')
+        box.className = 'plate'
+        box.setAttribute('role', 'img')
+        box.setAttribute('aria-label', [sign.name, sign.name2, sign.block, sign.suffixDirection, sign.district].filter(Boolean).join(' '))
+        section.lastChild.append(box)
+        const { width, height, plate } = measure(id, sign)
+        const ideal = id === 'london' ? 390*width : (id === 'paris' ? 110 : 83)*width/plate.height
+        const limit = id === 'san-francisco' ? 100*width/.91 : 100
+        box.style.aspectRatio = `${width}/${height}`
+        box.style.width = `min(${limit}%, ${Math.min(140*width/height, ideal)}px)`
+        plates.push({ id, sign, box, width, height })
+      }
+      gallery.append(section)
+    }
+
+    menu.onchange = () => {
+      document.getElementById(menu.value)?.scrollIntoView()
+      menu.value = ''
+    }
+    function render() {
+      const mode = document.querySelector('input:checked').value
+      for (const { id, sign, box, width, height } of plates) {
+        if (mode === 'svg') {
+          box.innerHTML = toSVG(id, sign)
+        } else {
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.ceil(box.clientWidth * Math.max(2, devicePixelRatio))
+          canvas.height = Math.round(canvas.width * height / width)
+          draw(canvas.getContext('2d'), id, sign, canvas)
+          box.replaceChildren(canvas)
+        }
+      }
+      gallery.setAttribute('aria-busy','false')
+    }
+    try {
+      await Promise.all(plates.map(({ id, sign }) => loadFonts(id, sign, { base: new URL('../fonts/', import.meta.url) })))
+      render()
+      document.querySelector('fieldset').onchange = render
+    } catch (error) {
+      const note = document.createElement('p')
+      note.setAttribute('role', 'alert')
+      note.textContent = `Could not draw signs: ${error.message}`
+      gallery.prepend(note)
+      throw error
+    }
+  </script>
+</body>
+</html>
