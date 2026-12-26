@@ -154,6 +154,7 @@ export function abbreviate(style: StyleId, input: string) {
       break
     }
     case 'los-angeles':
+      name = name.replace(/^(North|South|East|West)(?= )/i, d => directions[d.toUpperCase()])
       if (suffix === 'BLVD') suffix = 'BL'
       if (suffix === 'AVE') suffix = 'AV'
       suffix = suffix.slice(0, 1) + suffix.slice(1).toLowerCase()

@@ -23,6 +23,7 @@ describe('local naming', () => {
     expect(abbreviate('new-york','5th Avenue')).toMatchObject({name:'5', suffix:'AV'})
     expect(abbreviate('new-york','Broadway').suffix).toBe('')
     expect(abbreviate('los-angeles','Hollywood Boulevard')).toMatchObject({name:'Hollywood', suffix:'Bl'})
+    expect(abbreviate('los-angeles','North Highland Avenue')).toMatchObject({name:'N Highland', suffix:'Av'})
     expect(abbreviate('waikiki','Kalākaua Ave.')).toMatchObject({name:'KALĀKAUA', suffix:'AV'})
     expect(abbreviate('chicago','North Michigan Avenue')).toEqual({name:'MICHIGAN',prefix:'N',suffix:'AVE'})
     expect(abbreviate('london','Oxford Street').name).toBe('OXFORD STREET')

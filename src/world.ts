@@ -25,7 +25,7 @@ export function london(sign: Sign) {
   const w = Math.max(first.width,end.width+extra)+48, h = last.width ? 117 : 72
   const d = drawing(w,h,h*.0024)
   panel(d,'#f7f7f4',6)
-  rect(d,.5,.5,w-1,h-1,5.5,'#bcbcb8',1)
+  rect(d,1,1,w-2,h-2,5,'#7c7c78',2.5)
   put(d,first,24,53,'#121214')
   if (last.width) put(d,last,24,h-19,'#121214')
   put(d,red,44+end.width,h-19,'#b3122e')
