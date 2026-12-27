@@ -73,6 +73,37 @@ export function losAngeles(sign: Sign) {
   return d
 }
 
+export function historicLA(sign: Sign) {
+  const { name, suffix } = abbreviate('los-angeles-historic',sign.name)
+  const main = gothic(name,36,1.03,.16,.13)
+  const end = gothic(suffix,36,.95,.16,.12)
+  const number = String(sign.block ?? '').trim().toUpperCase()
+  const direction = sign.suffixDirection?.trim().toUpperCase()
+  const address = number && direction ? `${number} ${direction}` : number
+  const block = gothic(address.replace(/([NSEW])$/, '$1.'),24,1.21,.16,.15)
+  const right = outerRight(sign)
+  const w = Math.max(198,main.width+end.width+(suffix ? 50 : 24),block.width+104)
+  const d = drawing(w,56,.2,0,number ? 34 : 0)
+  const edge: Point[] = [[0,0],[w,0],[w,d.height]]
+  if (number) {
+    // The shotgun's shoulder curves up from the address to the narrower blade.
+    const shoulder = w-block.width-21
+    for (let i = 0; i <= 20; i++) {
+      const t = i/20
+      edge.push([shoulder-68*t,90-34*t*t*(3-2*t)])
+    }
+  }
+  for (let i = 0; i <= 8; i++) {
+    const a = i*Math.PI/16
+    edge.push([12-12*Math.sin(a),44+12*Math.cos(a)])
+  }
+  polygon(d,right ? edge.reverse().map(([x,y]) => [w-x,y]) : edge,'#12233e',true)
+  put(d,main,suffix ? 11 : w/2,45,white,suffix ? 'left' : 'center')
+  put(d,end,w-11,45,white,'right')
+  put(d,block,right ? 11 : w-11,81,white,right ? 'left' : 'right')
+  return d
+}
+
 export function chicago(sign: Sign) {
   const { name, prefix, suffix } = abbreviate('chicago',sign.name)
   const start = gothic(prefix,20,.94,.14,.16)
@@ -136,6 +167,29 @@ function scroll(d: Drawing, y: number, right: boolean) {
   }
   polygon(d,[...bar,...bar.slice().reverse().map(([x,y]): Point => [x,y+3])],'#1a2b26',true)
   polygon(d,[...outer,...inner.reverse()],'#1a2b26',true)
+}
+
+export function honolulu(sign: Sign) {
+  const { name, suffix } = abbreviate('honolulu',sign.name)
+  const main = gothic(name,37,1.09,.135,.14)
+  const end = gothic(suffix,19,1,.14,.14)
+  const number = gothic(String(sign.block ?? '').trim(),17,1,.13,.15)
+  const span = main.width+(suffix ? end.width+25 : 0)
+  const tab = number.width+(sign.arrow ? 52 : 28)
+  const top = number.width ? 27 : 0
+  const w = Math.max(190,span+50,tab+50)
+  const d = drawing(w,60,.23,top)
+  const enamel = '#006451'
+  panel(d,enamel,10)
+  if (top) {
+    const x = (w-tab)/2
+    panel(d,enamel,9,{x,y:0,width:tab,height:top+10})
+    put(d,number,x+(sign.arrow === 'left' ? 38 : 14),23)
+    if (sign.arrow) arrow(d,x+(sign.arrow === 'right' ? tab-30 : 10),15,sign.arrow === 'right',white,.65)
+  }
+  put(d,main,(w-span)/2,top+49)
+  put(d,end,(w+span)/2,top+40,white,'right')
+  return d
 }
 
 export function waikiki(sign: Sign) {

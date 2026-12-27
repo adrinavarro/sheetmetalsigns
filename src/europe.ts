@@ -1,5 +1,6 @@
 import { center, drawing, frame, panel, path, plate, polygon, put, rect, type Drawing } from './drawing.js'
 import { label } from './fonts.js'
+import { inscription } from './inscription.js'
 import type { Sign } from './names.js'
 
 const cream = '#faf8ed', ink = '#232325', white = '#fafbfa'
@@ -138,14 +139,27 @@ function madrid({ name }: Sign) {
 }
 
 function barcelona({ name }: Sign) {
-  const main = label(capitals(name),'Archivo Narrow',28,.97,.02)
-  const w = Math.max(203,main.width+56)
-  const d = stone(w,82,.3,'#f3f2ee')
-  for (let x = 58; x < w-8; x += 115) {
-    path(d,'M0 5L-12 23L-29 30L-34 48L-51 77M-29 30L-23 47L-27 62','#77899837',1,x)
+  const d = stone(300,174,.4,'#f1efed')
+  studs(d,20,17)
+  studs(d,20,157)
+  // Quartered shield and crown sit beside the street type, not the name.
+  const red = '#b7372e'
+  path(d,'M32 42H76V78L54 89L32 78Z','#fff9eb')
+  path(d,'M54 42H76V62H54ZM32 62H54V88L32 78Z','#e6ae52')
+  path(d,'M43 42V62M32 52H54M65 62V83M54 72H76',red,4)
+  for (let i = 0; i < 4; i++) {
+    rect(d,56+5*i,42,2.5,20,0,red)
+    rect(d,34+5*i,62,2.5,16+2.5*i,0,red)
   }
-  frame(d,9,'#464746',1)
-  center(d,main,55,ink)
+  path(d,'M32 42H76V78L54 89L32 78ZM54 42V89M32 62H76',ink,1.3)
+  path(d,'M35 28L45 34L54 25L63 34L73 28L69 39H39Z','#57544d')
+  const title = capitals(name)
+  const parts = title.match(/^(PLAÇA|CARRER|AVINGUDA|PASSEIG|RAMBLA|RONDA|VIA|TRAVESSERA) (?:(DE LA |DE LES |DELS |DEL |DE |D['’]))?(.+)$/)
+  if (parts) {
+    inscription(d,parts[1],parts[2] ? 51 : 68,20,135)
+    if (parts[2]) inscription(d,parts[2].trim(),89,18,135)
+  }
+  inscription(d,parts?.[3] ?? title,137,25,250)
   return d
 }
 

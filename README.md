@@ -5,8 +5,11 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
-all 62 styles and download a transparent PNG. These are city-inspired
-illustrations, not exact reproductions of municipal standards.
+all 63 styles and download a transparent PNG. Local examples appear by default;
+type a name to compare it across cities, or clear it to restore the examples.
+These are city-inspired illustrations, not exact reproductions of municipal standards.
+The Dubai style depicts the red horse plate from Zaa'beel 1, not a citywide
+colour. [Dubai uses five colours across its areas](https://www.wam.ae/en/article/c2mg2z8-urban-planning-committee-rta-and-dubai).
 
 ```js
 import { draw, loadFonts, measure, toSVG } from 'sheetmetalsigns'
@@ -34,11 +37,14 @@ faces registered separately.
 ## Inputs and geometry
 
 `styleFor({ city, country, lat, lon })` returns a style ID or `undefined`.
-See the [full list of style IDs and examples](demo/signs.js). Use a city name
-for the 50 new styles; coordinate-only lookup still covers the original
-12 styles. City boxes and the polygons for New York, the French Quarter
-and Waikīkī are approximate. Supply coordinates for New Orleans and Honolulu,
-or explicitly name the neighbourhood. Country codes are case-insensitive
+See the [full list of style IDs and examples](demo/signs.js). Most styles
+require a city name. City boxes and the polygons for New York, the French
+Quarter and Waikīkī are approximate. Honolulu defaults to `honolulu`;
+coordinates inside Waikīkī or the neighbourhood name select `waikiki`.
+Los Angeles defaults to `los-angeles`; choose `los-angeles-historic` for
+the [mid-century shotgun sign](https://militantangeleno.blogspot.com/2011/03/signs-of-times.html).
+Supply coordinates for New Orleans or explicitly name the French Quarter.
+Country codes are case-insensitive
 (two-letter codes such as `US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
 a match. `KR` alone selects Korea.
 
@@ -67,11 +73,11 @@ top left, y down. Close each ring and union the solid parts; curves are sampled.
 accepts pixels per metre as a number or `{ scale }`. It leaves the surrounding
 pixels untouched, so clear reused canvases first.
 
-San Francisco, New York, Los Angeles and Chicago use centre-line lettering.
+San Francisco, New York, both Los Angeles styles, Honolulu and Chicago use centre-line lettering.
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
-Chinese, Greek, Arabic, Hebrew, Thai, Devanagari, Kannada and uncommon Hangul,
+Chinese, Greek, Arabic, Hebrew, Thai, Devanagari and uncommon Hangul,
 require device fonts; full-width characters
 are estimated at one em. See [FONTS.md](FONTS.md) for file sizes and licenses.
 

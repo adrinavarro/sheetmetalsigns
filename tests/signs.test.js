@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { examples } from '../demo/signs.js'
 import { abbreviate, fontsFor, measure, styleFor, toSVG } from '../src/index.ts'
-import { losAngeles, sanFrancisco } from '../src/america.ts'
+import { historicLA, losAngeles, sanFrancisco } from '../src/america.ts'
 import { hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
@@ -24,6 +24,7 @@ describe('local naming', () => {
     expect(abbreviate('new-york','Broadway').suffix).toBe('')
     expect(abbreviate('los-angeles','Hollywood Boulevard')).toMatchObject({name:'Hollywood', suffix:'Bl'})
     expect(abbreviate('los-angeles','North Highland Avenue')).toMatchObject({name:'N Highland', suffix:'Av'})
+    expect(abbreviate('los-angeles-historic','Melrose Avenue')).toMatchObject({name:'MELROSE',suffix:'AVE.'})
     expect(abbreviate('waikiki','Kalākaua Ave.')).toMatchObject({name:'KALĀKAUA', suffix:'AV'})
     expect(abbreviate('chicago','North Michigan Avenue')).toEqual({name:'MICHIGAN',prefix:'N',suffix:'AVE'})
     expect(abbreviate('london','Oxford Street').name).toBe('OXFORD STREET')
@@ -63,7 +64,13 @@ describe('style lookup', () => {
 
   it('recognises the neighbourhood, country, city aliases and coordinate-only inputs', () => {
     expect(styleFor({city:'Honolulu',lat:21.278,lon:-157.827})).toBe('waikiki')
-    expect(styleFor({city:'Honolulu',lat:21.307,lon:-157.858})).toBeUndefined()
+    expect(styleFor({city:'Honolulu',lat:21.307,lon:-157.858})).toBe('honolulu')
+    expect(styleFor({city:'Honolulu'})).toBe('honolulu')
+    expect(styleFor({lat:21.307,lon:-157.858})).toBe('honolulu')
+    expect(styleFor({city:'Los Angeles'})).toBe('los-angeles')
+    expect(styleFor({city:'Historic LA'})).toBe('los-angeles-historic')
+    expect(styleFor({city:'Bangalore'})).toBeUndefined()
+    expect(styleFor({city:'Bengaluru'})).toBeUndefined()
     expect(styleFor({city:'Waikīkī'})).toBe('waikiki')
     expect(styleFor({city:'Jeju',country:'kr'})).toBe('korea')
     expect(styleFor({city:'New York City'})).toBe('new-york')
@@ -183,6 +190,7 @@ describe('centre-line lettering', () => {
   describe('outer end', () => {
     it.each([
       ['los-angeles',losAngeles,{name:'Hollywood Boulevard',block:6700,suffixDirection:'W'}],
+      ['los-angeles-historic',historicLA,{name:'Melrose Avenue',block:7600,suffixDirection:'W'}],
       ['korea',korea,{name:'풍무로69번길',name2:'Pungmu-ro 69beon-gil'}],
       ['tokyo',tokyo,{name:'永代通り',name2:'Eitai-dori Ave.'}],
       ['hong-kong',hongKong,{name:'Hing Wah Street',name2:'興華街'}],
@@ -231,6 +239,20 @@ describe('centre-line lettering', () => {
 })
 
 describe('metal and SVG', () => {
+  it('keeps the Macao tile grid fixed and separates the two scripts regardless of input order', () => {
+    const name = 'Avenida Doutor Stanley Ho', name2 = '何鴻燊博士大馬路'
+    const svg = toSVG('macau',{name,name2})
+    expect(svg).toBe(toSVG('macau',{name:name2,name2:name}))
+    expect(svg).toMatch(/>何鴻燊博士大馬路<.*>AVENIDA<.*>DOUTOR STANLEY HO</)
+    expect(measure('macau',{name,name2})).toEqual(measure('macau',{name:'Rua da Felicidade'}))
+  })
+
+  it('keeps the Dubai district separate from both editable street names', () => {
+    const svg = toSVG('dubai',{name:'Al Majles St',name2:'شارع المجلس'})
+    expect(svg).toMatch(/>زعبيل<.*>شارع المجلس<.*>Al Majles St</s)
+    expect(svg).toBe(toSVG('dubai',{name:'شارع المجلس',name2:'Al Majles St'}))
+  })
+
   it('renders a distinct plate for each style with only a shared street name', () => {
     const plates = examples.map(([id]) => toSVG(id, {name:'Sunset Avenue'}))
     expect(new Set(plates).size).toBe(examples.length)

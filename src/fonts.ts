@@ -23,6 +23,11 @@ export function label(value: string, face: Face, cap: number, sx = 1, tracking =
   value = value.normalize('NFC')
   const size = cap / capRatio[face]
   const parts = catalog.filter(f => f.family === face)
+  // Libre Baskerville lacks the Hawaiian ʻokina. Keep U+02BB in the text.
+  if (face === 'Libre Baskerville' && value.includes('ʻ')) {
+    const fallback = catalog.find(f => f.family === 'Tinos' && f.advances.has('ʻ'))
+    if (fallback) parts.push(fallback)
+  }
   const used = new Set<Font>()
   let advance = 0
   for (const ch of value) {

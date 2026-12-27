@@ -1,4 +1,4 @@
-import { chicago, losAngeles, newOrleans, newYork, sanFrancisco, waikiki } from './america.js'
+import { chicago, historicLA, honolulu, losAngeles, newOrleans, newYork, sanFrancisco, waikiki } from './america.js'
 import { berlin, hongKong, korea, london, paris, tokyo } from './world.js'
 import { europe } from './europe.js'
 import { americas } from './americas.js'
@@ -14,7 +14,7 @@ export type { Font, FontOptions } from './fonts.js'
 const styles = {
   'san-francisco': sanFrancisco, 'new-york': newYork, 'los-angeles': losAngeles,
   london, 'new-orleans': newOrleans, korea, paris, berlin, tokyo, 'hong-kong': hongKong,
-  waikiki, chicago,
+  'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
   ...europe, ...americas, ...asia,
 }
 

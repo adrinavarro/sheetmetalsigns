@@ -1,4 +1,4 @@
-import { center, frame, plate, path, polygon, rect, type Drawing } from './drawing.js'
+import { center, frame, plate, path, polygon, put, rect, type Drawing } from './drawing.js'
 import { label } from './fonts.js'
 import type { Sign } from './names.js'
 
@@ -6,7 +6,7 @@ const white = '#fff'
 
 function names(sign: Sign) {
   const first = sign.name.trim(), second = sign.name2?.trim() ?? ''
-  return second && /[\p{Script=Han}\p{Script=Thai}\p{Script=Arabic}\p{Script=Devanagari}\p{Script=Kannada}]/u.test(second)
+  return second && /[\p{Script=Han}\p{Script=Thai}\p{Script=Arabic}\p{Script=Devanagari}]/u.test(second)
     ? [second,first] : [first,second]
 }
 
@@ -92,54 +92,91 @@ function mainland(sign: Sign, northSouth: boolean) {
 }
 
 function macau(sign: Sign) {
-  const [name,portuguese] = names(sign)
-  const main = /\p{Script=Han}/u.test(name) ? local(name,portuguese ? 25 : 33,.12)
-    : label(name.toUpperCase(),'Tinos',portuguese ? 23 : 27)
-  const sub = label(portuguese.toUpperCase(),'Tinos',17,1,.03)
-  const w = Math.max(260,main.width+106,sub.width+106)
-  const blue = '#1a4085', ivory = '#fffdf3'
-  const d = plate(w,100,.36,ivory,1)
-  frame(d,3,blue,4,0)
-  frame(d,9,blue,1,0)
-  for (const x of [27,w-27]) {
-    for (const y of [27,73]) {
-      path(d,'M0 -18 Q3 -6 16 0 Q3 6 0 18 Q-3 6 -16 0 Q-3 -6 0 -18Z',blue,0,x,y)
-      path(d,'M0 -8 Q8 0 0 8 Q-8 0 0 -8Z',ivory,0,x,y)
-    }
-    path(d,'M-17 -20 C4 -16 -22 -5 0 0 C22 -5 -4 -16 17 -20 M-17 20 C4 16 -22 5 0 0 C22 5 -4 16 17 20',blue,2,x,50)
+  const [first,second] = names(sign)
+  const [chinese,portuguese] = /\p{Script=Han}/u.test(first) ? [first,second] : [second,first]
+  const blue = '#142f74', glaze = '#fafbff'
+  const d = plate(384,224,.42,'#f5f3e9',2)
+  for (const inset of [2,13,23,30]) {
+    frame(d,inset,'#c5c4bb',2)
+    frame(d,inset+2,'#fffef7',2)
   }
-  center(d,main,portuguese ? 43 : 62,blue)
-  center(d,sub,77,blue)
+
+  // Two independent framed inscriptions on eight 80-unit square tiles.
+  for (const y of [32,112]) {
+    rect(d,32,y,320,80,1,blue)
+    path(d,`M43 ${y+7} Q192 ${y+12} 341 ${y+7} V${y+73} Q192 ${y+68} 43 ${y+73}Z`,glaze)
+    for (const x of [38,330]) {
+      rect(d,x,y+11,16,58,5,glaze)
+      for (const corner of [y+6,y+64]) {
+        rect(d,x+1,corner,10,10,5,glaze)
+        rect(d,x+7,corner,9,10,4,glaze)
+      }
+    }
+  }
+  if (chinese) {
+    // Eight characters occupy two cells per tile, clear of the grout.
+    const count = Array.from(chinese).length
+    const cell = Math.min(39,312/count)
+    const han = label(chinese,'Chinese',cell*.56,1,.85/.56-1)
+    han.family = '"Kaiti TC", "STKaiti", "DFKai-SB", "Noto Serif CJK TC", serif'
+    center(d,han,82,blue)
+  }
+  const title = portuguese.toUpperCase()
+  const split = title.match(/^(AVENIDA|RUA|LARGO|ESTRADA|TRAVESSA|PRAÇA|CALÇADA|ALAMEDA)\s+(.+)$/)
+  const lines = split ? [split[1],split[2]] : [title]
+  for (const [i,line] of lines.entries()) {
+    if (!line) continue
+    const run = label(line,'Archivo Narrow',18,1,.025)
+    const fitted = run.width > 296 ? label(line,'Archivo Narrow',18*296/run.width,1,.025) : run
+    center(d,fitted,lines.length === 1 ? 161 : 143+29*i,blue)
+  }
+  const grout = 'M112 32V192 M192 32V192 M272 32V192 M32 112H352'
+  path(d,grout,'#aaaeb8',2)
+  path(d,grout,'#ffffff',1.1,.75,.75)
   return d
 }
 
-function india(sign: Sign, kannada: boolean) {
+function mumbai(sign: Sign) {
   const [name,english] = names(sign)
   const main = local(name,english ? 25 : 32)
   const sub = label(english.toUpperCase(),'Barlow Condensed',19,1,.055)
   const w = Math.max(230,main.width+60,sub.width+60)
-  const ink = kannada ? white : '#191919'
-  const d = plate(w,100,.36,kannada ? '#163e88' : '#ffcb39',6)
+  const ink = '#191919'
+  const d = plate(w,100,.36,'#ffcb39',6)
   frame(d,4,ink,2,3)
-  if (kannada) {
-    rect(d,10,9,w-20,4,0,'#ffca21')
-    rect(d,10,13,w-20,4,0,'#e3332e')
-  } else if (english) rect(d,14,55,w-28,2,0,ink)
-  center(d,main,(english ? 43 : 63)+(kannada ? 7 : 0),ink)
+  if (english) rect(d,14,55,w-28,2,0,ink)
+  center(d,main,english ? 43 : 63,ink)
   center(d,sub,83,ink)
   return d
 }
 
 function dubai(sign: Sign) {
-  const [name,english] = names(sign)
-  const main = local(name,english ? 29 : 34)
-  const sub = label(english,'Overpass',21,.95)
-  const w = Math.max(255,main.width+82,sub.width+82)
-  const d = plate(w,102,.4,'#0054a6',9)
-  frame(d,4,white,2.5,6)
-  path(d,'M0 0 H10 L24 30 L10 60 H0 L14 30Z',white,0,15,21)
-  center(d,main,english ? 45 : 65,white,w/2+13)
-  center(d,sub,83,white,w/2+13)
+  const [first,second] = names(sign)
+  const [arabic,english] = /\p{Script=Arabic}/u.test(first) ? [first,second] : [second,first]
+  const red = '#9e232c', black = '#17171c'
+  const main = local(arabic,26)
+  const sub = label(english,'Overpass',22)
+  const w = Math.max(340,main.width+120,sub.width+120)
+  const d = plate(w,155,.4,black,12)
+  rect(d,6,6,w-12,143,7,white)
+  rect(d,6,6,w-12,42,7,red)
+  rect(d,6,38,w-12,11,0,red)
+  // Zaa'beel 1: the horse badge and district strip belong to the same plate.
+  const area = label("Zaa'beel",'Overpass',16)
+  const localArea = local('زعبيل',17)
+  put(d,area,w/2-20,35,white,'right')
+  center(d,label('1','Overpass',16),35)
+  put(d,localArea,w/2+16,34)
+  rect(d,11,54,77,90,9,red)
+  path(d,`M33 144L40 130Q55 125 54 111Q51 120 36 122L31 135
+    Q21 137 19 128L25 104L24 93L29 85Q25 79 28 68L36 79
+    L39 74L42 79L51 64L53 76Q69 80 76 91L70 89L82 104L76 103
+    Q86 115 89 131V145Z`,white)
+  path(d,'M38 93Q45 87 49 93L43 96ZM24 126Q30 121 28 131Z',red)
+  const both = arabic && english
+  const x = (w+86)/2
+  center(d,main,both ? 88 : 111,black,x)
+  put(d,sub,108,both ? 128 : 110,black)
   return d
 }
 
@@ -166,7 +203,6 @@ export const asia = {
   shanghai: sign => mainland(sign,false),
   beijing: sign => mainland(sign,true),
   macau,
-  mumbai: sign => india(sign,false),
-  bengaluru: sign => india(sign,true),
+  mumbai,
   dubai, jerusalem,
 } satisfies Record<string,(sign: Sign) => Drawing>

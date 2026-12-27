@@ -40,7 +40,7 @@ it('covers demo text except for scripts supplied by device fonts', () => {
     for (const [,family,text] of svg.matchAll(/<text [^>]*font-family="([^"]+)"[^>]*>([^<]*)<\/text>/g)) {
       if (/Hiragino Sans|PingFang HK/.test(family)) continue
       const fonts = required.filter(f => family.includes(`&quot;${f.family}&quot;`)).map(f => face(f.file))
-      const device = /[\p{Script=Greek}\p{Script=Thai}\p{Script=Han}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Kannada}]/u
+      const device = /[\p{Script=Greek}\p{Script=Thai}\p{Script=Han}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}]/u
       const missing = [...text].filter(c => !device.test(c) && !fonts.some(f => f.hasGlyphForCodePoint(c.codePointAt(0))))
       expect(missing,`${style}: ${text}`).toEqual([])
     }

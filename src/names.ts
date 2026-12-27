@@ -18,6 +18,7 @@ const cities = {
   'san-francisco': ['san francisco', 'sf'],
   'new-york': ['new york', 'new york city', 'nyc', 'manhattan', 'brooklyn', 'queens', 'bronx', 'staten island'],
   'los-angeles': ['los angeles', 'la'],
+  'los-angeles-historic': ['historic la', 'historic los angeles'],
   london: ['london', 'city of london', 'westminster'],
   'new-orleans': ['french quarter', 'vieux carre', 'new orleans french quarter'],
   korea: ['seoul', '서울', '서울특별시', 'busan', 'incheon', 'gimpo', 'south korea', 'korea'],
@@ -26,6 +27,7 @@ const cities = {
   tokyo: ['tokyo', '東京', '東京都'],
   'hong-kong': ['hong kong', '香港', 'kowloon'],
   waikiki: ['waikiki', 'honolulu waikiki'],
+  honolulu: ['honolulu'],
   chicago: ['chicago'],
   lisbon: ['lisboa'], rome: ['roma'], venice: ['venezia'], florence: ['firenze'],
   madrid: [], barcelona: [], amsterdam: [], vienna: ['wien'], prague: ['praha'],
@@ -38,7 +40,7 @@ const cities = {
   havana: ['la habana'], 'san-juan': [],
   singapore: ['新加坡'], bangkok: ['กรุงเทพมหานคร'], taipei: ['台北', '臺北', '台北市', '臺北市'],
   shanghai: ['上海', '上海市'], beijing: ['北京', '北京市'], macau: ['macao', '澳門', '澳门'],
-  mumbai: ['bombay'], bengaluru: ['bangalore'], dubai: ['دبي'], jerusalem: ['ירושלים', 'القدس'],
+  mumbai: ['bombay'], dubai: ['دبي'], jerusalem: ['ירושלים', 'القدس'],
   'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: [], wellington: [], 'cape-town': ['kaapstad'],
 }
 export type StyleId = keyof typeof cities
@@ -46,6 +48,7 @@ export type Location = { city?: string; country?: string; lat?: number; lon?: nu
 
 const countries: Record<StyleId, string> = {
   'san-francisco': 'us', 'new-york': 'us', 'los-angeles': 'us', 'new-orleans': 'us',
+  'los-angeles-historic': 'us', honolulu: 'us',
   chicago: 'us', waikiki: 'us', london: 'gb', korea: 'kr', paris: 'fr', berlin: 'de',
   tokyo: 'jp', 'hong-kong': 'hk',
   lisbon: 'pt', rome: 'it', venice: 'it', florence: 'it', madrid: 'es', barcelona: 'es',
@@ -56,7 +59,7 @@ const countries: Record<StyleId, string> = {
   'miami-beach': 'us', 'beverly-hills': 'us', 'santa-fe': 'us', savannah: 'us',
   toronto: 'ca', montreal: 'ca', vancouver: 'ca', 'mexico-city': 'mx', havana: 'cu', 'san-juan': 'pr',
   singapore: 'sg', bangkok: 'th', taipei: 'tw', shanghai: 'cn', beijing: 'cn', macau: 'mo',
-  mumbai: 'in', bengaluru: 'in', dubai: 'ae', jerusalem: 'il',
+  mumbai: 'in', dubai: 'ae', jerusalem: 'il',
   'buenos-aires': 'ar', 'rio-de-janeiro': 'br', sydney: 'au', wellington: 'nz', 'cape-town': 'za',
 }
 
@@ -64,6 +67,7 @@ const countries: Record<StyleId, string> = {
 const boxes: Partial<Record<StyleId, [number, number, number, number]>> = {
   'san-francisco': [37.707, -122.52, 37.834, -122.35],
   'los-angeles': [33.70, -118.67, 34.34, -118.15],
+  honolulu: [21.255, -157.95, 21.37, -157.64],
   london: [51.28, -0.51, 51.69, 0.34],
   korea: [33.1, 126.1, 38.62, 129.7],
   paris: [48.81, 2.22, 48.91, 2.48],
@@ -123,7 +127,7 @@ function localStyle(place: string, lat?: number, lon?: number): StyleId | undefi
     if (inside(lat, lon, waikiki)) return 'waikiki'
     if (inside(lat, lon, newYork) || inside(lat, lon, statenIsland)) return 'new-york'
     if (cities['new-york'].includes(place)) return
-    if (['new orleans', 'nola', 'honolulu', ...cities['new-orleans'], ...cities.waikiki].includes(place)) return
+    if (['new orleans', 'nola', ...cities['new-orleans'], ...cities.waikiki].includes(place)) return
     for (const id of Object.keys(boxes) as StyleId[]) {
       const [s, w, n, e] = boxes[id]!
       if (lat >= s && lat <= n && lon >= w && lon <= e) {
@@ -157,7 +161,7 @@ const endings = {
 export function abbreviate(style: StyleId, input: string) {
   let name = input.normalize('NFC').trim().replace(/\s+/g, ' ')
   let prefix = '', suffix = ''
-  if (['san-francisco', 'new-york', 'los-angeles', 'chicago', 'waikiki', 'new-orleans'].includes(style)) {
+  if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans'].includes(style)) {
     const words = name.split(' ')
     const last = words[words.length - 1].toUpperCase().replace(/\.$/, '')
     const type = Object.entries(endings).find(([, list]) => list.includes(last))?.[0]
@@ -186,12 +190,17 @@ export function abbreviate(style: StyleId, input: string) {
       }
       break
     }
+    case 'los-angeles-historic':
+      name = name.toUpperCase().replace(/^(NORTH|SOUTH|EAST|WEST)(?= )/, d => directions[d]+'.')
+      if (suffix) suffix += '.'
+      break
     case 'los-angeles':
       name = name.replace(/^(North|South|East|West)(?= )/i, d => directions[d.toUpperCase()])
       if (suffix === 'BLVD') suffix = 'BL'
       if (suffix === 'AVE') suffix = 'AV'
       suffix = suffix.slice(0, 1) + suffix.slice(1).toLowerCase()
       break
+    case 'honolulu':
     case 'waikiki':
       name = name.toUpperCase()
       if (suffix === 'AVE') suffix = 'AV'
