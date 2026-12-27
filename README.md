@@ -4,6 +4,9 @@ Street name signs as inline SVG or Canvas, including `OffscreenCanvas` in a
 worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
+[Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
+all twelve styles and download a transparent PNG.
+
 ```js
 import { draw, loadFonts, measure, toSVG } from 'sheetmetalsigns'
 
@@ -74,6 +77,9 @@ Use `npm ci`, `npm test` and `npm run build`. Serve the repository root with
 any static server and open `/demo/`, or run `npm run demo` and visit
 `http://127.0.0.1:8000/demo/`. With Playwright Chromium installed,
 `npm run preview` checks both renderers and a worker and saves `.pictures/`.
+
+`npm run maker` builds the standalone Sign Maker in `maker/dist/`. Serve that
+directory at `/signs/` or any other directory URL with a trailing slash.
 
 The WOFF2 files and advances are checked in. Only regeneration (`npm run fonts`)
 needs Python 3 with `fonttools[woff]`. The script reads Fontsource packages,
