@@ -31,7 +31,7 @@ try {
 
   const painted = await page.evaluate(() => new Promise((resolve,reject) => {
     const source = `
-      import { draw, loadFonts } from 'http://localhost/dist/index.js'
+      import { draw, loadFonts, measure } from 'http://localhost/dist/index.js'
       import { examples } from 'http://localhost/demo/signs.js'
       const canvas = new OffscreenCanvas(720,360)
       const ctx = canvas.getContext('2d')
@@ -40,7 +40,10 @@ try {
         await loadFonts(id,sign,{base:'http://localhost/fonts/'})
         ctx.clearRect(0,0,720,360)
         draw(ctx,id,sign,canvas)
-        if (!ctx.getImageData(360,180,1,1).data[3]) throw Error('Empty '+id)
+        // The centre of the full drawing may fall between two separate blades.
+        const { width, height, plate } = measure(id,sign)
+        const y = 180 + (plate.y + plate.height/2 - height/2)*Math.min(720/width,360/height)
+        if (!ctx.getImageData(360,y,1,1).data[3]) throw Error('Empty '+id)
         count++
       }
       postMessage(count)
@@ -56,6 +59,11 @@ try {
   await page.waitForFunction(n => document.querySelectorAll('#styles span > svg').length === n,examples.length)
   assert.match(await card('tokyo').textContent(), /永代通り.*Eitai-dori/)
   assert.match(await card('waikiki').textContent(), /ʻŌHUA/)
+  await card('los-angeles-chinatown').click()
+  assert.equal(await page.inputValue('#detail'),'大學街')
+  assert.equal(await page.inputValue('#third'),'300 W')
+  await page.waitForSelector('#save:enabled')
+  assert.equal(await page.getAttribute('canvas','aria-label'),'College Street, 大學街, 300 W')
   await card('tokyo').click()
   assert.equal(await page.getAttribute('#street','placeholder'),'永代通り')
   assert.equal(await page.inputValue('#detail'),'Eitai-dori Ave.')

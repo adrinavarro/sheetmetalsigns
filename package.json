@@ -22,9 +22,12 @@
   "devDependencies": {
     "@fontsource/archivo-narrow": "^5.2.0",
     "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/cinzel": "^5.2.0",
     "@fontsource/gothic-a1": "^5.2.0",
     "@fontsource/libre-baskerville": "^5.2.0",
     "@fontsource/overpass": "^5.2.0",
+    "@fontsource/roboto-slab": "^5.2.0",
+    "@fontsource/stardos-stencil": "^5.2.0",
     "@fontsource/tinos": "^5.2.0",
     "fontkit": "^2.0.4",
     "playwright": "^1.52.0",

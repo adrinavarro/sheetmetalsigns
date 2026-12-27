@@ -12,10 +12,15 @@ const message = document.querySelector('[role=alert]')
 const save = document.querySelector('#save')
 const fonts = { base: './fonts/' }
 const fields = {
+  ...Object.fromEntries(examples.filter(([id]) => id.endsWith('-chinatown'))
+    .map(([id]) => [id, ['name2', 'Chinese name']])),
+  'london-banglatown': ['name2', 'Bengali name'],
+  'toronto-koreatown': ['name2', 'Korean inscription'],
   'san-francisco': ['block', 'Block'],
   'los-angeles': ['block', 'Block'],
   'los-angeles-historic': ['block', 'Block'],
   honolulu: ['block', 'Block'],
+  'beverly-hills': ['block', 'Block'],
   waikiki: ['block', 'Block'],
   london: ['district', 'Postcode district'],
   paris: ['district', 'Arrondissement'],
@@ -44,6 +49,16 @@ const fields = {
   'buenos-aires': ['block', 'Block range'],
 }
 
+const extraFields = {
+  jerusalem: ['name3', 'Third line'],
+  'san-francisco-chinatown': ['block', 'Block'],
+  'los-angeles-chinatown': ['block', 'Block'],
+  'honolulu-chinatown': ['block', 'Block'],
+  'vancouver-chinatown': ['block', 'Block'],
+  'london-chinatown': ['district', 'Postcode district'],
+  'london-banglatown': ['district', 'Postcode district'],
+}
+
 let style
 let localExample
 let revision = 0
@@ -57,7 +72,7 @@ async function render() {
   save.disabled = true
   message.textContent = ''
   if (fields[style] && detail.value.trim()) sign[fields[style][0]] = detail.value.trim()
-  if (style === 'jerusalem' && third.value.trim()) sign.name3 = third.value.trim()
+  if (extraFields[style] && third.value.trim()) sign[extraFields[style][0]] = third.value.trim()
   try {
     await loadFonts(style, sign, fonts)
     if (current !== revision) return
@@ -88,8 +103,10 @@ function select(id, sample) {
   detail.maxLength = key === 'name2' ? 60 : 24
   detail.placeholder = sample?.[key] ?? ''
   detail.value = sample ? [sample[key], sample.suffixDirection].filter(v => v != null).join(' ') : ''
-  third.parentElement.hidden = id !== 'jerusalem'
-  third.value = sample?.name3 ?? ''
+  const [extra, caption] = extraFields[id] ?? []
+  third.parentElement.hidden = !extra
+  third.previousElementSibling.textContent = caption ?? ''
+  third.value = sample?.[extra] ?? ''
   render()
 }
 

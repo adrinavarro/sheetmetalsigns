@@ -1,17 +1,21 @@
-import { center, drawing, frame, plate as blade, path, polygon, put, rect, type Drawing, type Point } from './drawing.js'
+import { center, drawing, frame, panel, plate as blade, path, polygon, put, rect, type Drawing, type Point } from './drawing.js'
 import { label, type TextRun } from './fonts.js'
-import type { Sign } from './names.js'
+import { abbreviate, type Sign } from './names.js'
+import { gothic } from './gothic.js'
+import { arrow } from './america.js'
+import { inscription } from './inscription.js'
 
 const white = '#fafaf5', black = '#191b1b', ivory = '#fff4d8'
 const caps = (value?: string | number) => String(value ?? '').trim().toUpperCase()
 
 function boston({ name }: Sign) {
-  const main = label(caps(name),'Tinos',38,.87,.025)
-  const d = blade(Math.max(222,main.width+66),78,.2,white,8)
-  frame(d,5,black,3.5,5)
-  frame(d,10,black,1,2)
-  for (const x of [21,d.width-21]) rect(d,x-3,36,6,6,3,black)
-  center(d,main,58,black)
+  const street = abbreviate('boston',name)
+  const main = gothic(street.name,39,.82,.13,.16)
+  const end = gothic(street.suffix,20,.9,.14,.16)
+  const d = blade(Math.max(220,main.width+end.width+56),61,.2,white,9)
+  rect(d,3,3,d.width-6,55,7,'#007455')
+  put(d,main,17,50)
+  put(d,end,d.width-15,50,white,'right')
   return d
 }
 
@@ -56,7 +60,7 @@ function seattle({ name, district }: Sign) {
 }
 
 function portland({ name, district }: Sign) {
-  const main = label(caps(name),'Barlow Condensed',42,1,.018)
+  const main = gothic(name,39,.82,.13,.16)
   const quadrant = label(caps(district),'Barlow Condensed',27,1,.03)
   const start = quadrant.width ? quadrant.width+26 : 0
   const d = blade(Math.max(195,main.width+34)+start,74,.23,'#00513e',2)
@@ -84,47 +88,54 @@ function miamiBeach({ name }: Sign) {
   return d
 }
 
-function beverlyHills({ name }: Sign) {
-  const main = label(caps(name),'Libre Baskerville',31,.9,.035)
-  const w = Math.max(266,main.width+104), gold = '#e6c37b'
-  const d = drawing(w,86,.25)
-  const edge = (i: number): Point[] => [
-    [20+i,8+i],[w/2-31,8+i],[w/2,i],[w/2+31,8+i],[w-20-i,8+i],
-    [w-14-i,23],[w-i,29],[w-i,57],[w-14-i,63],[w-20-i,78-i],
-    [w/2+31,78-i],[w/2,86-i],[w/2-31,78-i],[20+i,78-i],
-    [14+i,63],[i,57],[i,29],[14+i,23],
-  ]
-  polygon(d,edge(0),black,true)
-  polygon(d,edge(3),gold)
-  polygon(d,edge(5),black)
-  for (const x of [28,w-28]) {
-    path(d,'M0 16Q-1 1 -12 -3Q-6 -7 -2 -1L-5 -10L0 -18L5 -10L2 -1Q6 -7 12 -3Q1 1 0 16Z',gold,0,x,43)
+function beverlyHills(sign: Sign) {
+  const { name, suffix } = abbreviate('beverly-hills',sign.name)
+  const main = gothic(name,42,.93,.14,.16)
+  const end = gothic(suffix,20,.98,.135,.13)
+  const block = gothic(String(sign.block ?? ''),20,1.15,.14,.16)
+  const w = Math.max(310,main.width+Math.max(block.width,end.width)+96)
+  const d = drawing(w,70,.26,50)
+  const blue = '#20374c', x = w/2
+  const crown: Point[] = [[x-82,51],[x-82,39],[x-66,39],[x-66,27]]
+  for (let i = 0; i <= 24; i++) {
+    const a = Math.PI*i/24
+    crown.push([x-30*Math.cos(a),27-27*Math.sin(a)])
   }
-  center(d,main,59,ivory)
+  crown.push([x+66,27],[x+66,39],[x+82,39],[x+82,51])
+  polygon(d,crown,white,true)
+  path(d,'M-25 13Q0 20 25 13Q20 40 0 44Q-20 40 -25 13Z',blue,0,x)
+  center(d,label('BEVERLY','Barlow Condensed',7,1,.05),25)
+  center(d,label('HILLS','Barlow Condensed',7,1,.05),35)
+  for (const side of [-1,1]) {
+    rect(d,x+side*40-13,36,26,1,0,blue)
+    path(d,'M-6 0L0 -6L6 0L0 6Z',blue,0,x+side*54,36)
+  }
+  panel(d,white)
+  rect(d,1,51,w-2,68,0,blue,2)
+  put(d,main,18,106,blue)
+  put(d,end,w-58,block.width ? 79 : 95,blue,'center')
+  put(d,block,w-58,108,blue,'center')
+  if (sign.arrow) arrow(d,w-35,71,sign.arrow === 'right',blue,.78)
   return d
 }
 
-function santaFe({ name }: Sign) {
-  const main = label(caps(name),'Tinos',35,.94,.045)
-  const d = blade(Math.max(246,main.width+116),84,.25,'#873824',5)
-  frame(d,5,ivory,1.5,2)
-  for (const x of [32,d.width-32]) {
-    path(d,'M-5 -22H5V-14H12V-6H20V6H12V14H5V22H-5V14H-12V6H-20V-6H-12V-14H-5Z',ivory,0,x,42)
-    path(d,'M0 -15L13 0L0 15L-13 0Z','#097275',0,x,42)
-    path(d,'M0 -6L5 0L0 6L-5 0Z',ivory,0,x,42)
-  }
-  center(d,main,60,ivory)
+function santaFe(sign: Sign) {
+  const { name, suffix } = abbreviate('santa-fe',sign.name)
+  const main = gothic(name,36,.96,.137,.15)
+  const end = gothic(suffix,23,.98,.14,.15)
+  const w = main.width+end.width+42+(suffix ? 17 : 0)+(sign.arrow ? 62 : 0)
+  const d = blade(w,60,.21,'#005348',10)
+  put(d,main,18,48)
+  put(d,end,main.width+35,35)
+  if (sign.arrow) arrow(d,w-66,30,sign.arrow === 'right',white,1.64)
   return d
 }
 
 function savannah({ name }: Sign) {
-  const main = label(name,'Libre Baskerville',32,.92)
-  const d = blade(Math.max(245,main.width+96),82,.22,'#173d30',41)
-  frame(d,5,ivory,2,36)
-  for (const x of [27,d.width-27]) {
-    path(d,'M0 -20Q-2 -2 -13 0Q-2 2 0 20Q2 2 13 0Q2 -2 0 -20Z',ivory,0,x,41)
-  }
-  center(d,main,55,ivory)
+  const main = gothic(name.replace(/ Street$/i,' St'),34,1,.14,.15)
+  const d = blade(Math.max(212,main.width+38),64,.22,'#164934',5)
+  frame(d,3,white,2,4)
+  put(d,main,d.width/2,47,white,'center')
   return d
 }
 
@@ -211,10 +222,10 @@ function lines(name: string, type: (value: string) => TextRun, limit: number) {
 
 function ceramic({ name }: Sign, mexico: boolean) {
   const ink = mexico ? '#183b76' : '#164f8c', accent = mexico ? '#c4771b' : '#258679'
-  const type = (text: string) => label(text,mexico ? 'Tinos' : 'Libre Baskerville',29,.94,.018)
-  const { runs, width } = lines(caps(name),type,335)
-  const w = Math.max(265,width+102), h = runs.length === 1 ? 100 : 144
-  const d = blade(w,h,.34,mexico ? '#fff3d9' : '#f9faf0',2)
+  const type = (text: string) => label(text,'Cinzel',24,1,.035)
+  const { runs, width } = lines(caps(name),type,mexico ? 160 : 300)
+  const w = mexico ? 280 : Math.max(265,width+102), h = mexico ? 216 : runs.length === 1 ? 100 : 144
+  const d = blade(w,h,mexico ? .27 : .34,mexico ? '#fff3d9' : '#f9faf0',2)
   frame(d,4,ink,5)
   frame(d,10,accent,1.5)
   if (mexico) {
@@ -236,7 +247,10 @@ function ceramic({ name }: Sign, mexico: boolean) {
       path(d,'M-9 0L0 -5L9 0L0 5Z',accent,0,w/2,y)
     }
   }
-  runs.forEach((run,i) => center(d,run,65+44*i,ink))
+  runs.forEach((run,i) => {
+    if (mexico) inscription(d,run.value,runs.length === 1 ? 122 : 93+55*i,27,w-54,ink)
+    else center(d,run,62+44*i,ink)
+  })
   return d
 }
 

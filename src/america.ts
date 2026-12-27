@@ -5,18 +5,19 @@ import { abbreviate, frenchNames, outerRight, type Sign } from './names.js'
 
 const black = '#191a1c', white = '#f3f3ee', green = '#0c593c'
 
-function arrow(d: Drawing, x: number, y: number, right: boolean, color: string, scale = 1) {
+export function arrow(d: Drawing, x: number, y: number, right: boolean, color: string, scale = 1) {
   const points: Point[] = [[0,-3],[19,-3],[19,-7.5],[32,0],[19,7.5],[19,3],[0,3]]
   polygon(d,points.map(([a,b]) => [x+(right ? a : 32-a)*scale,y+b*scale]),color)
 }
 
-export function sanFrancisco(sign: Sign) {
+export function sanFrancisco(sign: Sign, chinatown = false) {
   const { name } = abbreviate('san-francisco',sign.name)
   const count = Array.from(name).length
   const stock = count <= 5 ? .61 : count <= 8 ? .76 : .91
   const blank = stock * 92/.15
-  const cap = 49
-  const run = gothic(name,cap,1.24,.16,.20,blank*.75)
+  const cap = chinatown ? 57 : 49
+  const run = chinatown ? gothic(name,cap,.96,.14,.19,blank*.81)
+    : gothic(name,cap,1.24,.16,.20,blank*.75)
   const block = gothic(String(sign.block ?? ''),30,1.24,.15,.135)
   const pw = block.width+(sign.arrow ? 68 : 28)
   // For exceptional names, extend the metal rather than crush the counters.
@@ -123,8 +124,8 @@ export function chicago(sign: Sign) {
 export function newOrleans(sign: Sign) {
   const { name } = abbreviate('new-orleans',sign.name)
   const french = sign.name2 ?? frenchNames.get(name.toLowerCase())?.name
-  const main = label(name,'Tinos',41,.93,.014)
-  const tab = label(french ?? '','Tinos',15,.94)
+  const main = label(name,'Cinzel',35,1,.025)
+  const tab = label(french ?? '','Libre Baskerville',13)
   const w = Math.max(264,main.width+58,tab.width+152)
   const top = french ? 24 : 0
   const d = drawing(w,81,.25,top)
@@ -194,9 +195,9 @@ export function honolulu(sign: Sign) {
 
 export function waikiki(sign: Sign) {
   const { name, suffix } = abbreviate('waikiki',sign.name)
-  const main = label(name,'Libre Baskerville',32,.70,.018)
-  const end = label(suffix,'Libre Baskerville',13,.74)
-  const number = label(String(sign.block ?? ''),'Libre Baskerville',13,.85)
+  const main = label(name,'Roboto Slab',28,1,.018)
+  const end = label(suffix,'Roboto Slab',13)
+  const number = label(String(sign.block ?? ''),'Roboto Slab',13)
   const pw = number.width+(sign.arrow ? 40 : 22)
   const w = Math.max(193,main.width+end.width+49,pw+20)
   const top = number.width ? 26 : 0, edge = '#e0ebe3'

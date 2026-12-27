@@ -6,6 +6,22 @@ import { hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
 describe('local naming', () => {
+  it('draws Greek capitals without relying on an installed Greek font', () => {
+    const ermou = toSVG('athens',{name:'Ερμού'})
+    expect(ermou).not.toContain('<text')
+    expect(ermou).toBe(toSVG('athens',{name:'ΟΔΟΣ ΕΡΜΟΥ'}))
+    expect(ermou).not.toBe(toSVG('athens',{name:'Αθηνάς'}))
+  })
+
+  it('keeps bilingual street plates opt-in and omits absent translations', () => {
+    expect(styleFor({city:'Toronto Koreatown',country:'CA'})).toBe('toronto-koreatown')
+    expect(styleFor({city:'Toronto'})).toBe('toronto')
+    expect(styleFor({city:'Chinatown'})).toBeUndefined()
+    const id = 'san-francisco-chinatown'
+    expect(abbreviate(id,'Grant Avenue').name).toBe('GRANT')
+    expect(measure(id,{name:'Grant Avenue',name2:'都板街'}).outline).toHaveLength(2)
+    expect(measure(id,{name:'Grant Avenue'}).outline).toHaveLength(1)
+  })
   it('distinguishes numbered avenues from named ones in San Francisco', () => {
     const sf = name => abbreviate('san-francisco',name).name
     expect(sf('19th Avenue')).toBe('19TH AVE')

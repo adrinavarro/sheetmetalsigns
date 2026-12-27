@@ -5,9 +5,19 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
-all 63 styles and download a transparent PNG. Local examples appear by default;
+all 71 styles and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
+For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
+Cinzel approximates carved Roman lettering, Stardos Stencil suggests Venice’s
+[painted nizioleti](https://www.anordestdiche.com/cosa-sono-i-nizioleti-sui-muri-di-venezia-indicano-i-nomi-delle-calli/),
+and Roboto Slab stands in for Vienna’s [Lapidar](https://www.derstandard.at/story/2000146385707/grafikdesigner-erwin-k-bauerdie-schrift-des-strassenschilds-wirkt-irgendwie-gemuetlich).
+
+Choose a city and neighbourhood explicitly (e.g. `toronto-koreatown` or
+`london-banglatown`). Chinatown variants cover San Francisco, New York,
+Los Angeles, Honolulu, Vancouver and London. Only street-name plates are
+included, not standalone neighbourhood markers.
+
 The Dubai style depicts the red horse plate from Zaa'beel 1, not a citywide
 colour. [Dubai uses five colours across its areas](https://www.wam.ae/en/article/c2mg2z8-urban-planning-committee-rta-and-dubai).
 
@@ -77,7 +87,7 @@ San Francisco, New York, both Los Angeles styles, Honolulu and Chicago use centr
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
-Chinese, Greek, Arabic, Hebrew, Thai, Devanagari and uncommon Hangul,
+Chinese, Bengali, Arabic, Hebrew, Thai, Devanagari and uncommon Hangul,
 require device fonts; full-width characters
 are estimated at one em. See [FONTS.md](FONTS.md) for file sizes and licenses.
 
@@ -94,4 +104,4 @@ directory at `/signs/` or any other directory URL with a trailing slash.
 The WOFF2 files and advances are checked in. Only regeneration (`npm run fonts`)
 needs Python 3 with `fonttools[woff]`. The script reads Fontsource packages,
 checks name reservations, subsets Gothic A1 and regenerates the inventory.
-Code: [MIT](LICENSE). Bundled fonts: SIL OFL 1.1.
+Code: [MIT](LICENSE). Bundled fonts: SIL OFL 1.1 or Apache 2.0 (Roboto Slab).

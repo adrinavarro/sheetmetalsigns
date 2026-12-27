@@ -38,22 +38,39 @@ const accents: Record<string,string> = {
   '\u0308': 'M-3 -6V-3M3 -6V-3', '\u0303': 'M-5 -3Q-3 -6 0 -4T5 -5',
 }
 
-export function inscription(d: Drawing, text: string, baseline: number, height: number, room: number) {
+// The Athens enamel alphabet uses wide spacing and squared bowls.
+const enamel = { ...letters }
+for (const [i,ch] of Array.from('ΑΒΕΖΗΙΚΜΝΟΡΤΥΧ').entries()) enamel[ch] = letters['ABEZHIKMNOPTYX'[i]]
+Object.assign(enamel, {
+  Γ: [16,'M2 20V2H16'], Δ: [20,'M2 18L10 2L18 18Z'],
+  Θ: [20,letters.O[1]+'M5 10H15'], Λ: [19,'M1 20L9.5 2L18 20'],
+  Ξ: [17,'M0 2H17M2 10H15M0 18H17'], Π: [18,'M2 20V2H16V20'],
+  Σ: [18,'M17 2H3L11 10L3 18H17'], Φ: [20,'M10 0V20M10 4A8 6 0 1 0 10 16A8 6 0 1 0 10 4Z'],
+  Ψ: [20,'M2 1V5Q2 12 10 12T18 5V1M10 0V20'], Ω: [20,'M0 18H7C-4 12 1 2 10 2S24 12 13 18H20'],
+  Ρ: [18,'M2 20V2H11C18 2 18 12 11 12H5'],
+  Μ: [20,'M2 20V2L10 15L18 2V20'],
+  Ε: [18,'M18 2H2V18H18M2 10H15'],
+  Υ: [18,'M1 1L9 13L17 1M9 13V20'],
+})
+for (const [i,ch] of Array.from('PMEY').entries()) enamel[ch] = enamel['ΡΜΕΥ'[i]]
+
+export function inscription(d: Drawing, text: string, baseline: number, height: number, room: number, color = '#2d3040', athens = false) {
+  if (!text) return
+  const alphabet = athens ? enamel : letters
   const glyphs = Array.from(text.replaceAll('’',"'"), ch => ch.normalize('NFD'))
-  const color = '#2d3040'
-  if (glyphs.some(([ch,mark]) => !letters[ch] || (mark && !accents[mark]))) {
+  if (glyphs.some(([ch,mark]) => !alphabet[ch] || (mark && !accents[mark]))) {
     const run = label(text,'Overpass',height,1,.08)
     center(d,label(text,'Overpass',height*Math.min(1,room/run.width),1,.08),baseline,color)
     return
   }
-  const gap = 4
-  const width = glyphs.reduce((sum,[ch]) => sum+letters[ch][0]+gap,-gap)
+  const gap = athens ? 8 : 4
+  const width = glyphs.reduce((sum,[ch]) => sum+alphabet[ch][0]+gap,-gap)
   const scale = Math.min(height/20,room/width)
   let x = (d.width-width*scale)/2
   const y = baseline-20*scale
   for (const [ch,mark] of glyphs) {
-    const [w,body] = letters[ch]
-    if (body) path(d,body,color,2.15,x,y,scale)
+    const [w,body] = alphabet[ch]
+    if (body) path(d,body,color,athens ? 3.5 : 2.15,x,y,scale)
     if (mark) path(d,accents[mark],color,1.7,x+scale*w/2,y,scale)
     x += (w+gap)*scale
   }

@@ -3,6 +3,7 @@ import { berlin, hongKong, korea, london, paris, tokyo } from './world.js'
 import { europe } from './europe.js'
 import { americas } from './americas.js'
 import { asia } from './asia.js'
+import { neighbourhoods } from './neighbourhoods.js'
 import { dimensions, needed, paint, svg, type Context, type Size } from './drawing.js'
 import { load, type FontOptions } from './fonts.js'
 import type { Sign, StyleId } from './names.js'
@@ -15,7 +16,7 @@ const styles = {
   'san-francisco': sanFrancisco, 'new-york': newYork, 'los-angeles': losAngeles,
   london, 'new-orleans': newOrleans, korea, paris, berlin, tokyo, 'hong-kong': hongKong,
   'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
-  ...europe, ...americas, ...asia,
+  ...europe, ...americas, ...asia, ...neighbourhoods,
 }
 
 function layout(style: StyleId, sign: Sign) {

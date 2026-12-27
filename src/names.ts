@@ -15,6 +15,10 @@ export function outerRight(sign: Sign) {
 }
 
 const cities = {
+  'san-francisco-chinatown': ['sf chinatown'], 'new-york-chinatown': ['manhattan chinatown'],
+  'los-angeles-chinatown': ['la chinatown'], 'honolulu-chinatown': [],
+  'vancouver-chinatown': [], 'london-chinatown': [], 'london-banglatown': ['banglatown'],
+  'toronto-koreatown': [],
   'san-francisco': ['san francisco', 'sf'],
   'new-york': ['new york', 'new york city', 'nyc', 'manhattan', 'brooklyn', 'queens', 'bronx', 'staten island'],
   'los-angeles': ['los angeles', 'la'],
@@ -47,6 +51,9 @@ export type StyleId = keyof typeof cities
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
 
 const countries: Record<StyleId, string> = {
+  'san-francisco-chinatown': 'us', 'new-york-chinatown': 'us', 'los-angeles-chinatown': 'us',
+  'honolulu-chinatown': 'us', 'vancouver-chinatown': 'ca', 'toronto-koreatown': 'ca',
+  'london-chinatown': 'gb', 'london-banglatown': 'gb',
   'san-francisco': 'us', 'new-york': 'us', 'los-angeles': 'us', 'new-orleans': 'us',
   'los-angeles-historic': 'us', honolulu: 'us',
   chicago: 'us', waikiki: 'us', london: 'gb', korea: 'kr', paris: 'fr', berlin: 'de',
@@ -159,9 +166,13 @@ const endings = {
 }
 
 export function abbreviate(style: StyleId, input: string) {
+  if (style === 'san-francisco-chinatown') return abbreviate('san-francisco',input)
+  if (style === 'new-york-chinatown') return abbreviate('new-york',input)
+  if (style === 'los-angeles-chinatown') return abbreviate('los-angeles',input)
+  if (style === 'honolulu-chinatown') return abbreviate('honolulu',input)
   let name = input.normalize('NFC').trim().replace(/\s+/g, ' ')
   let prefix = '', suffix = ''
-  if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans'].includes(style)) {
+  if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans', 'beverly-hills', 'boston', 'santa-fe'].includes(style)) {
     const words = name.split(' ')
     const last = words[words.length - 1].toUpperCase().replace(/\.$/, '')
     const type = Object.entries(endings).find(([, list]) => list.includes(last))?.[0]
@@ -200,6 +211,15 @@ export function abbreviate(style: StyleId, input: string) {
       if (suffix === 'AVE') suffix = 'AV'
       suffix = suffix.slice(0, 1) + suffix.slice(1).toLowerCase()
       break
+    case 'santa-fe':
+      if (name.toUpperCase().endsWith(' TRAIL')) {
+        name = name.slice(0,-6)
+        suffix = 'TL'
+      }
+      name = name.toUpperCase()
+      break
+    case 'beverly-hills':
+    case 'boston':
     case 'honolulu':
     case 'waikiki':
       name = name.toUpperCase()

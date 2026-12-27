@@ -14,9 +14,12 @@ Path("src").mkdir(exist_ok=True)
 faces = [
     ("archivo-narrow", 700),
     ("barlow-condensed", 600),
+    ("cinzel", 600),
     ("gothic-a1", 700),
     ("libre-baskerville", 700),
     ("overpass", 600),
+    ("roboto-slab", 600),
+    ("stardos-stencil", 400),
     ("tinos", 400),
 ]
 
@@ -28,19 +31,26 @@ metrics = {}
 for slug, weight in faces:
     root = Path("node_modules/@fontsource") / slug
     version = json.loads((root / "package.json").read_text())["version"]
-    family = json.loads((root / "metadata.json").read_text())["family"]
+    metadata = json.loads((root / "metadata.json").read_text())
+    family = metadata["family"]
     license_file = root / "LICENSE"
     notice = license_file.read_text().split("This Font Software is licensed")[0]
-    shutil.copyfile(license_file, out / f"{slug}-OFL.txt")
+    license_id = metadata["license"]["type"]
+    license_name, suffix = {"OFL-1.1": ("OFL 1.1", "OFL"), "Apache-2.0": ("Apache 2.0", "Apache")}[license_id]
+    license_path = out / f"{slug}-{suffix}.txt"
+    shutil.copyfile(license_file, license_path)
     korean = slug == "gothic-a1"
     parts = ["korean"] if korean else ["latin", "latin-ext"]
+    if slug == "stardos-stencil":
+        parts = ["latin"]
     if slug == "overpass":
         parts.append("cyrillic")
     for part in parts:
         src = root / "files" / f"{slug}-{part}-{weight}-normal.woff2"
         font = TTFont(src, recalcTimestamp=False)
         records = "\n".join(n.toUnicode() for n in font["name"].names)
-        if re.search(r"reserved font name|\bRFN\b", notice + records, re.I):
+        reserved = bool(re.search(r"reserved font name|\bRFN\b", notice + records, re.I))
+        if reserved and korean:
             raise ValueError(f"Review reserved names and rename before subsetting: {src}")
         dest = out / src.name
         if korean:
@@ -63,7 +73,8 @@ for slug, weight in faces:
         revision = font["name"].getDebugName(5).split(";")[0]
         source = f"[@fontsource/{slug} {version}](https://www.npmjs.com/package/@fontsource/{slug}/v/{version})"
         change = "KS X 1001 syllables, ASCII digits, space and punctuation; unhinted" if korean else f"{part}, unchanged"
-        rows.append(f"| {family} {weight} | {revision} | {source} | [OFL 1.1](fonts/{slug}-OFL.txt) | None | {change} | {dest.stat().st_size:,} |")
+        rfn = "Stardos" if reserved and slug == "stardos-stencil" else "See license" if reserved else "None"
+        rows.append(f"| {family} {weight} | {revision} | {source} | [{license_name}]({license_path}) | {rfn} | {change} | {dest.stat().st_size:,} |")
 
 Path("FONTS.md").write_text("""# Fonts
 

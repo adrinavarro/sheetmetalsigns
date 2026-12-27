@@ -3,9 +3,10 @@ import { metrics, syllables } from './advances.js'
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
 type Face = 'Archivo Narrow' | 'Barlow Condensed' | 'Gothic A1' | 'Libre Baskerville' |
-  'Overpass' | 'Tinos' | 'Japanese' | 'Chinese'
+  'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
 
 const capRatio: Record<Face, number> = {
+  Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711,
   'Archivo Narrow': .686, 'Barlow Condensed': .7, 'Gothic A1': .8,
   'Libre Baskerville': .77, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
 }
@@ -23,8 +24,8 @@ export function label(value: string, face: Face, cap: number, sx = 1, tracking =
   value = value.normalize('NFC')
   const size = cap / capRatio[face]
   const parts = catalog.filter(f => f.family === face)
-  // Libre Baskerville lacks the Hawaiian ʻokina. Keep U+02BB in the text.
-  if (face === 'Libre Baskerville' && value.includes('ʻ')) {
+  // Keep U+02BB even when the primary face lacks the Hawaiian ʻokina.
+  if ((face === 'Libre Baskerville' || face === 'Roboto Slab') && value.includes('ʻ')) {
     const fallback = catalog.find(f => f.family === 'Tinos' && f.advances.has('ʻ'))
     if (fallback) parts.push(fallback)
   }
@@ -39,6 +40,7 @@ export function label(value: string, face: Face, cap: number, sx = 1, tracking =
   if (value && parts.length && !used.size) used.add(parts[0].font)
   const fonts = parts.map(p => p.font).filter(f => used.has(f))
   const device = face === 'Japanese' ? '"Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", '
+    : face === 'Bengali' ? '"Kohinoor Bangla", "Noto Sans Bengali", "Nirmala UI", '
     : face === 'Chinese' ? '"PingFang HK", "Microsoft JhengHei", "Noto Sans CJK HK", '
     : face === 'Gothic A1' ? '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", ' : ''
   const family = fonts.map(f => `"${f.family}", `).join('') + device + 'sans-serif'

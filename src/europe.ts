@@ -50,7 +50,7 @@ function tiles(d: Drawing, size: number) {
 
 function lisbon({ name }: Sign) {
   const blue = '#194989', sky = '#548ac1'
-  const main = label(capitals(name),'Libre Baskerville',23,.87,.02)
+  const main = label(capitals(name),'Cinzel',22,1,.04)
   const w = Math.max(6,Math.ceil((main.width+94)/48))*48
   const d = drawing(w,144,.42)
   panel(d,'#fffdf2')
@@ -81,8 +81,8 @@ function lisbon({ name }: Sign) {
 
 function rome({ name }: Sign) {
   const parts = /^(VIA|VIALE|PIAZZA|PIAZZALE|VICOLO|CORSO|LARGO) (.+)$/.exec(capitals(name))
-  const kind = label(parts?.[1] ?? '','Tinos',16,.94,.1)
-  const main = label(parts?.[2] ?? capitals(name),'Tinos',30,.91,.045)
+  const kind = label(parts?.[1] ?? '','Cinzel',16,1,.1)
+  const main = label(parts?.[2] ?? capitals(name),'Cinzel',28,1,.045)
   const w = Math.max(216,main.width+66,kind.width+60)
   const d = stone(w,112,.4,'#e7d6b8')
   frame(d,10,'#9a8466',1.5)
@@ -98,7 +98,7 @@ function rome({ name }: Sign) {
 }
 
 function venice({ name }: Sign) {
-  const main = label(capitals(name),'Tinos',33,.79,.045)
+  const main = label(capitals(name),'Stardos Stencil',32,1,.035)
   const w = Math.max(175,main.width+50)
   const d = drawing(w,72,.26)
   polygon(d,[[1,1],[w*.4,0],[w,1],[w-1,39],[w,71],[w*.7,72],[0,71]],'#fffcf1',true)
@@ -108,7 +108,7 @@ function venice({ name }: Sign) {
 }
 
 function florence({ name }: Sign) {
-  const main = label(capitals(name),'Libre Baskerville',24,.89,.05)
+  const main = label(capitals(name),'Cinzel',22,1,.055)
   const d = stone(Math.max(208,main.width+64),104,.35,'#dedbd2')
   frame(d,10,'#68645b',1)
   const red = '#922a2f'
@@ -119,9 +119,9 @@ function florence({ name }: Sign) {
 }
 
 function madrid({ name }: Sign) {
-  const main = label(capitals(name),'Tinos',24,.88,.025)
-  const w = Math.max(5,Math.ceil((main.width+55)/48))*48
-  const d = drawing(w,144,.45)
+  const words = capitals(name).match(/^(CALLE DE LA|CALLE DEL|CALLE DE|PLAZA DE|CALLE|PLAZA) (.+)$/)
+  const w = 192
+  const d = drawing(w,w,.6)
   panel(d,'#fffbea')
   const blue = '#214e85', ochre = '#d19432', x = w/2
   frame(d,5,blue,4)
@@ -133,8 +133,9 @@ function madrid({ name }: Sign) {
   path(d,'M-56 -15L-46 -23L-34 -15ZM-36 -30L-25 -46L-15 -30ZM-19 -22L0 -34L19 -22ZM15 -30L25 -46L36 -30ZM34 -15L46 -23L56 -15Z','#ae5237',0,x,76)
   path(d,'M-9 0V-10A9 9 0 0 1 9 -10V0ZM-28 -22H-23V-12H-28ZM23 -22H28V-12H23ZM-42 -10H-37V-4H-42ZM37 -10H42V-4H37Z',blue,0,x,76)
   rect(d,x-70,76,140,2,1,blue)
-  center(d,main,117,blue)
-  tiles(d,48)
+  inscription(d,words?.[1] ?? '',112,16,156,blue)
+  inscription(d,words?.[2] ?? capitals(name),words ? 157 : 140,28,158,blue)
+  tiles(d,64)
   return d
 }
 
@@ -173,10 +174,10 @@ function amsterdam({ name }: Sign) {
 }
 
 function vienna({ name, district }: Sign) {
-  const number = label(text(district),'Tinos',28)
-  const main = label(text(name),'Tinos',29,1,.005)
+  const number = label(text(district).replace(/^(\d+)$/,'$1.'),'Roboto Slab',25)
+  const main = label(text(name),'Roboto Slab',27,1,.005)
   const extra = number.width ? number.width+15 : 0
-  const d = enamel(Math.max(186,main.width+extra+46),76,.25,'#182f62',4)
+  const d = enamel(Math.max(253,main.width+extra+46),76,.27,'#182f62',4)
   frame(d,5,cream,1.8,1)
   const x = (d.width-main.width-extra)/2
   put(d,number,x,51,cream)
@@ -197,7 +198,7 @@ function prague({ name, district }: Sign) {
 
 function budapest({ name, district }: Sign) {
   const area = label(capitals(district),'Overpass',14,.94,.07)
-  const main = label(text(name),'Libre Baskerville',25,.89)
+  const main = label(text(name),'Archivo Narrow',25,1,.025)
   const w = Math.max(188,main.width+52,area.width+42)
   const d = enamel(w,area.width ? 99 : 72,.3,'#fbfaf2',3)
   frame(d,5,ink,2.5)
@@ -218,16 +219,15 @@ function copenhagen({ name }: Sign) {
 }
 
 function stockholm({ name, block }: Sign) {
-  const main = label(text(name),'Overpass',27,.95)
-  const range = label(text(block),'Overpass',21,.94)
-  const extra = range.width ? range.width+36 : 0
-  const w = Math.max(155,main.width+44)+extra
-  const d = enamel(w,65,.2,'#12528d',3)
-  frame(d,4,white,1.5,1)
-  center(d,main,45,white,(w-extra)/2)
-  if (extra) {
-    rect(d,w-extra-4,4,1.5,57,0,white)
-    center(d,range,43,white,w-4-extra/2)
+  const main = label(text(name),'Barlow Condensed',27)
+  const range = label(text(block),'Barlow Condensed',16)
+  const w = Math.max(155,main.width+36,range.width+36)
+  const d = enamel(w,range.width ? 86 : 58,.2,white,3)
+  frame(d,3,ink,1.5,1)
+  center(d,main,41,ink)
+  if (range.width) {
+    rect(d,3,51,w-6,2,0,ink)
+    center(d,range,75,ink)
   }
   return d
 }
@@ -258,17 +258,17 @@ function brussels({ name, name2 }: Sign) {
 function dublin({ name, name2 }: Sign) {
   const english = text(name2)
   const main = label(capitals(english || name),'Archivo Narrow',27,.96,.03)
-  const irish = label(english ? text(name) : '','Libre Baskerville',17,.92,.015)
-  const d = enamel(Math.max(204,main.width+56,irish.width+56),irish.width ? 93 : 68,.3,'#12356e',6)
+  const irish = label(english ? capitals(name) : '','Archivo Narrow',27,.96,.03)
+  const d = enamel(Math.max(204,main.width+56,irish.width+56),irish.width ? 100 : 68,.227,'#007cb0',6)
   frame(d,5,white,2.5,3)
   studs(d,13)
-  center(d,irish,33,cream)
-  center(d,main,irish.width ? 74 : 47)
+  center(d,irish,43)
+  center(d,main,irish.width ? 85 : 47)
   return d
 }
 
 function edinburgh({ name }: Sign) {
-  const main = label(capitals(name),'Libre Baskerville',22,.85,.035)
+  const main = label(capitals(name),'Archivo Narrow',24,1,.06)
   const w = Math.max(172,main.width+56)
   const d = stone(w,72,.24,'#d0c1a7')
   rect(d,7,7,w-14,58,1,'#282c2c')
@@ -290,12 +290,18 @@ function liverpool({ name, district }: Sign) {
 }
 
 function athens({ name, name2 }: Sign) {
-  const main = label(text(name).toLocaleUpperCase('el'),'Overpass',23,.9,.02)
-  const other = label(text(name2),'Overpass',17,.95)
-  const d = enamel(Math.max(175,main.width+44,other.width+44),other.width ? 89 : 60,.25,'#145098',3)
-  frame(d,4,white,1.8,1)
-  center(d,main,other.width ? 39 : 41)
-  center(d,other,71,'#f9d362')
+  const main = text(name).toLocaleUpperCase('el').replace(/^ΟΔΟΣ /,'')
+  const other = capitals(name2)
+  const d = plate(300,150,.3,'#25528c',2)
+  path(d,'M25 9H275Q278 22 290 22V128Q278 128 275 141H25Q22 128 10 128V22Q22 22 25 9Z',white,2.5)
+  studs(d,6,6)
+  studs(d,6,144)
+  inscription(d,'ΟΔΟΣ',other ? 42 : 56,22,248,white,true)
+  inscription(d,main,other ? 82 : 106,27,250,white,true)
+  if (other) {
+    rect(d,75,90,150,2,0,white)
+    inscription(d,other,123,23,250,white,true)
+  }
   return d
 }
 
