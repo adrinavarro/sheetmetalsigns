@@ -33,14 +33,15 @@ it('ships exactly the KS X 1001 syllables plus digits, spaces and ASCII punctuat
   expect([...expected].every(c => font.glyphForCodePoint(c.codePointAt(0)).advanceWidth === 1020)).toBe(true)
 })
 
-it('covers every demo text run with its declared faces except explicit device CJK runs', () => {
+it('covers demo text except for scripts supplied by device fonts', () => {
   for (const [style,,signs] of examples) for (const sign of signs) {
     const svg = toSVG(style,sign)
     const required = fontsFor(style,sign)
     for (const [,family,text] of svg.matchAll(/<text [^>]*font-family="([^"]+)"[^>]*>([^<]*)<\/text>/g)) {
       if (/Hiragino Sans|PingFang HK/.test(family)) continue
       const fonts = required.filter(f => family.includes(`&quot;${f.family}&quot;`)).map(f => face(f.file))
-      const missing = [...text].filter(c => !fonts.some(f => f.hasGlyphForCodePoint(c.codePointAt(0))))
+      const device = /[\p{Script=Greek}\p{Script=Thai}\p{Script=Han}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}\p{Script=Kannada}]/u
+      const missing = [...text].filter(c => !device.test(c) && !fonts.some(f => f.hasGlyphForCodePoint(c.codePointAt(0))))
       expect(missing,`${style}: ${text}`).toEqual([])
     }
   }

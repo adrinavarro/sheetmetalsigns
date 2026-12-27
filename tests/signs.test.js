@@ -69,7 +69,16 @@ describe('style lookup', () => {
     expect(styleFor({city:'New York City'})).toBe('new-york')
     expect(styleFor({lat:37.79,lon:-122.42})).toBe('san-francisco')
     expect(styleFor({lat:35.68,lon:139.76})).toBe('tokyo')
-    expect(styleFor({city:'Sydney'})).toBeUndefined()
+    expect(styleFor({city:'Sydney'})).toBe('sydney')
+    expect(styleFor({city:'Auckland'})).toBeUndefined()
+  })
+
+  it('recognises local spellings and distinguishes Beverly Hills from Los Angeles', () => {
+    expect(styleFor({city:'Praha', country:'CZ'})).toBe('prague')
+    expect(styleFor({city:'Zürich', country:'CH'})).toBe('zurich')
+    expect(styleFor({city:'Macao', country:'MO'})).toBe('macau')
+    expect(styleFor({city:'Sydney', country:'CA'})).toBeUndefined()
+    expect(styleFor({city:'Beverly Hills', country:'US', lat:34.07, lon:-118.4})).toBe('beverly-hills')
   })
 
   it('checks the country for city names, boxes and neighbourhood polygons', () => {
@@ -222,6 +231,11 @@ describe('centre-line lettering', () => {
 })
 
 describe('metal and SVG', () => {
+  it('renders a distinct plate for each style with only a shared street name', () => {
+    const plates = examples.map(([id]) => toSVG(id, {name:'Sunset Avenue'}))
+    expect(new Set(plates).size).toBe(examples.length)
+  })
+
   it.each(examples)('%s has a bounded outline and the same aspect ratio in metres and SVG', (id,_,signs) => {
     for (const sign of signs) {
       const {width,height,plate,outline} = measure(id,sign)

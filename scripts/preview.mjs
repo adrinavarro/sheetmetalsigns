@@ -11,6 +11,9 @@ try {
   // Serve the built files to this browser only. No listening socket or dev transforms.
   await page.context().route('http://localhost/**', route => {
     const file = new URL(route.request().url()).pathname
+    if (/^\/signs\/((assets|fonts)\/)?[\w.-]+$/.test(file)) {
+      return route.fulfill({path:file.replace('/signs/', 'maker/dist/')})
+    }
     return /^\/(demo|dist|fonts)\/[\w.-]+$/.test(file)
       ? route.fulfill({path:'.'+file}) : route.abort()
   })
@@ -48,6 +51,23 @@ try {
     worker.onerror = event => reject(Error(event.message))
   }))
   assert.equal(painted,count)
+  await page.goto('http://localhost/signs/index.html')
+  await page.fill('#street','Sunset Avenue')
+  await page.waitForFunction(() => document.querySelector('#styles').textContent.includes('Sunset Avenue'))
+  assert.equal(await page.locator('#styles span > svg').count(),examples.length)
+  await page.fill('#search','zurich')
+  assert.equal(await page.locator('#styles label:visible').count(),1)
+  await page.locator('#styles label:visible').click()
+  assert.equal(await page.locator('#styles input:checked').inputValue(),'zurich')
+  await page.waitForSelector('#save:enabled')
+  assert.equal(await page.inputValue('#street'),'Sunset Avenue')
+  await page.check('#samples')
+  await page.fill('#search','Jerusalem')
+  await page.locator('#styles label:visible').click()
+  await page.waitForSelector('#save:enabled')
+  assert.equal(await page.inputValue('#third'),'Jaffa Street')
+  assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
+  assert.deepEqual(errors,[])
   console.log(`${count} signs in SVG, Canvas and OffscreenCanvas. See .pictures/`)
 } finally {
   await browser.close()

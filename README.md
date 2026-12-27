@@ -5,7 +5,8 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
-all twelve styles and download a transparent PNG.
+all 62 styles and download a transparent PNG. These are city-inspired
+illustrations, not exact reproductions of municipal standards.
 
 ```js
 import { draw, loadFonts, measure, toSVG } from 'sheetmetalsigns'
@@ -33,17 +34,19 @@ faces registered separately.
 ## Inputs and geometry
 
 `styleFor({ city, country, lat, lon })` returns a style ID or `undefined`.
-The IDs are `san-francisco`, `new-york`, `los-angeles`, `london`,
-`new-orleans`, `korea`, `paris`, `berlin`, `tokyo`, `hong-kong`, `waikiki`
-and `chicago`. City boxes and the polygons for New York, the French Quarter
+See the [full list of style IDs and examples](demo/signs.js). Use a city name
+for the 50 new styles; coordinate-only lookup still covers the original
+12 styles. City boxes and the polygons for New York, the French Quarter
 and Waikīkī are approximate. Supply coordinates for New Orleans and Honolulu,
 or explicitly name the neighbourhood. Country codes are case-insensitive
-(`US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
+(two-letter codes such as `US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
 a match. `KR` alone selects Korea.
 
 `Sign` requires `name`. Other fields are optional:
 
-- `name2`: romanisation, local script or French. In the French Quarter this
+- `name2`: a second line, such as a romanisation, local script or short
+  biography in Rio. `name3` adds a third line in Jerusalem. No automatic
+  translation is performed. In the French Quarter `name2`
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
 - `block`: string or number; `arrow`: `'left'` or `'right'`; `suffixDirection`:
@@ -52,7 +55,7 @@ a match. `KR` alone selects Korea.
   the back face of a Los Angeles, Korean, Tokyo or Hong Kong sign. It moves
   the slant, point or chevron without reversing the lettering or Korean range
   arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
-- `district`: London postcode district or Paris arrondissement number.
+- `district`: postcode, district, neighbourhood or directional quadrant.
   `range: { from, to }` supplies the Korean address range.
 
 `abbreviate(style, name)` returns the displayed `name`, `prefix` and `suffix`.
@@ -68,7 +71,8 @@ San Francisco, New York, Los Angeles and Chicago use centre-line lettering.
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
-Chinese and uncommon Hangul, require device fonts; full-width characters
+Chinese, Greek, Arabic, Hebrew, Thai, Devanagari, Kannada and uncommon Hangul,
+require device fonts; full-width characters
 are estimated at one em. See [FONTS.md](FONTS.md) for file sizes and licenses.
 
 ## Development

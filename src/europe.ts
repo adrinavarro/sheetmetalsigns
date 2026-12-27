@@ -1,0 +1,313 @@
+import { center, drawing, frame, panel, path, plate, polygon, put, rect, type Drawing } from './drawing.js'
+import { label } from './fonts.js'
+import type { Sign } from './names.js'
+
+const cream = '#faf8ed', ink = '#232325', white = '#fafbfa'
+const text = (value?: string | number) => String(value ?? '').trim().replace(/\s+/g,' ')
+const capitals = (value?: string | number) => text(value).toUpperCase()
+
+function enamel(w: number, h: number, metres: number, color: string, radius: number) {
+  const d = plate(w,h,metres,color,radius)
+  frame(d,1,'#00000038',1,Math.max(0,radius-1))
+  frame(d,2,'#ffffff40',.9,Math.max(0,radius-2))
+  return d
+}
+
+function studs(d: Drawing, inset: number, y = d.height/2) {
+  for (const x of [inset,d.width-inset]) {
+    rect(d,x-2.4,y-2,4.8,4.8,2.4,'#00000065')
+    rect(d,x-2,y-2,4,4,2,'#c2bfb5')
+    path(d,'M-1.3 .7L1.3 -.7','#635f57',.65,x,y)
+  }
+}
+
+function stone(w: number, h: number, metres: number, color: string) {
+  const d = drawing(w,h,metres)
+  panel(d,color)
+  polygon(d,[[0,0],[w,0],[w-4,4],[4,4],[4,h-4],[0,h]],'#ffffff70')
+  polygon(d,[[w,0],[w,h],[0,h],[4,h-4],[w-4,h-4],[w-4,4]],'#35281745')
+  frame(d,4,'#58412a50',.8)
+  // Fixed irregular pores keep the stone identical across canvas and SVG renders.
+  let pores = ''
+  for (let i = 1; i < w*h/110; i++) {
+    const x = 6 + Math.floor((i*137.13) % (w-14))
+    const y = 6 + Math.floor((i*i*3.71) % (h-12))
+    pores += `M${x} ${y}l${1+i%3} -.4l-1 1.3Z`
+  }
+  path(d,pores,'#38271320')
+  return d
+}
+
+function tiles(d: Drawing, size: number) {
+  let seams = ''
+  for (let x = size; x < d.width; x += size) seams += `M${x} 0V${d.height}`
+  for (let y = size; y < d.height; y += size) seams += `M0 ${y}H${d.width}`
+  path(d,seams,'#433c3145',1.2)
+  path(d,seams,'#ffffff70',.7,.9,.9)
+  frame(d,.8,'#312a2059',1.6)
+}
+
+function lisbon({ name }: Sign) {
+  const blue = '#194989', sky = '#548ac1'
+  const main = label(capitals(name),'Libre Baskerville',23,.87,.02)
+  const w = Math.max(6,Math.ceil((main.width+94)/48))*48
+  const d = drawing(w,144,.42)
+  panel(d,'#fffdf2')
+  frame(d,4,blue,3)
+  frame(d,26,sky,1.5,8)
+  frame(d,30,blue,2,6)
+  const flower = (x: number, y: number) => {
+    path(d,'M0 0Q-7 -5 0 -9Q7 -5 0 0Q5 -7 9 0Q5 7 0 0Q7 5 0 9Q-7 5 0 0Q-5 7 -9 0Q-5 -7 0 0Z',blue,0,x,y)
+    rect(d,x-2,y-2,4,4,2,'#edb83c')
+  }
+  for (const y of [15,129]) {
+    for (let x = 24; x < w; x += 48) {
+      flower(x,y)
+      if (x+48 < w) {
+        path(d,'M9 0Q16 -12 24 0Q16 6 9 0M24 0Q32 -6 39 0Q32 12 24 0',sky,0,x,y)
+        path(d,'M9 0Q24 -4 39 0',blue,1.2,x,y)
+      }
+    }
+  }
+  for (const x of [15,w-15]) {
+    for (let y = 36; y <= 108; y += 36) flower(x,y)
+    for (const y of [54,90]) path(d,'M0 -9Q10 0 0 9Q-10 0 0 -9',sky,0,x,y)
+  }
+  center(d,main,83,blue)
+  tiles(d,48)
+  return d
+}
+
+function rome({ name }: Sign) {
+  const parts = /^(VIA|VIALE|PIAZZA|PIAZZALE|VICOLO|CORSO|LARGO) (.+)$/.exec(capitals(name))
+  const kind = label(parts?.[1] ?? '','Tinos',16,.94,.1)
+  const main = label(parts?.[2] ?? capitals(name),'Tinos',30,.91,.045)
+  const w = Math.max(216,main.width+66,kind.width+60)
+  const d = stone(w,112,.4,'#e7d6b8')
+  frame(d,10,'#9a8466',1.5)
+  frame(d,12,'#ffedd0',1)
+  for (let y = 17; y < 108; y += 14) {
+    path(d,`M5 ${y}q${w/4} -4 ${w/2} -1t${w/2-10} -2`,'#936d4019',2)
+  }
+  for (const [run,y] of [[kind,38],[main,parts ? 84 : 71]] as const) {
+    center(d,run,y+1.1,'#fff5df',w/2+.7)
+    center(d,run,y,'#3e3025')
+  }
+  return d
+}
+
+function venice({ name }: Sign) {
+  const main = label(capitals(name),'Tinos',33,.79,.045)
+  const w = Math.max(175,main.width+50)
+  const d = drawing(w,72,.26)
+  polygon(d,[[1,1],[w*.4,0],[w,1],[w-1,39],[w,71],[w*.7,72],[0,71]],'#fffcf1',true)
+  path(d,`M7 7Q${w*.5} 8 ${w-7} 6L${w-6} 65Q${w/2} 64 6 66Z`,'#282624',3.1)
+  center(d,main,52,'#25211e')
+  return d
+}
+
+function florence({ name }: Sign) {
+  const main = label(capitals(name),'Libre Baskerville',24,.89,.05)
+  const d = stone(Math.max(208,main.width+64),104,.35,'#dedbd2')
+  frame(d,10,'#68645b',1)
+  const red = '#922a2f'
+  path(d,'M0 -11C-8 -3 1 -3 -1 5C-3 -6 -14 -4 -9 4Q-7 -1 -3 4H3Q7 -1 9 4C14 -4 3 -6 1 5C-1 -3 8 -3 0 -11M-4 6H4L0 11Z',red,0,d.width/2,26)
+  rect(d,d.width/2-5,30,10,1.6,0,red)
+  center(d,main,76,'#35332e')
+  return d
+}
+
+function madrid({ name }: Sign) {
+  const main = label(capitals(name),'Tinos',24,.88,.025)
+  const w = Math.max(5,Math.ceil((main.width+55)/48))*48
+  const d = drawing(w,144,.45)
+  panel(d,'#fffbea')
+  const blue = '#214e85', ochre = '#d19432', x = w/2
+  frame(d,5,blue,4)
+  frame(d,10,ochre,2)
+  // A hand-painted city gate with terracotta rooftops and a low sun.
+  rect(d,x+18,19,27,27,13.5,'#edb449')
+  path(d,'M-69 0Q-48 -11 -31 -7L0 -22L32 -8Q49 -16 69 0Z','#8b9e68',0,x,76)
+  path(d,'M-52 0V-15H-32V-30H-19V-22H19V-30H32V-15H52V0Z','#e6bc7e',0,x,76)
+  path(d,'M-56 -15L-46 -23L-34 -15ZM-36 -30L-25 -46L-15 -30ZM-19 -22L0 -34L19 -22ZM15 -30L25 -46L36 -30ZM34 -15L46 -23L56 -15Z','#ae5237',0,x,76)
+  path(d,'M-9 0V-10A9 9 0 0 1 9 -10V0ZM-28 -22H-23V-12H-28ZM23 -22H28V-12H23ZM-42 -10H-37V-4H-42ZM37 -10H42V-4H37Z',blue,0,x,76)
+  rect(d,x-70,76,140,2,1,blue)
+  center(d,main,117,blue)
+  tiles(d,48)
+  return d
+}
+
+function barcelona({ name }: Sign) {
+  const main = label(capitals(name),'Archivo Narrow',28,.97,.02)
+  const w = Math.max(203,main.width+56)
+  const d = stone(w,82,.3,'#f3f2ee')
+  for (let x = 58; x < w-8; x += 115) {
+    path(d,'M0 5L-12 23L-29 30L-34 48L-51 77M-29 30L-23 47L-27 62','#77899837',1,x)
+  }
+  frame(d,9,'#464746',1)
+  center(d,main,55,ink)
+  return d
+}
+
+function amsterdam({ name }: Sign) {
+  const main = label(capitals(name),'Archivo Narrow',32,.97,.025)
+  const d = enamel(Math.max(195,main.width+58),74,.22,'#163d89',9)
+  frame(d,5,white,2.4,5)
+  studs(d,14)
+  center(d,main,53)
+  return d
+}
+
+function vienna({ name, district }: Sign) {
+  const number = label(text(district),'Tinos',28)
+  const main = label(text(name),'Tinos',29,1,.005)
+  const extra = number.width ? number.width+15 : 0
+  const d = enamel(Math.max(186,main.width+extra+46),76,.25,'#182f62',4)
+  frame(d,5,cream,1.8,1)
+  const x = (d.width-main.width-extra)/2
+  put(d,number,x,51,cream)
+  put(d,main,x+extra,51,cream)
+  return d
+}
+
+function prague({ name, district }: Sign) {
+  const main = label(capitals(name),'Archivo Narrow',30,.96,.04)
+  const area = label(capitals(district),'Barlow Condensed',15,1,.08)
+  const d = enamel(Math.max(211,main.width+56,area.width+50),area.width ? 103 : 76,.32,'#b21e2b',9)
+  frame(d,5,cream,2.3,5)
+  frame(d,9,cream,.9,2)
+  center(d,main,area.width ? 54 : 53,cream)
+  center(d,area,84,cream)
+  return d
+}
+
+function budapest({ name, district }: Sign) {
+  const area = label(capitals(district),'Overpass',14,.94,.07)
+  const main = label(text(name),'Libre Baskerville',25,.89)
+  const w = Math.max(188,main.width+52,area.width+42)
+  const d = enamel(w,area.width ? 99 : 72,.3,'#fbfaf2',3)
+  frame(d,5,ink,2.5)
+  if (area.width) {
+    center(d,area,28,ink)
+    rect(d,5,36,w-10,1.7,0,ink)
+  }
+  center(d,main,area.width ? 77 : 47,ink)
+  return d
+}
+
+function copenhagen({ name }: Sign) {
+  const main = label(text(name),'Overpass',27,1,.012)
+  const d = enamel(Math.max(155,main.width+44),60,.16,'#183751',2)
+  frame(d,4,white,1)
+  center(d,main,42)
+  return d
+}
+
+function stockholm({ name, block }: Sign) {
+  const main = label(text(name),'Overpass',27,.95)
+  const range = label(text(block),'Overpass',21,.94)
+  const extra = range.width ? range.width+36 : 0
+  const w = Math.max(155,main.width+44)+extra
+  const d = enamel(w,65,.2,'#12528d',3)
+  frame(d,4,white,1.5,1)
+  center(d,main,45,white,(w-extra)/2)
+  if (extra) {
+    rect(d,w-extra-4,4,1.5,57,0,white)
+    center(d,range,43,white,w-4-extra/2)
+  }
+  return d
+}
+
+function helsinki({ name, name2 }: Sign) {
+  const main = label(text(name),'Overpass',22,.98)
+  const other = label(text(name2),'Overpass',22,.98)
+  const d = enamel(Math.max(173,main.width+44,other.width+44),other.width ? 90 : 56,.23,white,2)
+  put(d,main,19,37,ink)
+  put(d,other,19,73,ink)
+  return d
+}
+
+function brussels({ name, name2 }: Sign) {
+  const main = label(capitals(name),'Barlow Condensed',24,1,.04)
+  const other = label(capitals(name2),'Barlow Condensed',24,1,.04)
+  const w = Math.max(214,main.width+55,other.width+55)
+  const d = enamel(w,other.width ? 111 : 72,.36,'#173f73',8)
+  frame(d,6,white,2,4)
+  center(d,main,other.width ? 45 : 48)
+  if (other.width) {
+    rect(d,w*.3,55,w*.4,1,0,white)
+    center(d,other,90)
+  }
+  return d
+}
+
+function dublin({ name, name2 }: Sign) {
+  const english = text(name2)
+  const main = label(capitals(english || name),'Archivo Narrow',27,.96,.03)
+  const irish = label(english ? text(name) : '','Libre Baskerville',17,.92,.015)
+  const d = enamel(Math.max(204,main.width+56,irish.width+56),irish.width ? 93 : 68,.3,'#12356e',6)
+  frame(d,5,white,2.5,3)
+  studs(d,13)
+  center(d,irish,33,cream)
+  center(d,main,irish.width ? 74 : 47)
+  return d
+}
+
+function edinburgh({ name }: Sign) {
+  const main = label(capitals(name),'Libre Baskerville',22,.85,.035)
+  const w = Math.max(172,main.width+56)
+  const d = stone(w,72,.24,'#d0c1a7')
+  rect(d,7,7,w-14,58,1,'#282c2c')
+  frame(d,11,'#e3daca',1)
+  center(d,main,47,'#eee6d7')
+  return d
+}
+
+function liverpool({ name, district }: Sign) {
+  const main = label(capitals(name),'Archivo Narrow',34,.91,.025)
+  const postcode = label(capitals(district),'Overpass',21,.95)
+  const extra = postcode.width ? postcode.width+24 : 0
+  const w = Math.max(173,main.width+48)+extra
+  const d = enamel(w,75,.2,'#f7f7f0',5)
+  frame(d,4,ink,2.6,2)
+  center(d,main,54,ink,(w-extra)/2)
+  put(d,postcode,w-19,54,'#bb182c','right')
+  return d
+}
+
+function athens({ name, name2 }: Sign) {
+  const main = label(text(name).toLocaleUpperCase('el'),'Overpass',23,.9,.02)
+  const other = label(text(name2),'Overpass',17,.95)
+  const d = enamel(Math.max(175,main.width+44,other.width+44),other.width ? 89 : 60,.25,'#145098',3)
+  frame(d,4,white,1.8,1)
+  center(d,main,other.width ? 39 : 41)
+  center(d,other,71,'#f9d362')
+  return d
+}
+
+function istanbul({ name, district }: Sign) {
+  const main = label(text(name).toLocaleUpperCase('tr'),'Barlow Condensed',31,1,.02)
+  const area = label(text(district).toLocaleUpperCase('tr'),'Archivo Narrow',13,1,.04)
+  const w = Math.max(186,main.width+46,area.width+46)
+  const d = enamel(w,area.width ? 95 : 68,.25,'#c51e32',4)
+  if (area.width) {
+    rect(d,3,3,w-6,26,1,'#922334')
+    rect(d,3,29,w-6,1.3,0,white)
+    put(d,area,20,22)
+  }
+  put(d,main,20,area.width ? 77 : 49)
+  return d
+}
+
+function zurich({ name }: Sign) {
+  const main = label(text(name),'Overpass',29,1)
+  const d = enamel(Math.max(150,main.width+40),64,.18,'#0055a4',5)
+  frame(d,3.5,white,2.5,2.5)
+  center(d,main,45)
+  return d
+}
+
+export const europe = {
+  lisbon, rome, venice, florence, madrid, barcelona, amsterdam, vienna, prague, budapest,
+  copenhagen, stockholm, helsinki, brussels, dublin, edinburgh, liverpool, athens, istanbul, zurich,
+}

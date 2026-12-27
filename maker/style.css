@@ -33,7 +33,12 @@ canvas {
 #save:hover { background: #093c2d }
 #save:disabled { opacity: .55; cursor: default }
 fieldset, legend { border: none; margin: 0; padding: 0; min-width: 0 }
-#styles { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 10px }
+legend { font-size: clamp(20px, 4vw, 26px); letter-spacing: -.05em }
+.toolbar { display: flex; align-items: center; justify-content: space-between; margin: 14px 0; gap: 8px; font-size: 14px }
+.toolbar input { accent-color: #15543f; vertical-align: middle }
+#search { border: 1px solid #b7bcb3; padding: 10px; min-width: 0; width: 40%; max-width: 240px }
+#warning:empty { display: none }
+#styles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px }
 #styles label { position: relative; cursor: pointer; min-width: 0 }
 #styles input { position: absolute; opacity: 0 }
 #styles input + span {
@@ -43,14 +48,15 @@ fieldset, legend { border: none; margin: 0; padding: 0; min-width: 0 }
 #styles label:hover > span { border-color: #15543f }
 #styles input:checked + span { background: #e1efdf; border-color: #15543f; box-shadow: inset 0 0 0 1px #15543f }
 #styles input:focus-visible + span { outline: 3px solid #2178c0; outline-offset: 2px }
-#styles span span { height: 40px; display: grid; place-items: center }
-#styles span > svg { width: 90%; height: 40px }
+#styles span span { display: grid; place-items: center; min-width: 0 }
+#styles span > svg { width: 90%; height: clamp(62px, 7vw, 90px) }
 footer { text-align: center; padding: 24px 0; color: #586961; font-size: 13px }
 @media (max-width: 760px) {
   header { font-size: 12px; padding: 10px 0 }
-  #styles { grid-template-columns: repeat(3, 1fr); gap: 6px }
+  #styles { grid-template-columns: repeat(2, 1fr); gap: 6px }
   #styles input + span { font-size: 12px; padding: 6px 2px; gap: 2px }
   .fields { flex-wrap: wrap; gap: 10px; margin: 16px 0; font-size: 13px }
+  .fields:has(label:nth-child(3):not([hidden])) label:first-child { flex-basis: 100% }
   .fields input, #save { height: 44px; padding-inline: 10px; margin-top: 4px }
   #save { width: 100% }
   .sky { height: clamp(165px, 54vw, 290px) }

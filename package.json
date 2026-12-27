@@ -17,7 +17,7 @@
     "fonts": "python3 scripts/fonts.py",
     "demo": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1",
     "maker": "npm run build && vite build maker --base ./ && cp -R fonts LICENSE maker/dist/",
-    "preview": "npm run build && node scripts/preview.mjs"
+    "preview": "npm run maker && node scripts/preview.mjs"
   },
   "devDependencies": {
     "@fontsource/archivo-narrow": "^5.2.0",

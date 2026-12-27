@@ -1,0 +1,322 @@
+import { center, drawing, frame, plate as blade, path, polygon, put, rect, type Drawing, type Point } from './drawing.js'
+import { label, type TextRun } from './fonts.js'
+import type { Sign } from './names.js'
+
+const white = '#fafaf5', black = '#191b1b', ivory = '#fff4d8'
+const caps = (value?: string | number) => String(value ?? '').trim().toUpperCase()
+
+function boston({ name }: Sign) {
+  const main = label(caps(name),'Tinos',38,.87,.025)
+  const d = blade(Math.max(222,main.width+66),78,.2,white,8)
+  frame(d,5,black,3.5,5)
+  frame(d,10,black,1,2)
+  for (const x of [21,d.width-21]) rect(d,x-3,36,6,6,3,black)
+  center(d,main,58,black)
+  return d
+}
+
+function philadelphia({ name, block }: Sign) {
+  const main = label(caps(name),'Archivo Narrow',39,.96)
+  const number = label(caps(block),'Archivo Narrow',20)
+  const end = number.width ? number.width+31 : 0
+  const d = blade(Math.max(220,main.width+36)+end,72,.23,'#006442')
+  frame(d,3,white,1.8,2)
+  put(d,main,(d.width-end)/2,56,white,'center')
+  if (end) {
+    rect(d,d.width-end,13,1.5,46,0,white)
+    put(d,number,d.width-16,46,white,'right')
+  }
+  return d
+}
+
+function washington({ name, district }: Sign) {
+  const green = '#155638'
+  const main = label(caps(name),'Overpass',36,.86)
+  const quadrant = label(caps(district),'Overpass',24,.94)
+  const end = quadrant.width ? Math.max(68,quadrant.width+24) : 0
+  const d = blade(Math.max(172,main.width+38)+end,72,.23,green,5)
+  frame(d,4,white,2,2)
+  put(d,main,(d.width-end)/2,55,white,'center')
+  if (end) {
+    rect(d,d.width-end,4,end-4,64,2,white)
+    put(d,quadrant,d.width-end/2-2,49,green,'center')
+  }
+  return d
+}
+
+function seattle({ name, district }: Sign) {
+  const main = label(name,'Overpass',40,.9)
+  const direction = label(caps(district),'Overpass',23,.92)
+  const end = direction.width ? direction.width+16 : 0
+  const d = blade(Math.max(232,main.width+40)+end,76,.23,'#007550')
+  for (const y of [3,71]) rect(d,0,y,d.width,2,0,white)
+  put(d,main,(d.width-end)/2,56,white,'center')
+  put(d,direction,d.width-17,39,white,'right')
+  return d
+}
+
+function portland({ name, district }: Sign) {
+  const main = label(caps(name),'Barlow Condensed',42,1,.018)
+  const quadrant = label(caps(district),'Barlow Condensed',27,1,.03)
+  const start = quadrant.width ? quadrant.width+26 : 0
+  const d = blade(Math.max(195,main.width+34)+start,74,.23,'#00513e',2)
+  frame(d,3,white,2,1)
+  if (start) {
+    put(d,quadrant,15,51)
+    rect(d,start,16,2,42,0,white)
+  }
+  put(d,main,(d.width+start)/2,58,white,'center')
+  return d
+}
+
+function miamiBeach({ name }: Sign) {
+  const teal = '#00646a', coral = '#e37868'
+  const main = label(caps(name),'Barlow Condensed',40,.88,.12)
+  const d = blade(Math.max(272,main.width+114),94,.27,'#fff5e4',15)
+  frame(d,5,teal,2,11)
+  for (const y of [12,82]) rect(d,44,y-1,d.width-88,2,0,coral)
+  for (const x of [31,d.width-31]) {
+    path(d,'M-17 24V-3H-11V-13H-5V-24H5V-13H11V-3H17V24Z',teal,0,x,47)
+    path(d,'M0 -17V24M-7 -6V24M7 -6V24M-13 4V24M13 4V24',ivory,2,x,47)
+    rect(d,x-2,42,4,29,0,coral)
+  }
+  center(d,main,67,teal)
+  return d
+}
+
+function beverlyHills({ name }: Sign) {
+  const main = label(caps(name),'Libre Baskerville',31,.9,.035)
+  const w = Math.max(266,main.width+104), gold = '#e6c37b'
+  const d = drawing(w,86,.25)
+  const edge = (i: number): Point[] => [
+    [20+i,8+i],[w/2-31,8+i],[w/2,i],[w/2+31,8+i],[w-20-i,8+i],
+    [w-14-i,23],[w-i,29],[w-i,57],[w-14-i,63],[w-20-i,78-i],
+    [w/2+31,78-i],[w/2,86-i],[w/2-31,78-i],[20+i,78-i],
+    [14+i,63],[i,57],[i,29],[14+i,23],
+  ]
+  polygon(d,edge(0),black,true)
+  polygon(d,edge(3),gold)
+  polygon(d,edge(5),black)
+  for (const x of [28,w-28]) {
+    path(d,'M0 16Q-1 1 -12 -3Q-6 -7 -2 -1L-5 -10L0 -18L5 -10L2 -1Q6 -7 12 -3Q1 1 0 16Z',gold,0,x,43)
+  }
+  center(d,main,59,ivory)
+  return d
+}
+
+function santaFe({ name }: Sign) {
+  const main = label(caps(name),'Tinos',35,.94,.045)
+  const d = blade(Math.max(246,main.width+116),84,.25,'#873824',5)
+  frame(d,5,ivory,1.5,2)
+  for (const x of [32,d.width-32]) {
+    path(d,'M-5 -22H5V-14H12V-6H20V6H12V14H5V22H-5V14H-12V6H-20V-6H-12V-14H-5Z',ivory,0,x,42)
+    path(d,'M0 -15L13 0L0 15L-13 0Z','#097275',0,x,42)
+    path(d,'M0 -6L5 0L0 6L-5 0Z',ivory,0,x,42)
+  }
+  center(d,main,60,ivory)
+  return d
+}
+
+function savannah({ name }: Sign) {
+  const main = label(name,'Libre Baskerville',32,.92)
+  const d = blade(Math.max(245,main.width+96),82,.22,'#173d30',41)
+  frame(d,5,ivory,2,36)
+  for (const x of [27,d.width-27]) {
+    path(d,'M0 -20Q-2 -2 -13 0Q-2 2 0 20Q2 2 13 0Q2 -2 0 -20Z',ivory,0,x,41)
+  }
+  center(d,main,55,ivory)
+  return d
+}
+
+function toronto({ name }: Sign) {
+  const main = label(caps(name),'Archivo Narrow',36,1,.018)
+  const w = Math.max(222,main.width+42)
+  const d = drawing(w,72,.21,29,14)
+  // Trace the raised crown and lower lip as part of the same cutout.
+  function edge(i: number) {
+    const points: Point[] = [[i,35+i],[6+i,29+i],[w/2-65,29+i]]
+    for (let j = -20; j <= 20; j++) {
+      const t = j/20
+      points.push([w/2+t*55,i+26*t*t])
+    }
+    points.push([w/2+65,29+i],[w-6-i,29+i],[w-i,35+i],[w-i,95-i],
+      [w-6-i,101-i],[w/2+52,101-i])
+    for (let j = 16; j >= -16; j--) {
+      const t = j/16
+      points.push([w/2+t*44,115-i-12*t*t])
+    }
+    points.push([w/2-52,101-i],[6+i,101-i],[i,95-i])
+    return points
+  }
+  polygon(d,edge(0),black,true)
+  polygon(d,edge(4),white)
+  path(d,'M0 0L3 6L6 4L5 11L10 8L10 11L14 11L8 17L9 19L1 18L1 22H-1V18L-9 19L-8 17L-14 11L-10 11L-10 8L-5 11L-6 4L-3 6Z','#b42e2b',0,w/2,8)
+  center(d,main,83,black)
+  rect(d,w/2-23,100,46,2,1,black)
+  return d
+}
+
+function montreal({ name, district }: Sign) {
+  const [,kind,street] = /^(rue|avenue|boulevard|chemin|place|allée|côte)\s+(.+)$/i.exec(name) ?? []
+  const prefix = label(kind ?? '','Overpass',14,.94)
+  const main = label(street ?? name,'Overpass',32,.92)
+  const borough = label(String(district ?? '').trim(),'Overpass',12,.98)
+  const w = Math.max(222,main.width+40,prefix.width+40,borough.width+64)
+  const h = prefix.width ? 88 : 68
+  const d = blade(w,h+(borough.width ? 27 : 0),.3,white,6)
+  frame(d,2,black,2,4)
+  put(d,prefix,19,24,black)
+  put(d,main,18,h-18,black)
+  if (borough.width) {
+    rect(d,2,h,w-4,25,3,black)
+    rect(d,13,h+6,14,14,2,'#cd2835')
+    put(d,borough,36,h+18)
+  }
+  return d
+}
+
+function vancouver({ name, district }: Sign) {
+  const main = label(name,'Overpass',36,.94)
+  const area = label(caps(district),'Archivo Narrow',13,1,.08)
+  const w = Math.max(244,main.width+40,area.width+86)
+  const top = area.width ? 29 : 0
+  const d = blade(w,top+74,.26,'#144887',5)
+  if (top) {
+    rect(d,2,2,w-4,top,3,'#08736b')
+    center(d,area,23)
+    for (const x of [23,w-23]) path(d,'M-14 5L-4 -5L1 0L5 -4L14 5',white,2,x,16)
+  }
+  frame(d,3,white,1.6,3)
+  rect(d,3,top+3,w-6,2,0,white)
+  center(d,main,top+54)
+  return d
+}
+
+// Split only at word boundaries, measuring each candidate in the final typeface.
+function lines(name: string, type: (value: string) => TextRun, limit: number) {
+  const full = type(name)
+  let best = [full], width = full.width
+  if (width > limit) {
+    for (const match of name.matchAll(/\s+/g)) {
+      const pair = [type(name.slice(0,match.index)),type(name.slice(match.index+match[0].length))]
+      const span = Math.max(pair[0].width,pair[1].width)
+      if (span < width) {
+        best = pair
+        width = span
+      }
+    }
+  }
+  return { runs: best, width }
+}
+
+function ceramic({ name }: Sign, mexico: boolean) {
+  const ink = mexico ? '#183b76' : '#164f8c', accent = mexico ? '#c4771b' : '#258679'
+  const type = (text: string) => label(text,mexico ? 'Tinos' : 'Libre Baskerville',29,.94,.018)
+  const { runs, width } = lines(caps(name),type,335)
+  const w = Math.max(265,width+102), h = runs.length === 1 ? 100 : 144
+  const d = blade(w,h,.34,mexico ? '#fff3d9' : '#f9faf0',2)
+  frame(d,4,ink,5)
+  frame(d,10,accent,1.5)
+  if (mexico) {
+    for (const x of [28,w-28]) for (const y of [28,h-28]) {
+      path(d,'M0 0Q-21 -11 -8 -8Q-11 -21 0 0Q11 -21 8 -8Q21 -11 0 0Q21 11 8 8Q11 21 0 0Q-11 21 -8 8Q-21 11 0 0Z',ink,0,x,y)
+      rect(d,x-4,y-4,8,8,4,accent)
+    }
+    for (const y of [19,h-19]) rect(d,50,y,w-100,1.8,0,ink)
+  } else {
+    for (const x of [29,w-29]) {
+      rect(d,x-12,17,24,h-34,12,ink)
+      for (const y of [h/2-19,h/2,h/2+19]) {
+        path(d,'M0 -9L8 0L0 9L-8 0Z',white,0,x,y)
+        rect(d,x-3,y-3,6,6,3,accent)
+      }
+    }
+    for (const y of [19,h-19]) {
+      path(d,`M49 ${y}H${w/2-11}m22 0H${w-49}`,ink,2)
+      path(d,'M-9 0L0 -5L9 0L0 5Z',accent,0,w/2,y)
+    }
+  }
+  runs.forEach((run,i) => center(d,run,65+44*i,ink))
+  return d
+}
+
+function havana({ name }: Sign) {
+  const { runs, width } = lines(caps(name),text => label(text,'Barlow Condensed',33,.92),145)
+  const w = Math.max(154,width+54), h = runs.length === 1 ? 134 : 179
+  const d = drawing(w,h,.46)
+  polygon(d,[[0,h],[0,h-24],[7,17],[22,0],[w-22,0],[w-7,17],[w,h-24],[w,h]],'#dad5c5',true)
+  polygon(d,[[7,17],[22,0],[w-22,0],[w-7,17]],'#f0eede')
+  polygon(d,[[w-7,17],[w,h-24],[w-11,h-24],[w-15,17]],'#aca999')
+  rect(d,0,h-24,w,24,0,black)
+  runs.forEach((run,i) => put(d,run,w/2-4,80+45*i,black,'center'))
+  return d
+}
+
+function buenosAires({ name, block }: Sign) {
+  const main = label(name,'Overpass',36,.97)
+  const range = label(caps(block),'Overpass',19,.95)
+  const w = Math.max(218,main.width+36,range.width+40)
+  const d = blade(w,range.width ? 102 : 72,.3,'#151617',1)
+  put(d,main,16,53)
+  if (range.width) {
+    rect(d,15,67,w-30,1.8,0,white)
+    put(d,range,w-16,93,white,'right')
+  }
+  return d
+}
+
+function rio({ name, name2 }: Sign) {
+  const main = label(caps(name),'Archivo Narrow',36,.98,.024)
+  const bio = label(name2?.trim() ?? '','Overpass',13,.92)
+  const w = Math.max(255,main.width+48,bio.width+44)
+  const d = blade(w,bio.width ? 116 : 81,.32,'#16438b',7)
+  frame(d,5,white,2,4)
+  center(d,main,59)
+  if (bio.width) {
+    rect(d,19,74,w-38,1.5,0,white)
+    center(d,bio,98)
+  }
+  return d
+}
+
+function sydney({ name }: Sign) {
+  const main = label(caps(name),'Archivo Narrow',38,1,.014)
+  const w = Math.max(222,main.width+92)
+  const d = blade(w,73,.2,white,3)
+  frame(d,2,black,2,2)
+  rect(d,6,6,54,61,1,'#133964')
+  path(d,'M11 45Q16 34 30 30L27 45ZM25 28Q32 19 48 15L36 45H30L34 25ZM39 45Q45 33 55 31L51 45Z',white)
+  path(d,'M11 51H55M16 56H50','#70d2dd',2.5)
+  put(d,main,(w+56)/2,56,black,'center')
+  return d
+}
+
+function wellington({ name, name2 }: Sign) {
+  const main = label(name,'Overpass',35,.93)
+  const second = label(name2?.trim() ?? '','Overpass',23,.95)
+  const w = Math.max(234,main.width+55,second.width+55)
+  const d = blade(w,second.width ? 108 : 72,.25,'#133752',4)
+  rect(d,7,7,9,d.height-14,1,'#ffc939')
+  put(d,main,28,52)
+  if (second.width) {
+    rect(d,28,65,w-44,1,0,'#a2c2c8')
+    put(d,second,28,96,'#ffde74')
+  }
+  return d
+}
+
+function capeTown({ name }: Sign) {
+  const main = label(caps(name),'Barlow Condensed',46,.96,.062)
+  const d = blade(Math.max(204,main.width+34),80,.2,'#f8f7ed',0)
+  for (const y of [0,76]) rect(d,0,y,d.width,4,0,black)
+  center(d,main,64,black)
+  return d
+}
+
+export const americas = {
+  boston, philadelphia, 'washington-dc': washington, seattle, portland,
+  'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
+  toronto, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
+  'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
+  sydney, wellington, 'cape-town': capeTown,
+} satisfies Record<string, (sign: Sign) => Drawing>

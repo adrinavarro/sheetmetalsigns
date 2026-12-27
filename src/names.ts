@@ -1,6 +1,7 @@
 export type Sign = {
   name: string
   name2?: string
+  name3?: string
   block?: string | number
   arrow?: 'left' | 'right'
   outer?: 'left' | 'right'
@@ -26,6 +27,19 @@ const cities = {
   'hong-kong': ['hong kong', '香港', 'kowloon'],
   waikiki: ['waikiki', 'honolulu waikiki'],
   chicago: ['chicago'],
+  lisbon: ['lisboa'], rome: ['roma'], venice: ['venezia'], florence: ['firenze'],
+  madrid: [], barcelona: [], amsterdam: [], vienna: ['wien'], prague: ['praha'],
+  budapest: [], copenhagen: ['kobenhavn'], stockholm: [], helsinki: ['helsingfors'],
+  brussels: ['bruxelles', 'brussel'], dublin: ['baile atha cliath'], edinburgh: [],
+  liverpool: [], athens: ['αθηνα'], istanbul: [], zurich: [],
+  boston: [], philadelphia: [], 'washington-dc': ['washington', 'washington d c', 'dc'],
+  seattle: [], portland: [], 'miami-beach': [], 'beverly-hills': [], 'santa-fe': [],
+  savannah: [], toronto: [], montreal: [], vancouver: [], 'mexico-city': ['ciudad de mexico', 'cdmx'],
+  havana: ['la habana'], 'san-juan': [],
+  singapore: ['新加坡'], bangkok: ['กรุงเทพมหานคร'], taipei: ['台北', '臺北', '台北市', '臺北市'],
+  shanghai: ['上海', '上海市'], beijing: ['北京', '北京市'], macau: ['macao', '澳門', '澳门'],
+  mumbai: ['bombay'], bengaluru: ['bangalore'], dubai: ['دبي'], jerusalem: ['ירושלים', 'القدس'],
+  'buenos-aires': [], 'rio-de-janeiro': ['rio'], sydney: [], wellington: [], 'cape-town': ['kaapstad'],
 }
 export type StyleId = keyof typeof cities
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
@@ -34,6 +48,16 @@ const countries: Record<StyleId, string> = {
   'san-francisco': 'us', 'new-york': 'us', 'los-angeles': 'us', 'new-orleans': 'us',
   chicago: 'us', waikiki: 'us', london: 'gb', korea: 'kr', paris: 'fr', berlin: 'de',
   tokyo: 'jp', 'hong-kong': 'hk',
+  lisbon: 'pt', rome: 'it', venice: 'it', florence: 'it', madrid: 'es', barcelona: 'es',
+  amsterdam: 'nl', vienna: 'at', prague: 'cz', budapest: 'hu', copenhagen: 'dk',
+  stockholm: 'se', helsinki: 'fi', brussels: 'be', dublin: 'ie', edinburgh: 'gb',
+  liverpool: 'gb', athens: 'gr', istanbul: 'tr', zurich: 'ch',
+  boston: 'us', philadelphia: 'us', 'washington-dc': 'us', seattle: 'us', portland: 'us',
+  'miami-beach': 'us', 'beverly-hills': 'us', 'santa-fe': 'us', savannah: 'us',
+  toronto: 'ca', montreal: 'ca', vancouver: 'ca', 'mexico-city': 'mx', havana: 'cu', 'san-juan': 'pr',
+  singapore: 'sg', bangkok: 'th', taipei: 'tw', shanghai: 'cn', beijing: 'cn', macau: 'mo',
+  mumbai: 'in', bengaluru: 'in', dubai: 'ae', jerusalem: 'il',
+  'buenos-aires': 'ar', 'rio-de-janeiro': 'br', sydney: 'au', wellington: 'nz', 'cape-town': 'za',
 }
 
 // South, west, north, east. These are lookup hints, not municipal boundaries.
@@ -87,6 +111,12 @@ function key(text = '') {
     .toLowerCase().replace(/[-_,.\s]+/g, ' ').trim()
 }
 
+const byName = new Map<string, StyleId>()
+for (const id of Object.keys(cities) as StyleId[]) {
+  if (id !== 'new-orleans') byName.set(key(id), id)
+  for (const alias of cities[id]) byName.set(key(alias), id)
+}
+
 function localStyle(place: string, lat?: number, lon?: number): StyleId | undefined {
   if (lat !== undefined && lon !== undefined) {
     if (inside(lat, lon, quarter)) return 'new-orleans'
@@ -96,10 +126,13 @@ function localStyle(place: string, lat?: number, lon?: number): StyleId | undefi
     if (['new orleans', 'nola', 'honolulu', ...cities['new-orleans'], ...cities.waikiki].includes(place)) return
     for (const id of Object.keys(boxes) as StyleId[]) {
       const [s, w, n, e] = boxes[id]!
-      if (lat >= s && lat <= n && lon >= w && lon <= e) return id
+      if (lat >= s && lat <= n && lon >= w && lon <= e) {
+        if (id === 'los-angeles' && place === 'beverly hills') return 'beverly-hills'
+        return id
+      }
     }
   }
-  return (Object.keys(cities) as StyleId[]).find(id => cities[id].includes(place))
+  return byName.get(place)
 }
 
 export function styleFor({ city, country, lat, lon }: Location): StyleId | undefined {

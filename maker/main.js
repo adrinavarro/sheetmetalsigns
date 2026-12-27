@@ -3,6 +3,9 @@ import { examples } from '../demo/signs.js'
 
 const street = document.querySelector('#street')
 const detail = document.querySelector('#detail')
+const third = document.querySelector('#third')
+const samples = document.querySelector('#samples')
+const search = document.querySelector('#search')
 const styles = document.querySelector('#styles')
 const canvas = document.querySelector('canvas')
 const message = document.querySelector('[role=alert]')
@@ -18,6 +21,23 @@ const fields = {
   korea: ['name2', 'Romanization'],
   tokyo: ['name2', 'Second line'],
   'hong-kong': ['name2', 'Second line'],
+  ...Object.fromEntries(['helsinki', 'brussels', 'dublin', 'athens', 'bangkok', 'taipei',
+    'shanghai', 'beijing', 'macau', 'mumbai', 'bengaluru', 'dubai', 'jerusalem', 'wellington']
+    .map(id => [id, ['name2', 'Second line']])),
+  'rio-de-janeiro': ['name2', 'Biography'],
+  vienna: ['district', 'District'],
+  prague: ['district', 'District'],
+  budapest: ['district', 'District'],
+  liverpool: ['district', 'Postcode'],
+  istanbul: ['district', 'District'],
+  montreal: ['district', 'Borough'],
+  vancouver: ['district', 'Neighbourhood'],
+  'washington-dc': ['district', 'Quadrant'],
+  seattle: ['district', 'Direction'],
+  portland: ['district', 'Direction'],
+  philadelphia: ['block', 'Block'],
+  stockholm: ['block', 'Block range'],
+  'buenos-aires': ['block', 'Block range'],
 }
 
 let style
@@ -33,6 +53,7 @@ async function render() {
     return
   }
   if (fields[style] && detail.value.trim()) sign[fields[style][0]] = detail.value.trim()
+  if (style === 'jerusalem' && third.value.trim()) sign.name3 = third.value.trim()
   try {
     await loadFonts(style, sign, fonts)
     if (current !== revision) return
@@ -57,30 +78,69 @@ function select(id, sample) {
   const [key, title] = fields[id] ?? []
   detail.parentElement.hidden = !key
   detail.previousElementSibling.textContent = title ?? ''
-  detail.maxLength = key === 'name2' ? 60 : 6
+  detail.maxLength = key === 'name2' ? 60 : 24
   detail.value = sample?.[key] ?? ''
+  third.parentElement.hidden = id !== 'jerusalem'
+  third.value = sample?.name3 ?? ''
+  if (sample) updateGrid()
   render()
 }
 
+const cards = []
 for (const [id, city, [sample]] of examples) {
   const label = document.createElement('label')
   label.innerHTML = `<input type="radio" name="style" value="${id}">
-    <span><span aria-hidden="true">${toSVG(id, sample)}</span>${city}</span>`
+    <span><span aria-hidden="true"></span>${city}</span>`
   const radio = label.querySelector('input')
   radio.checked = id === examples[0][0]
-  radio.onchange = () => select(id)
+  radio.onclick = () => {
+    if (samples.checked || !street.value.trim()) select(id, sample)
+    else if (style !== id) select(id)
+    if (document.querySelector('.sky').getBoundingClientRect().top < 0) window.scrollTo(0, 0)
+  }
   styles.append(label)
-  loadFonts(id, sample, fonts).catch(error => {
-    console.error(error)
-    label.querySelector('svg').remove()
-  })
+  cards.push({ id, city, sample, label, preview: label.querySelector('span span') })
 }
 
-street.oninput = detail.oninput = render
+let gridRevision = 0
+async function updateGrid() {
+  const current = ++gridRevision
+  const name = street.value.trim()
+  const warning = document.querySelector('#warning')
+  warning.textContent = ''
+  await Promise.all(cards.map(async ({ id, sample, preview }) => {
+    const sign = samples.checked || !name ? sample : { name }
+    try {
+      await loadFonts(id, sign, fonts)
+      if (current === gridRevision) preview.innerHTML = toSVG(id, sign)
+    } catch (error) {
+      if (current !== gridRevision) return
+      console.error(error)
+      preview.replaceChildren()
+      warning.textContent = 'Some previews could not load. Edit the street name to retry.'
+    }
+  }))
+}
+
+const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+search.oninput = () => {
+  const query = normalize(search.value.trim())
+  for (const { label, city } of cards) label.hidden = !normalize(city).includes(query)
+  document.querySelector('#empty').hidden = cards.some(({ label }) => !label.hidden)
+}
+samples.onchange = updateGrid
+let timer
+street.oninput = () => {
+  render()
+  samples.checked = false
+  clearTimeout(timer)
+  timer = setTimeout(updateGrid, 120)
+}
+detail.oninput = third.oninput = render
 document.querySelector('#sample').onclick = () => {
-  const samples = examples.find(([id]) => id === style)[2]
-  const next = samples.findIndex(sign => sign.name === street.value) + 1
-  select(style, samples[next % samples.length])
+  const choices = examples.find(([id]) => id === style)[2]
+  const next = choices.findIndex(sign => sign.name === street.value) + 1
+  select(style, choices[next % choices.length])
 }
 save.onclick = () => {
   const link = document.createElement('a')
