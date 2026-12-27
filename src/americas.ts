@@ -293,15 +293,32 @@ function rio({ name, name2 }: Sign) {
   return d
 }
 
-function sydney({ name }: Sign) {
-  const main = label(caps(name),'Archivo Narrow',38,1,.014)
-  const w = Math.max(222,main.width+92)
-  const d = blade(w,73,.2,white,3)
-  frame(d,2,black,2,2)
-  rect(d,6,6,54,61,1,'#133964')
-  path(d,'M11 45Q16 34 30 30L27 45ZM25 28Q32 19 48 15L36 45H30L34 25ZM39 45Q45 33 55 31L51 45Z',white)
-  path(d,'M11 51H55M16 56H50','#70d2dd',2.5)
-  put(d,main,(w+56)/2,56,black,'center')
+// City of Sydney drawing 6.2.1, in millimetres. Gill Sans is a local face only.
+function sydney({ name, block }: Sign) {
+  const main = label(abbreviate('sydney',name).name,'Cabin',105)
+  const numbers = label(String(block ?? '').trim(),'Cabin',44)
+  for (const run of [main,numbers]) run.family = `"Gill Sans", ${run.family}`
+  const needed = 282+Math.max(main.width,numbers.width)+140
+  const w = [905,1005,1105,1205].find(length => length >= needed) ?? Math.ceil(needed)
+  const green = '#253a31'
+  const d = blade(w,240,.24,green,0)
+  rect(d,239,0,1,240,0,white)
+  const x = 127
+  path(d,'M0 0L3 8L12 6L6 13L12 20L3 18L0 27L-3 18L-12 20L-6 13L-12 6L-3 8Z',white,0,x,37)
+  rect(d,x-9,65,18,18,9,white)
+  rect(d,x-3,71,6,6,3,green)
+  path(d,'M-2 80H2L3 90L23 94L4 98L6 110H-6L-4 98L-23 94L-3 90Z',white,0,x)
+  for (let row = 0; row < 3; row++) {
+    const count = row === 1 ? 4 : 3
+    for (let i = 0; i < count; i++) {
+      const offset = i-(count-1)/2
+      rect(d,x+offset*52/count-25/count,112+row*11+Math.abs(offset)*2,50/count,9,0,white)
+    }
+  }
+  path(d,'M-6 145H6L3 171Q34 168 43 132L36 138L43 111L51 138L45 132Q41 178 0 183Q-41 178 -45 132L-51 138L-43 111L-36 138L-43 132Q-34 168 -3 171Z',white,0,x)
+  for (let i = -2; i <= 2; i++) path(d,'M-10 8L-2 0H10L2 8Z',white,0,x+i*17,190)
+  put(d,main,282,142)
+  put(d,numbers,282,222)
   return d
 }
 

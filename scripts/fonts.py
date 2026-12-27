@@ -14,6 +14,7 @@ Path("src").mkdir(exist_ok=True)
 faces = [
     ("archivo-narrow", 700),
     ("barlow-condensed", 600),
+    ("cabin", 400),
     ("cinzel", 600),
     ("gothic-a1", 700),
     ("libre-baskerville", 700),

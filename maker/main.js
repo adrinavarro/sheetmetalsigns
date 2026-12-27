@@ -46,6 +46,7 @@ const fields = {
   portland: ['district', 'Direction'],
   philadelphia: ['block', 'Block'],
   stockholm: ['block', 'Block range'],
+  sydney: ['block', 'Address range'],
   'buenos-aires': ['block', 'Block range'],
 }
 

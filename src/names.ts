@@ -232,6 +232,9 @@ export function abbreviate(style: StyleId, input: string) {
       name = name.replace(/^(?:st\.?|saint) /i, 'St. ').replace(/^(?:gov\.?|governor) Nicholls$/i, 'Gov. Nicholls')
       suffix = ''
       break
+    case 'sydney':
+      name = name.replace(/ (?:street|st\.?)$/i,' St')
+      break
     case 'paris':
     case 'london':
       name = name.toUpperCase()

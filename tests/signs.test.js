@@ -6,6 +6,14 @@ import { hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
 describe('local naming', () => {
+  it('uses Sydney stock blades and preserves descending address ranges', () => {
+    const sign = {name:'George Street',block:'341 - 275'}
+    expect(toSVG('sydney',sign)).toMatch(/>George St<.*>341 - 275</)
+    expect(measure('sydney',sign).width).toBeCloseTo(1.105)
+    expect(measure('sydney',{name:'Foss St'}).width).toBeCloseTo(.905)
+    expect(toSVG('sydney',{name:'Foss St'})).not.toContain('341 - 275')
+  })
+
   it('draws Greek capitals without relying on an installed Greek font', () => {
     const ermou = toSVG('athens',{name:'Ερμού'})
     expect(ermou).not.toContain('<text')

@@ -9,6 +9,8 @@ both the copyright notice above the license and the font's name records.
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,852 |
 | Barlow Condensed 600 | Version 1.408 | [@fontsource/barlow-condensed 5.3.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/5.3.1) | [OFL 1.1](fonts/barlow-condensed-OFL.txt) | None | latin, unchanged | 22,308 |
 | Barlow Condensed 600 | Version 1.408 | [@fontsource/barlow-condensed 5.3.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/5.3.1) | [OFL 1.1](fonts/barlow-condensed-OFL.txt) | None | latin-ext, unchanged | 14,516 |
+| Cabin 400 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin, unchanged | 16,776 |
+| Cabin 400 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin-ext, unchanged | 10,220 |
 | Cinzel 600 | Version 2.000 | [@fontsource/cinzel 5.3.1](https://www.npmjs.com/package/@fontsource/cinzel/v/5.3.1) | [OFL 1.1](fonts/cinzel-OFL.txt) | None | latin, unchanged | 15,204 |
 | Cinzel 600 | Version 2.000 | [@fontsource/cinzel 5.3.1](https://www.npmjs.com/package/@fontsource/cinzel/v/5.3.1) | [OFL 1.1](fonts/cinzel-OFL.txt) | None | latin-ext, unchanged | 8,352 |
 | Gothic A1 700 | Version 2.50 | [@fontsource/gothic-a1 5.3.1](https://www.npmjs.com/package/@fontsource/gothic-a1/v/5.3.1) | [OFL 1.1](fonts/gothic-a1-OFL.txt) | None | KS X 1001 syllables, ASCII digits, space and punctuation; unhinted | 108,376 |

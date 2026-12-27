@@ -122,7 +122,11 @@ export const examples = [
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
   ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '900–1000' }, { name: 'Florida' }]],
   ['rio-de-janeiro', 'Rio de Janeiro', [{ name: 'Rua Machado de Assis', name2: 'Escritor brasileiro · 1839–1908' }, { name: 'Avenida Atlântica' }]],
-  ['sydney', 'Sydney', [{ name: 'George Street' }, { name: 'Oxford Street' }]],
+  ['sydney', 'Sydney', [
+    { name: 'George Street', block: '341 - 275' },
+    { name: 'Bathurst Street', block: '350 - 600' },
+    { name: 'Foss Street' },
+  ]],
   ['wellington', 'Wellington', [{ name: 'Te Ara Tupua', name2: 'Wellington' }, { name: 'Cuba Street' }]],
   ['cape-town', 'Cape Town', [{ name: 'Long Street' }, { name: 'Kloof Street' }]],
   ['san-francisco-chinatown', 'San Francisco Chinatown', [{ name: 'Grant Avenue', name2: '都板街', block: 1000, arrow: 'left' }]],

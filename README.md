@@ -21,6 +21,11 @@ included, not standalone neighbourhood markers.
 The Dubai style depicts the red horse plate from Zaa'beel 1, not a citywide
 colour. [Dubai uses five colours across its areas](https://www.wam.ae/en/article/c2mg2z8-urban-planning-committee-rta-and-dubai).
 
+Sydney follows [City of Sydney drawing 6.2.1](https://www.cityofsydney.nsw.gov.au/-/media/corporate/files/publications/design-codes-technical-specifications/sydney-streets-technical-specifications-2025/standard-drawings/c6-road-signage-and-pavement-markings.pdf#page=2)
+and the [George Street blade](https://commons.wikimedia.org/wiki/File:George_Street,_Sydney_sign.jpg).
+Use `block` for the optional address range. Gill Sans Regular is used when
+installed; bundled Cabin Regular provides the fallback and layout metrics.
+
 ```js
 import { draw, loadFonts, measure, toSVG } from 'sheetmetalsigns'
 

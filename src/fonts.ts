@@ -2,12 +2,12 @@ import { metrics, syllables } from './advances.js'
 
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
-type Face = 'Archivo Narrow' | 'Barlow Condensed' | 'Gothic A1' | 'Libre Baskerville' |
+type Face = 'Archivo Narrow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' |
   'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
 
 const capRatio: Record<Face, number> = {
   Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711,
-  'Archivo Narrow': .686, 'Barlow Condensed': .7, 'Gothic A1': .8,
+  'Archivo Narrow': .686, 'Barlow Condensed': .7, Cabin: .7, 'Gothic A1': .8,
   'Libre Baskerville': .77, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
 }
 
