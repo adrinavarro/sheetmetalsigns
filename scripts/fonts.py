@@ -35,7 +35,7 @@ for slug, weight in faces:
     korean = slug == "gothic-a1"
     parts = ["korean"] if korean else ["latin", "latin-ext"]
     if slug == "overpass":
-        parts.append("cyrillic")
+        parts += ["cyrillic", "cyrillic-ext"]
     for part in parts:
         src = root / "files" / f"{slug}-{part}-{weight}-normal.woff2"
         font = TTFont(src, recalcTimestamp=False)

@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { examples } from '../demo/signs.js'
 import { draw, fontsFor, loadFonts, toSVG } from '../src/index.ts'
 import { metrics, syllables } from '../src/advances.ts'
+import { generic } from '../src/world.ts'
 
 const files = new Map()
 function face(file) {
@@ -39,6 +40,10 @@ it('covers every demo text run with its declared faces except explicit device CJ
     const required = fontsFor(style,sign)
     for (const [,family,text] of svg.matchAll(/<text [^>]*font-family="([^"]+)"[^>]*>([^<]*)<\/text>/g)) {
       if (/Hiragino Sans|PingFang HK/.test(family)) continue
+      if (style === 'generic' && !/\p{Script=Latin}|\p{Script=Cyrillic}/u.test(text)) {
+        expect(family).toContain('system-ui')
+        continue
+      }
       const fonts = required.filter(f => family.includes(`&quot;${f.family}&quot;`)).map(f => face(f.file))
       const missing = [...text].filter(c => !fonts.some(f => f.hasGlyphForCodePoint(c.codePointAt(0))))
       expect(missing,`${style}: ${text}`).toEqual([])
@@ -50,6 +55,41 @@ it('covers every demo text run with its declared faces except explicit device CJ
 })
 
 afterEach(() => vi.unstubAllGlobals())
+
+it('keeps stacked accents and low descenders clear of both lines and the rim', () => {
+  const d = generic({name:'Ṍ ỵ',name2:'Ǘ ỵ'})
+  let edge = 8
+  for (const t of d.items.filter(i => i.kind === 'text')) {
+    const glyphs = [...t.value].map(ch => t.fonts.map(f => face(f.file)).find(f => f.hasGlyphForCodePoint(ch.codePointAt(0))).glyphForCodePoint(ch.codePointAt(0)))
+    const scale = t.size*t.sy/2000
+    expect(t.y-Math.max(...glyphs.map(g => g.bbox.maxY))*scale).toBeGreaterThan(edge)
+    edge = t.y-Math.min(...glyphs.map(g => g.bbox.minY))*scale
+  }
+  expect(edge).toBeLessThan(d.height-8)
+})
+
+it('measures device text once and paints with the same shaping, size and direction', () => {
+  const settings = c => [c.font,c.direction,c.fontKerning,c.letterSpacing]
+  const measureText = vi.fn(function () {
+    measured = settings(this)
+    return {width:410,actualBoundingBoxAscent:73,actualBoundingBoxDescent:27}
+  })
+  let measured, painted
+  vi.stubGlobal('OffscreenCanvas',class { getContext() { return {measureText} } })
+  vi.stubGlobal('Path2D',class { roundRect() {} })
+  const ctx = {canvas:{}, save(){}, restore(){}, translate(){}, scale(){}, setLineDash(){},
+    fill(){}, stroke(){}, fillText(){ painted = settings(this) }}
+  const sign = {name:'23 شارع النهر'}
+  const text = generic(sign).items.find(i => i.kind === 'text')
+  expect(text.width).toBe(410)
+  expect(text.y-73*text.sy).toBeGreaterThan(8)
+  expect(text.y+27*text.sy).toBeLessThan(88)
+  draw(ctx,'generic',sign,480)
+  expect(measureText).toHaveBeenCalledTimes(1)
+  expect(painted).toEqual(measured)
+  expect(painted.slice(1)).toEqual(['rtl','normal','0px'])
+  expect(toSVG('generic',sign)).toContain('font-kerning="normal"')
+})
 
 it('shares concurrent loads within a font set, retries failures and refuses to paint before loading', async () => {
   const fontSet = new Set()

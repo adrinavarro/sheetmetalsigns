@@ -1,6 +1,7 @@
 export type Sign = {
   name: string
   name2?: string
+  green?: boolean
   block?: string | number
   arrow?: 'left' | 'right'
   outer?: 'left' | 'right'
@@ -27,17 +28,18 @@ const cities = {
   waikiki: ['waikiki', 'honolulu waikiki'],
   chicago: ['chicago'],
 }
-export type StyleId = keyof typeof cities
+type LocalStyle = keyof typeof cities
+export type StyleId = LocalStyle | 'generic'
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
 
-const countries: Record<StyleId, string> = {
+const countries: Record<LocalStyle, string> = {
   'san-francisco': 'us', 'new-york': 'us', 'los-angeles': 'us', 'new-orleans': 'us',
   chicago: 'us', waikiki: 'us', london: 'gb', korea: 'kr', paris: 'fr', berlin: 'de',
   tokyo: 'jp', 'hong-kong': 'hk',
 }
 
 // South, west, north, east. These are lookup hints, not municipal boundaries.
-const boxes: Partial<Record<StyleId, [number, number, number, number]>> = {
+const boxes: Partial<Record<LocalStyle, [number, number, number, number]>> = {
   'san-francisco': [37.707, -122.52, 37.834, -122.35],
   'los-angeles': [33.70, -118.67, 34.34, -118.15],
   london: [51.28, -0.51, 51.69, 0.34],
@@ -87,22 +89,22 @@ function key(text = '') {
     .toLowerCase().replace(/[-_,.\s]+/g, ' ').trim()
 }
 
-function localStyle(place: string, lat?: number, lon?: number): StyleId | undefined {
+function localStyle(place: string, lat?: number, lon?: number): LocalStyle | undefined {
   if (lat !== undefined && lon !== undefined) {
     if (inside(lat, lon, quarter)) return 'new-orleans'
     if (inside(lat, lon, waikiki)) return 'waikiki'
     if (inside(lat, lon, newYork) || inside(lat, lon, statenIsland)) return 'new-york'
     if (cities['new-york'].includes(place)) return
     if (['new orleans', 'nola', 'honolulu', ...cities['new-orleans'], ...cities.waikiki].includes(place)) return
-    for (const id of Object.keys(boxes) as StyleId[]) {
+    for (const id of Object.keys(boxes) as LocalStyle[]) {
       const [s, w, n, e] = boxes[id]!
       if (lat >= s && lat <= n && lon >= w && lon <= e) return id
     }
   }
-  return (Object.keys(cities) as StyleId[]).find(id => cities[id].includes(place))
+  return (Object.keys(cities) as LocalStyle[]).find(id => cities[id].includes(place))
 }
 
-export function styleFor({ city, country, lat, lon }: Location): StyleId | undefined {
+export function styleFor({ city, country, lat, lon }: Location): LocalStyle | undefined {
   const id = localStyle(key(city), lat, lon)
   const code = key(country)
   if (!code) return id

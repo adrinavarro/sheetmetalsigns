@@ -38,6 +38,8 @@ or explicitly name the neighbourhood. Country codes are case-insensitive
 (`US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
 a match. `KR` alone selects Korea.
 
+Choose `generic` yourself for a plain slate sign with the name as written, an optional smaller `name2` and `green: true` for a green plate. `styleFor` never picks it.
+
 `Sign` requires `name`. Other fields are optional:
 
 - `name2`: romanisation, local script or French. In the French Quarter this
@@ -65,8 +67,8 @@ San Francisco, New York, Los Angeles and Chicago use centre-line lettering.
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
-Chinese and uncommon Hangul, require device fonts; full-width characters
-are estimated at one em. See [FONTS.md](FONTS.md) for file sizes and licenses.
+Chinese and uncommon Hangul, require device fonts. Plain signs measure them
+on a canvas when available and estimate by script otherwise. See [FONTS.md](FONTS.md) for file sizes and licenses.
 
 ## Development
 

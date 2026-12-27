@@ -62,4 +62,12 @@ export const examples = [
     { name: 'West Lake Street' },
     { name: 'South Lake Shore Drive' },
   ]],
+  ['generic', 'Plain street signs', [
+    { name: 'Beacon Street', green: true },
+    { name: 'شارع الرشيد', name2: 'Al Rasheed Street' },
+    { name: 'ถนนสุขุมวิท', name2: 'Sukhumvit Road' },
+    { name: 'महात्मा गांधी मार्ग', name2: 'Mahatma Gandhi Marg' },
+    { name: 'Хрещатик', name2: 'Khreshchatyk' },
+    { name: 'Αθηνάς', name2: 'Athinas' },
+  ]],
 ]
