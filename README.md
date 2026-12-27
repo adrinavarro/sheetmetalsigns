@@ -27,6 +27,34 @@ loaded. Insert the SVG **inline** in the same document: the string references
 font families, not embedded binaries. An isolated SVG viewer needs those
 faces registered separately.
 
+## Transit lettering
+
+```js
+import { loadTransitFonts } from 'sheetmetalsigns'
+
+const text = 'Baker Street'
+const { family, weight } = await loadTransitFonts('tube', text, { base: '/fonts/' })
+ctx.font = `${weight} 36px ${family}`
+ctx.fillText(text, 16, 48)
+```
+
+`transitFont(system, text)` returns `{ family, weight, fonts }` without loading.
+`loadTransitFonts` returns the same descriptor after loading the required files.
+Measure after loading; fit long labels by reducing the font size or widening the
+panel, not by passing a maximum width to `fillText`. These are visual choices,
+not agency endorsements or exact reproductions.
+
+| System IDs | Type choice |
+| --- | --- |
+| `nyc`, `bart`, `chicago`, `sao-paulo` | Local Helvetica first, then Helvetica Neue, Arial and sans-serif. No Helvetica files are distributed. |
+| `washington` | Local [Helvetica Now Medium](https://www.wmata.com/initiatives/plans-and-projects/wayfinding/wayfinding-faq.html), then the Helvetica stack. |
+| `tube` | Daikonic Transit Sans 600, not Johnston. London street plates retain Archivo Narrow. |
+| `metro`, `mrt` | Barlow Condensed for Paris and Singapore, in place of Parisine and [Stroudley](https://jooferj.github.io/resources/tsm/LTA%20Transit%20Signage%20Manual%20Volume%201.pdf). Singapore adds device Chinese and Tamil. |
+| `muni`, `vta`, `skyline`, `mexico-city`, `bangkok` | [Barlow](https://github.com/jpt/barlow) 600, including Hawaiian ʻokina and kahakō. Thai uses device Noto Sans Thai when installed. Barlow is not the Bay Area's [FF Transit](https://mtc.ca.gov/sites/default/files/documents/2026-02/RegionalNetworkIdentityDesignGuide260217.pdf). |
+| `mtr` | Local Source Sans 3, plus MetroSong TC for Han text only (4 MB). |
+| `tokyo-metro`, `toei` | Device Japanese Gothic faces, including Noto Sans JP. |
+| `stockholm`, `prague` | Overpass 600 instead of [SL Gothic](https://www.red-dot.org/project/sl-stockholm-public-transport-25816/) and [Metron](https://luc.devroye.org/fonts-48695.html). |
+
 ## Inputs and geometry
 
 `styleFor({ city, country, lat, lon })` returns a style ID or `undefined`.
@@ -63,6 +91,8 @@ top left, y down. Close each ring and union the solid parts; curves are sampled.
 accepts pixels per metre as a number or `{ scale }`. It leaves the surrounding
 pixels untouched, so clear reused canvases first.
 
+Street fonts keep their natural proportions. Berlin uses [DINish](https://github.com/playbeing/dinish)
+as a German road-sign approximation, not a replica of Berlin street lettering.
 San Francisco, New York, Los Angeles and Chicago use centre-line lettering.
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
@@ -80,4 +110,8 @@ any static server and open `/demo/`, or run `npm run demo` and visit
 The WOFF2 files and advances are checked in. Only regeneration (`npm run fonts`)
 needs Python 3 with `fonttools[woff]`. The script reads Fontsource packages,
 checks name reservations, subsets Gothic A1 and regenerates the inventory.
+The two transit-only assets use the pinned sources in [FONTS.md](FONTS.md):
+copy the upright Daikonic WOFF2 unchanged with its OFL and NOTICE, and run
+`fonttools ttLib.woff2 compress MetroSongTC-Medium.ttf -o fonts/MetroSongTC-Medium.woff2`
+with the upstream LICENSE alongside as `fonts/MetroSong-OFL.txt`.
 Code: [MIT](LICENSE). Bundled fonts: SIL OFL 1.1.

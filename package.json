@@ -20,7 +20,9 @@
   },
   "devDependencies": {
     "@fontsource/archivo-narrow": "^5.2.0",
+    "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.2.0",
+    "@fontsource/dinish": "^5.2.1",
     "@fontsource/gothic-a1": "^5.2.0",
     "@fontsource/libre-baskerville": "^5.2.0",
     "@fontsource/overpass": "^5.2.0",

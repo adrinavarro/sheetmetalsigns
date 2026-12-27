@@ -3,12 +3,12 @@ import type { Context } from './drawing.js'
 
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
-type Face = 'Archivo Narrow' | 'Barlow Condensed' | 'Gothic A1' | 'Libre Baskerville' |
-  'Overpass' | 'Tinos' | 'Japanese' | 'Chinese'
+type Face = 'Archivo Narrow' | 'Barlow' | 'Barlow Condensed' | 'Gothic A1' | 'Libre Baskerville' |
+  'DINish' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese'
 
 const capRatio: Record<Face, number> = {
-  'Archivo Narrow': .686, 'Barlow Condensed': .7, 'Gothic A1': .8,
-  'Libre Baskerville': .77, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
+  'Archivo Narrow': .686, Barlow: .7, 'Barlow Condensed': .7, 'Gothic A1': .8,
+  'Libre Baskerville': .77, DINish: .69, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
 }
 
 // Separate CSS names prevent a late Latin-ext load from replacing the base face.
@@ -64,15 +64,12 @@ function estimate(ch: string) {
 }
 
 export type TextRun = {
-  kind: 'text'; value: string; size: number; sx: number; spacing: number; family: string
+  kind: 'text'; value: string; size: number; scale: number; spacing: number; family: string
   weight: number; fonts: Font[]; width: number; device: boolean; direction: 'rtl' | 'ltr'
-  ascent: number; descent: number; sy: number; overhang: number
+  ascent: number; descent: number; overhang: number
 }
 
-export function label(value: string, face: Face, cap: number, sx = 1, tracking = 0, generic = false): TextRun {
-  value = value.normalize('NFC')
-  if (joined.test(value)) tracking = 0
-  const size = cap / capRatio[face]
+export function coverage(value: string, face: Face, generic = false, tracking = 0) {
   const parts = catalog.filter(f => f.family === face)
   if (generic && !/\p{Script=Latin}/u.test(value) && /\p{Script=Cyrillic}/u.test(value)) {
     parts.sort((a,b) => Number(b.font.file.includes('cyrillic'))-Number(a.font.file.includes('cyrillic')))
@@ -91,8 +88,16 @@ export function label(value: string, face: Face, cap: number, sx = 1, tracking =
   }
   // Overpass has no "ầ", and a browser would hang its accent on the next letter.
   if (generic && (odd || (missing && !/[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(value)))) used.clear()
-  if (!generic && value && parts.length && !used.size) used.add(parts[0].font)
   const fonts = parts.map(p => p.font).filter(f => used.has(f))
+  return { fonts, missing, advance, first: parts[0]?.font }
+}
+
+export function label(value: string, face: Face, cap: number, tracking = 0, generic = false): TextRun {
+  value = value.normalize('NFC')
+  if (joined.test(value)) tracking = 0
+  const size = cap / capRatio[face]
+  const { fonts, missing, advance, first } = coverage(value,face,generic,tracking)
+  if (!generic && value && first && !fonts.length) fonts.push(first)
   // The local CJK plates were sized for full ems, including their punctuation.
   const device = missing && (generic || /[\p{Script=Greek}\p{Script=Georgian}\p{Script=Armenian}\p{Script=Ethiopic}]/u.test(value) || joined.test(value) || rtl.test(value))
   const local = face === 'Japanese' ? '"Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", '
@@ -100,12 +105,12 @@ export function label(value: string, face: Face, cap: number, sx = 1, tracking =
     : face === 'Gothic A1' ? '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", ' : ''
   const family = fonts.map(f => `"${f.family}", `).join('') + (device ? fallback : local + 'sans-serif')
   const direction = rtl.test(value.match(/\p{L}/u)?.[0] ?? '') ? 'rtl' : 'ltr'
-  const run: TextRun = { kind: 'text', value, size, sx, sy: 1, spacing: tracking * size, device, direction,
-    family, weight: fonts[0]?.weight ?? 700, fonts, width: advance * size * sx, ascent: cap, descent: size*.2, overhang: 0 }
+  const run: TextRun = { kind: 'text', value, size, scale: 1, spacing: tracking * size, device, direction,
+    family, weight: fonts[0]?.weight ?? 700, fonts, width: advance * size, ascent: cap, descent: size*.2, overhang: 0 }
   if (device) {
     const box = bounds(run)
     run.overhang = box ? Math.max(0,box.actualBoundingBoxLeft ?? 0,(box.actualBoundingBoxRight ?? 0)-box.width) : 0
-    run.width = (box ? box.width+2*run.overhang : Array.from(value).reduce((w,ch) => w+(estimate(ch)+tracking)*size,0)) * sx
+    run.width = box ? box.width+2*run.overhang : Array.from(value).reduce((w,ch) => w+(estimate(ch)+tracking)*size,0)
     run.ascent = box?.actualBoundingBoxAscent ?? size*.95
     run.descent = box?.actualBoundingBoxDescent ?? size*.32
   } else if (generic) {

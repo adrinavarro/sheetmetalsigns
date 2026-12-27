@@ -7,6 +7,7 @@ import type { Sign, StyleId } from './names.js'
 export { abbreviate, styleFor, type Location, type Sign, type StyleId } from './names.js'
 export type { Box, Context, Measurement, Point, Size } from './drawing.js'
 export type { Font, FontOptions } from './fonts.js'
+export { transitFont, loadTransitFonts, type TransitSystem } from './transit.js'
 
 const styles = {
   'san-francisco': sanFrancisco, 'new-york': newYork, 'los-angeles': losAngeles,

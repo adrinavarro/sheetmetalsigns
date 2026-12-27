@@ -17,6 +17,14 @@ try {
   await page.goto('http://localhost/demo/index.html')
   await page.waitForSelector('main[aria-busy=false]')
   await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(async () => {
+    const { loadTransitFonts } = await import('/dist/index.js')
+    for (const [system,text] of [['tube','Bank'],['mtr','中環'],['skyline','ʻAiea Hālawa'],['metro','Opéra']]) {
+      const { family,weight,fonts } = await loadTransitFonts(system,text,{base:'/fonts/'})
+      const loaded = await document.fonts.load(`${weight} 36px ${family}`,text)
+      if (!fonts.length || !loaded.length) throw Error(`Missing transit font: ${system}`)
+    }
+  })
   assert.equal(await page.locator('.plate > svg').count(),count)
   await page.screenshot({path:'.pictures/demo.png',fullPage:true})
   await page.getByText('Canvas',{exact:true}).click()
