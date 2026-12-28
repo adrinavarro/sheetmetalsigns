@@ -1,0 +1,30 @@
+import { describe, expect, it } from 'vitest'
+import { measure, toSVG } from '../src/index.ts'
+
+describe('Polish street plates', () => {
+  it('fits the Warsaw MSI stock lengths and keeps street type separate', () => {
+    const sign = {name:'ul. Marszałkowska',range:{from:105,to:107},district:'Śródmieście Północne'}
+    expect(toSVG('warsaw',sign)).toMatch(/>ulica<.*>105-107<.*>Marszałkowska<.*>Śródmieście Północne</)
+    expect(measure('warsaw',sign).width).toBeCloseTo(.8)
+    const cross = {name:'Ulica VIII Poprzeczna',range:{from:6,to:4},district:'Anin'}
+    expect(toSVG('warsaw',cross)).toMatch(/>Ulica<.*>6-4<.*>VIII Poprzeczna<.*>Anin</)
+    expect(measure('warsaw',cross).width).toBeCloseTo(1.05)
+  })
+
+  it('distinguishes Aleje Jerozolimskie from singular aleja', () => {
+    const svg = toSVG('warsaw',{name:'Aleje Jerozolimskie',range:{from:54,to:50}})
+    expect(svg).toMatch(/>54-50<.*>Aleje Jerozolimskie</)
+    expect(svg).not.toContain('>ulica<')
+    expect(toSVG('warsaw',{name:'Al. Jerozolimskie'})).toContain('>Aleje Jerozolimskie<')
+    expect(toSVG('warsaw',{name:'al. Jana Pawła II'})).toMatch(/>aleja<.*>Jana Pawła II</)
+  })
+
+  it('shows Szczecin estates with or without directional numbers', () => {
+    const district = 'Golęcino-Gocław'
+    expect(toSVG('szczecin',{name:'Lipowa',district,range:{from:8,to:4}}))
+      .toMatch(/>ulica<.*>8 - 4<.*>Lipowa<.*>Golęcino-Gocław</)
+    const svg = toSVG('szczecin',{name:'Szkolna',district})
+    expect(svg.match(/<text /g)).toHaveLength(3)
+    expect(svg).toMatch(/>ulica<.*>Szkolna<.*>Golęcino-Gocław</)
+  })
+})

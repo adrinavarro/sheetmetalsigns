@@ -139,7 +139,45 @@ function savannah({ name }: Sign) {
   return d
 }
 
-function toronto({ name }: Sign) {
+const torontoTypes: Record<string,string> = {
+  street:'St', avenue:'Ave', road:'Rd', boulevard:'Blvd', drive:'Dr', crescent:'Cres', court:'Crt', place:'Pl',
+}
+
+// City of Toronto system since 2007: district cap, blue name blade, address blade.
+function toronto({ name, district, block }: Sign) {
+  const blue = '#10447f', silver = '#aeb6bb'
+  const [,street,kind,direction = ''] = /^(.+?)\s+(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|cres|crescent|crt|court|pl|place|sq|lane|way|terr|pkwy)\.?(\s+(?:[nsew]|north|south|east|west))?$/i
+    .exec(name.trim()) ?? []
+  const main = label(street ?? name.trim(),'Archivo Narrow',34,1,.01)
+  const type = kind ? torontoTypes[kind.toLowerCase()] ?? kind : ''
+  const end = label(type+(direction && ' '+direction.trim()[0].toUpperCase()),'Archivo Narrow',23)
+  const brand = label(caps(district),'Archivo Narrow',14,1,.08)
+  const number = label(caps(block),'Archivo Narrow',17,1,.03)
+  const text = main.width+(end.width ? end.width+10 : 0)
+  const w = Math.max(230,text+44,brand.width+90,number.width+60)
+  const top = 40, band = 58, foot = 26, low = top+band
+  const d = drawing(w,band,.15,top,foot)
+  const crown: Point[] = [[8,top],[8,24]]
+  for (let i = 0; i <= 32; i++) {
+    const t = i/16-1
+    crown.push([w/2+t*(w/2-8),2+22*t*t])
+  }
+  crown.push([w-8,24],[w-8,top])
+  const silhouette: Point[] = [[0,top],...crown,[w,top],[w,low],[w-8,low],[w-8,low+foot],
+    [8,low+foot],[8,low],[0,low]]
+  polygon(d,silhouette,silver,true)
+  polygon(d,crown.map(([x,y]) => [x+(x < w/2 ? 2 : x > w/2 ? -2 : 0),y+2]),white)
+  rect(d,0,top,w,band,0,blue)
+  rect(d,10,low,w-20,foot-2,0,white)
+  center(d,brand,31,blue)
+  const x = (w-text)/2
+  put(d,main,x,top+47)
+  put(d,end,x+main.width+10,top+47)
+  center(d,number,low+20,blue)
+  return d
+}
+
+function torontoLegacy({ name }: Sign) {
   const main = label(caps(name),'Archivo Narrow',36,1,.018)
   const w = Math.max(222,main.width+42)
   const d = drawing(w,72,.21,29,14)
@@ -279,17 +317,55 @@ function buenosAires({ name, block }: Sign) {
   return d
 }
 
-function rio({ name, name2 }: Sign) {
-  const main = label(caps(name),'Archivo Narrow',36,.98,.024)
-  const bio = label(name2?.trim() ?? '','Overpass',13,.92)
-  const w = Math.max(255,main.width+48,bio.width+44)
-  const d = blade(w,bio.width ? 116 : 81,.32,'#16438b',7)
-  frame(d,5,white,2,4)
-  center(d,main,59)
-  if (bio.width) {
-    rect(d,19,74,w-38,1.5,0,white)
-    center(d,bio,98)
+function rioName(name: string) {
+  const [,kind = '',street = name.trim()] =
+    /^(rua|avenida|av\.|praça|travessa|estrada|alameda|largo|ladeira|rodovia|beco|praia|via)\s+(.+)$/i.exec(name.trim()) ?? []
+  return { kind, street }
+}
+
+function rio({ name, name2, block, district, range }: Sign) {
+  const blue = '#2142a6'
+  const { kind, street } = rioName(name)
+  const type = (text: string) => label(text,'Archivo Narrow',31)
+  const above = type(kind), main = type(street)
+  const bio = lines(name2?.trim() ?? '',text => label(text,'Archivo Narrow',11,1,.01),264)
+  const from = label(String(range?.from ?? ''),'Archivo Narrow',24)
+  const to = label(String(range?.to ?? ''),'Archivo Narrow',24)
+  const place = label([block,district].map(v => String(v ?? '').trim()).filter(Boolean).join('   '),'Archivo Narrow',11,1,.01)
+  const w = Math.max(300,main.width+40,above.width+40,bio.width+36,
+    place.width+2*Math.max(from.width,to.width)+56)
+  const foot = 122+(bio.width ? bio.runs.length*17+8 : 0)
+  const d = blade(w,foot+54,.42,'#a7adb1',3)
+  rect(d,4,4,w-8,foot-4,0,blue)
+  rect(d,4,foot,w-8,50,0,white)
+  rect(d,4,foot+6,w-8,2,0,blue)
+  put(d,above,18,52)
+  put(d,main,18,95)
+  if (bio.width) bio.runs.forEach((run,i) => put(d,run,18,128+17*i))
+  put(d,from,14,foot+43,blue)
+  put(d,to,w-14,foot+43,blue,'right')
+  center(d,place,foot+31,blue)
+  return d
+}
+
+// Older enamel wall plates: a spaced street type over condensed capitals.
+function rioCorner({ name, name2 }: Sign) {
+  const { kind, street } = rioName(name)
+  const above = label(caps(kind),'Archivo Narrow',31,1,.16)
+  const main = label(caps(street),'Barlow Condensed',42,.95,.035)
+  const bio = lines(caps(name2),text => label(text,'Barlow Condensed',15,1,.05),250)
+  const w = Math.max(280,main.width+52,above.width+52,bio.width+48)
+  const first = above.width ? 100 : 68
+  const h = first+22+(bio.width ? bio.runs.length*23+6 : 0)
+  const d = blade(w,h,.3*h/168,'#14244f',4)
+  frame(d,6,white,2,2)
+  for (const x of [14,w-14]) for (const y of [14,h-14]) {
+    rect(d,x-4,y-4,8,8,4,'#8d8f8c')
+    rect(d,x-2,y-2,4,4,2,'#3b302b')
   }
+  center(d,above,50,white)
+  center(d,main,first,white)
+  if (bio.width) bio.runs.forEach((run,i) => center(d,run,first+31+23*i,white))
   return d
 }
 
@@ -347,7 +423,8 @@ function capeTown({ name }: Sign) {
 export const americas = {
   boston, philadelphia, 'washington-dc': washington, seattle, portland,
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
-  toronto, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
+  toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
   'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
+  'rio-corner': rioCorner,
   sydney, wellington, 'cape-town': capeTown,
 } satisfies Record<string, (sign: Sign) => Drawing>

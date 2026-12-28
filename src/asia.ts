@@ -1,4 +1,4 @@
-import { center, frame, plate, path, polygon, put, rect, type Drawing } from './drawing.js'
+import { center, drawing, frame, plate, path, polygon, put, rect, type Drawing, type Point } from './drawing.js'
 import { label } from './fonts.js'
 import type { Sign } from './names.js'
 
@@ -17,7 +17,8 @@ function local(text: string, cap: number, tracking = 0) {
   for (const ch of run.value) {
     if (/\p{M}/u.test(ch)) continue
     if (/[\p{Script=Arabic}\p{Script=Thai}]/u.test(ch)) run.width -= .4*run.size
-    if (/[\p{Script=Hebrew}\p{Script=Devanagari}]/u.test(ch)) run.width -= .3*run.size
+    if (/\p{Script=Hebrew}/u.test(ch)) run.width -= .3*run.size
+    if (/\p{Script=Devanagari}/u.test(ch)) run.width -= .42*run.size
   }
   return run
 }
@@ -65,29 +66,52 @@ function taipei(sign: Sign) {
   return d
 }
 
-function mainland(sign: Sign, northSouth: boolean) {
+function bilingual(sign: Sign, script: RegExp) {
+  const a = sign.name.trim(), b = sign.name2?.trim() ?? ''
+  return script.test(a) ? [a,b] : [b,a]
+}
+
+function shanghai(sign: Sign) {
+  const [chinese,english] = bilingual(sign,/\p{Script=Han}/u)
+  const main = local(chinese,38,.16)
+  const sub = label(english,'Overpass',22)
+  const directions = /^[NS]$/i.test(sign.suffixDirection ?? '') ? ['南S','北N'] : ['西W','东E']
+  const numbers = [sign.range?.from,sign.range?.to].map(n => label(String(n ?? ''),'Overpass',15))
+  const edge = Math.max(46,...numbers.map(n => n.width+14))
+  const w = Math.max(320,Math.max(main.width,sub.width)+2*edge+16)
+  const ink = '#151515'
+  const d = plate(w,106,.4,white,0)
+  rect(d,0,0,w,70,0,'#074daf')
+  center(d,main,51)
+  center(d,sub,99,ink)
+  for (const i of [0,1]) {
+    const right = (i === 1) !== (sign.outer === 'right')
+    const x = right ? w-edge/2 : edge/2
+    center(d,local(directions[i][0],22),sign.range ? 31 : 44,white,x)
+    center(d,numbers[i],59,white,x)
+    center(d,label(directions[i][1],'Overpass',20),98,ink,x)
+  }
+  return d
+}
+
+function beijing(sign: Sign) {
   const [name,pinyin] = names(sign)
   const main = local(name,pinyin ? 34 : 39,.16)
   const sub = label(pinyin.toUpperCase(),'Archivo Narrow',16,1,.08)
   const w = Math.max(300,main.width+130,sub.width+130)
-  const color = northSouth ? '#087653' : '#134caa'
-  const d = plate(w,96,.4,northSouth ? color : white,3)
-  frame(d,3,northSouth ? white : color,2,1)
+  const d = plate(w,96,.4,'#087653',3)
+  frame(d,3,white,2,1)
   for (const right of [false,true]) {
     const x = right ? w-27 : 27
-    if (!northSouth) rect(d,x-20,7,40,82,1,color)
-    const direction = northSouth ? (right ? '北N' : '南S') : (right ? '东E' : '西W')
+    const direction = right ? '北N' : '南S'
     center(d,local(direction[0],17),39,white,x)
     center(d,label(direction[1],'Overpass',17),71,white,x)
-    if (northSouth) {
-      const dx = right ? 1 : -1
-      polygon(d,[[x+dx*13,48],[x-dx*11,44],[x-dx*11,52]],white)
-      rect(d,x+dx*22-1,12,2,72,0,white)
-    }
+    const dx = right ? 1 : -1
+    polygon(d,[[x+dx*13,48],[x-dx*11,44],[x-dx*11,52]],white)
+    rect(d,x+dx*22-1,12,2,72,0,white)
   }
-  const ink = northSouth ? white : color
-  center(d,main,pinyin ? 49 : 65,ink)
-  center(d,sub,81,ink)
+  center(d,main,pinyin ? 49 : 65)
+  center(d,sub,81)
   return d
 }
 
@@ -136,23 +160,81 @@ function macau(sign: Sign) {
   return d
 }
 
+function bmc(d: Drawing, x: number) {
+  const gold = '#e5b231', red = '#cf1736', blue = '#152883'
+  rect(d,x-11,105,22,22,11,'#fff6ca')
+  rect(d,x-11,105,22,22,11,gold,1)
+  path(d,'M-5 -5H5V1Q5 5 0 7Q-5 5 -5 1Z',blue,0,x,116)
+  path(d,'M-5 -5H0V0H-5Z M0 0H5Q5 5 0 7Z',red,0,x,116)
+  path(d,'M-5 -8L-2 -6L0 -10L2 -6L5 -8V-5H-5Z M-7 -4Q-12 3 -3 7L-7 2Z M7 -4Q12 3 3 7L7 2Z',gold,0,x,116)
+  center(d,local('बृ. मुं. म. पा.',4),133,white,x)
+  center(d,label('B.M.C.','Overpass',5),139,white,x)
+}
+
 function mumbai(sign: Sign) {
-  const [name,english] = names(sign)
-  const main = local(name,english ? 25 : 32)
-  const sub = label(english.toUpperCase(),'Barlow Condensed',19,1,.055)
-  const w = Math.max(230,main.width+60,sub.width+60)
-  const ink = '#191919'
-  const d = plate(w,100,.36,'#ffcb39',6)
-  frame(d,4,ink,2,3)
-  if (english) rect(d,14,55,w-28,2,0,ink)
-  center(d,main,english ? 43 : 63,ink)
-  center(d,sub,83,ink)
+  const [marathi,english] = bilingual(sign,/\p{Script=Devanagari}/u)
+  const main = local(marathi,23)
+  const sub = label(english,'Overpass',25)
+  const area = local(sign.name3?.trim() ?? '',12)
+  const district = label(String(sign.district ?? '').trim(),'Overpass',12)
+  const w = Math.max(300,main.width+114,sub.width+100,area.width+145,district.width+145)
+  const d = drawing(w,148,.45)
+  const right = sign.arrow === 'right'
+  const x = (v: number) => right ? w-v : v
+  // Mirror the blade and its furniture, not the lettering.
+  const blade = (points: Point[], color: string, metal = false) =>
+    polygon(d,points.map(([a,b]) => [x(a),b]),color,metal)
+  blade([[0,74],[59,0],[w,0],[w,148],[59,148]],'#b1b6bd',true)
+  blade([[4,74],[60.5,3],[w-3,3],[w-3,145],[60.5,145]],'#094bb9')
+  blade([[18,74],[74,3],[95,3],[39,74],[95,145],[74,145]],white)
+  const align = right ? 'left' : 'right'
+  const both = marathi && english
+  const split = area.width || district.width
+  const middle = split ? 59 : 86
+  put(d,main,x(w-16),both ? (split ? 40 : 63) : middle,white,align)
+  put(d,sub,x(w-16),both ? (split ? 78 : 105) : middle,white,align)
+  if (split) {
+    rect(d,right ? 3 : 54,94,w-57,2,0,white)
+    rect(d,x(w-41)-1,95,2,50,0,white)
+    put(d,area,x(w-56),district.width ? 114 : 125,white,align)
+    put(d,district,x(w-56),area.width ? 133 : 125,white,align)
+    bmc(d,x(w-22))
+  }
+  return d
+}
+
+function dhaka(sign: Sign) {
+  const [bangla,english] = bilingual(sign,/\p{Script=Bengali}/u)
+  const main = label(bangla,'Bengali',27)
+  for (const ch of main.value) {
+    if (/\p{Script=Bengali}/u.test(ch) && !/\p{M}/u.test(ch)) main.width -= .25*main.size
+  }
+  const sub = label(english.toUpperCase(),'Overpass',english && bangla ? 18 : 25)
+  const w = Math.max(230,main.width+48,sub.width+48)
+  const d = plate(w,100,.36,'#006457',5)
+  frame(d,4,white,2,3)
+  center(d,main,english ? 45 : 64)
+  center(d,sub,bangla ? 83 : 63)
   return d
 }
 
 function dubai(sign: Sign) {
-  const [first,second] = names(sign)
-  const [arabic,english] = /\p{Script=Arabic}/u.test(first) ? [first,second] : [second,first]
+  const [arabic,english] = bilingual(sign,/\p{Script=Arabic}/u)
+  const main = local(arabic,30)
+  const sub = label(english,'Overpass',29)
+  const w = Math.max(280,main.width+58,sub.width+48)
+  const black = '#17171c'
+  const d = plate(w,116,.4,white,10)
+  frame(d,5,black,5,7)
+  // Allow for joining forms in the right-aligned Arabic line.
+  main.width *= .85
+  put(d,main,w-24,english ? 49 : 71,black,'right')
+  put(d,sub,19,arabic ? 97 : 72,black)
+  return d
+}
+
+function zaabeel(sign: Sign) {
+  const [arabic,english] = bilingual(sign,/\p{Script=Arabic}/u)
   const red = '#9e232c', black = '#17171c'
   const main = local(arabic,26)
   const sub = label(english,'Overpass',22)
@@ -199,10 +281,6 @@ function jerusalem(sign: Sign) {
 }
 
 export const asia = {
-  singapore, bangkok, taipei,
-  shanghai: sign => mainland(sign,false),
-  beijing: sign => mainland(sign,true),
-  macau,
-  mumbai,
-  dubai, jerusalem,
+  singapore, bangkok, taipei, shanghai, beijing, macau,
+  mumbai, dhaka, dubai, 'dubai-zaabeel': zaabeel, jerusalem,
 } satisfies Record<string,(sign: Sign) => Drawing>

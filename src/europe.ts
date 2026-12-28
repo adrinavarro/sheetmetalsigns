@@ -327,7 +327,58 @@ function zurich({ name }: Sign) {
   return d
 }
 
+function polishStreet({ name, range }: Sign) {
+  const full = text(name).replace(/^al\.? Jerozolimskie$/i,'Aleje Jerozolimskie')
+  const parts = /^(ulica|ul\.?|aleja|al\.?|plac|pl\.?|rondo|skwer|bulwar|most|park|osiedle) (.+)$/i.exec(full)
+  // Plural Aleje belongs to the name on the blade, unlike the singular type aleja.
+  const prefix = parts?.[1] ?? (/^(aleje|bulwary|wały) /i.test(full) ? '' : 'ulica')
+  const kind = prefix.replace(/^ul\.?$/i,'ulica').replace(/^al\.?$/i,'aleja').replace(/^pl\.?$/i,'plac')
+  const numbers = [text(range?.from),text(range?.to)].filter(Boolean)
+  return { kind, street: parts?.[2] ?? full, numbers }
+}
+
+function warsaw(sign: Sign) {
+  const { kind, street, numbers } = polishStreet(sign)
+  const type = label(kind,'Cabin',40,.84)
+  const range = label(numbers.join('-'),'Cabin',40,.84)
+  const main = label(street,'Cabin',97,.79)
+  const area = label(text(sign.district),'Cabin',40,.79)
+  // ZDM Warszawa, MSI §6: 280 mm blades, 45 mm end margins, four stock lengths.
+  const needed = Math.max(main.width,area.width,type.width+range.width+40)+90
+  const w = [550,800,1050,1350].find(width => width >= needed) ?? needed
+  const d = plate(w,280,.28,'#1352ac',0)
+  rect(d,0,215,w,65,0,'#da2925')
+  put(d,type,45,54)
+  put(d,range,w-45,54,white,'right')
+  center(d,main,175)
+  center(d,area,264)
+  return d
+}
+
+function szczecin(sign: Sign) {
+  const { kind, street, numbers } = polishStreet(sign)
+  const type = label(kind,'Cabin',36)
+  const range = label(numbers.join(' - '),'Cabin',36)
+  const main = label(street,'Cabin',94)
+  const area = label(text(sign.district),'Cabin',40)
+  const w = Math.max(980,main.width+100,area.width+70,type.width+70,range.width*2+100)
+  const d = plate(w,420,.42,white,0)
+  const blue = '#159ed3', green = '#18856d'
+  // The two overlapping waves form the top of Szczecin's SIM street panels.
+  const cross = w*.39, end = w-8
+  path(d,`M8 84Q${w*.16} 43 ${cross} 62Q${w*.65} 27 ${end} 38V332H8Z`,green)
+  path(d,`M8 84Q${w*.16} 43 ${cross} 62Q${w*.16} 90 8 181Z`,blue)
+  path(d,`M${cross} 62Q${w*.65} 27 ${end} 38V121Q${w*.69} 107 ${cross} 62Z`,'#90c961')
+  rect(d,8,339,w-16,73,0,blue)
+  center(d,type,165)
+  put(d,range,w-40,97,white,'right')
+  center(d,main,287)
+  center(d,area,394)
+  return d
+}
+
 export const europe = {
   lisbon, rome, venice, florence, madrid, barcelona, amsterdam, vienna, prague, budapest,
   copenhagen, stockholm, helsinki, brussels, dublin, edinburgh, liverpool, athens, istanbul, zurich,
+  warsaw, szczecin,
 }
