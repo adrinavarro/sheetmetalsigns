@@ -1,8 +1,9 @@
 import { openSync } from 'fontkit'
 import { afterEach, expect, it, vi } from 'vitest'
 import { examples } from '../demo/signs.js'
-import { draw, fontsFor, loadFonts, toSVG } from '../src/index.ts'
+import { draw, fontsFor, loadFonts, loadTransitFonts, toSVG, transitFont } from '../src/index.ts'
 import { metrics, syllables } from '../src/advances.ts'
+import { generic } from '../src/world.ts'
 
 const files = new Map()
 function face(file) {
@@ -39,6 +40,10 @@ it('covers demo text except for scripts supplied by device fonts', () => {
     const required = fontsFor(style,sign)
     for (const [,family,text] of svg.matchAll(/<text [^>]*font-family="([^"]+)"[^>]*>([^<]*)<\/text>/g)) {
       if (/Hiragino Sans|PingFang HK|Kohinoor Bangla/.test(family)) continue
+      if (style === 'generic' && !/\p{Script=Latin}|\p{Script=Cyrillic}/u.test(text)) {
+        expect(family).toContain('system-ui')
+        continue
+      }
       const fonts = required.filter(f => family.includes(`&quot;${f.family}&quot;`)).map(f => face(f.file))
       const device = /[\p{Script=Greek}\p{Script=Thai}\p{Script=Han}\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Devanagari}]/u
       const missing = [...text].filter(c => !device.test(c) && !fonts.some(f => f.hasGlyphForCodePoint(c.codePointAt(0))))
@@ -51,6 +56,88 @@ it('covers demo text except for scripts supplied by device fonts', () => {
 })
 
 afterEach(() => vi.unstubAllGlobals())
+
+it('centers Bengali lettering using the local face and joined-script shaping', () => {
+  const sign = {name:'ধানমন্ডি'}
+  expect(fontsFor('dhaka',sign)).toEqual([])
+  const svg = toSVG('dhaka',sign)
+  expect(svg).toContain('Kohinoor Bangla')
+  expect(svg).toContain('letter-spacing="0" font-kerning="normal"')
+  expect(svg).toContain('text-anchor="middle"')
+})
+
+it('keeps Helvetica local and loads the London variable face independently of street lettering', async () => {
+  const nyc = await loadTransitFonts('nyc','Times Sq',{base:'/fonts/'})
+  expect(nyc.family).toMatch(/^Helvetica,/)
+  expect(nyc.fonts).toEqual([])
+  const tube = transitFont('tube','Baker Street')
+  const font = face(tube.fonts[0].file)
+  expect(font.familyName).toBe('Daikonic Transit Sans')
+  expect(font.variationAxes.wght.max).toBe(tube.weight)
+  expect(tube.weight).toBe(600)
+  expect(fontsFor('london',{name:'Baker Street'})).not.toEqual(tube.fonts)
+})
+
+it('loads the required transit scripts and keeps Hawaiian spelling intact', () => {
+  for (const [system,text] of [['skyline','Hō‘ae‘ae ʻAiea'],['metro','Châtelet'],['mtr','尖沙咀']]) {
+    const { fonts } = transitFont(system,text)
+    const missing = [...text].filter(c => !fonts.some(f => face(f.file).hasGlyphForCodePoint(c.codePointAt(0))))
+    expect(missing,system).toEqual([])
+  }
+  expect(transitFont('mtr','Central').fonts).toEqual([])
+  expect(transitFont('bangkok','สยาม').fonts).toEqual([])
+  expect(transitFont('vta','Mountain View').fonts).toHaveLength(1)
+})
+
+it('fits long names uniformly in SVG and Canvas', () => {
+  const sign = {name:'W'.repeat(60)}
+  const svg = toSVG('generic',sign)
+  const scale = Number(svg.match(/<text [^>]*scale\(([\d.]+)\)/)?.[1])
+  expect(scale).toBeGreaterThan(0)
+  expect(scale).toBeLessThan(1)
+  const fonts = fontsFor('generic',sign).map(f => ({ ...f, weight:String(f.weight), status:'loaded' }))
+  vi.stubGlobal('Path2D',class { roundRect() {} })
+  const ctx = {canvas:{ownerDocument:{fonts}}, save(){}, restore(){}, translate(){}, scale:vi.fn(),
+    setLineDash(){}, fill(){}, stroke(){}, fillText:vi.fn()}
+  draw(ctx,'generic',sign,480)
+  expect(ctx.scale).toHaveBeenCalledWith(scale,scale)
+  expect(ctx.fillText).toHaveBeenCalledWith(sign.name,0,0)
+})
+
+it('keeps stacked accents and low descenders clear of both lines and the rim', () => {
+  const d = generic({name:'Ṍ ỵ',name2:'Ǘ ỵ'})
+  let edge = 8
+  for (const t of d.items.filter(i => i.kind === 'text')) {
+    const glyphs = [...t.value].map(ch => t.fonts.map(f => face(f.file)).find(f => f.hasGlyphForCodePoint(ch.codePointAt(0))).glyphForCodePoint(ch.codePointAt(0)))
+    const scale = t.size*t.scale/2000
+    expect(t.y-Math.max(...glyphs.map(g => g.bbox.maxY))*scale).toBeGreaterThan(edge)
+    edge = t.y-Math.min(...glyphs.map(g => g.bbox.minY))*scale
+  }
+  expect(edge).toBeLessThan(d.height-8)
+})
+
+it('measures device text once and paints with the same shaping, size and direction', () => {
+  const settings = c => [c.font,c.direction,c.fontKerning,c.letterSpacing]
+  const measureText = vi.fn(function () {
+    measured = settings(this)
+    return {width:410,actualBoundingBoxAscent:73,actualBoundingBoxDescent:27}
+  })
+  let measured, painted
+  vi.stubGlobal('OffscreenCanvas',class { getContext() { return {measureText} } })
+  vi.stubGlobal('Path2D',class { roundRect() {} })
+  const ctx = {canvas:{}, save(){}, restore(){}, translate(){}, scale(){}, setLineDash(){},
+    fill(){}, stroke(){}, fillText(){ painted = settings(this) }}
+  const sign = {name:'23 شارع النهر'}
+  const text = generic(sign).items.find(i => i.kind === 'text')
+  expect(text.width).toBeCloseTo(410*.7)
+  expect(text.y-73*text.scale).toBeGreaterThan(8)
+  expect(text.y+27*text.scale).toBeLessThan(88)
+  draw(ctx,'generic',sign,480)
+  expect(measureText).toHaveBeenCalledTimes(1)
+  expect(painted).toEqual(measured)
+  expect(painted.slice(1)).toEqual(['rtl','normal','0px'])
+  expect(toSVG('generic',sign)).toContain('font-kerning="normal"')
+})
 
 it('shares concurrent loads within a font set, retries failures and refuses to paint before loading', async () => {
   const fontSet = new Set()

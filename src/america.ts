@@ -229,7 +229,7 @@ export function massachusettsMaroon(sign: Sign) {
 export function newOrleans(sign: Sign) {
   const { name } = abbreviate('new-orleans',sign.name)
   const french = sign.name2 ?? frenchNames.get(name.toLowerCase())?.name
-  const main = label(name,'Cinzel',35,1,.025)
+  const main = label(name,'Cinzel',35,.025)
   const tab = label(french ?? '','Libre Baskerville',13)
   const w = Math.max(264,main.width+58,tab.width+152)
   const top = french ? 24 : 0
@@ -300,7 +300,7 @@ export function honolulu(sign: Sign) {
 
 export function waikiki(sign: Sign) {
   const { name, suffix } = abbreviate('waikiki',sign.name)
-  const main = label(name,'Roboto Slab',28,1,.018)
+  const main = label(name,'Roboto Slab',28,.018)
   const end = label(suffix,'Roboto Slab',13)
   const number = label(String(sign.block ?? ''),'Roboto Slab',13)
   const pw = number.width+(sign.arrow ? 40 : 22)

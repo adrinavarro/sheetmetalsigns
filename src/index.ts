@@ -1,5 +1,6 @@
-import { chicago, historicLA, honolulu, losAngeles, newOrleans, newYork, sanFrancisco, waikiki } from './america.js'
-import { berlin, hongKong, korea, london, paris, tokyo } from './world.js'
+import { chicago, historicLA, honolulu, losAngeles, massachusettsMaroon, massachusettsRed,
+  melrose, newOrleans, newYork, northAndover, sanFrancisco, waikiki } from './america.js'
+import { berlin, generic, hongKong, korea, london, paris, seoul, tokyo } from './world.js'
 import { europe } from './europe.js'
 import { americas } from './americas.js'
 import { asia } from './asia.js'
@@ -11,10 +12,13 @@ import type { Sign, StyleId } from './names.js'
 export { abbreviate, styleFor, type Location, type Sign, type StyleId } from './names.js'
 export type { Box, Context, Measurement, Point, Size } from './drawing.js'
 export type { Font, FontOptions } from './fonts.js'
+export { transitFont, loadTransitFonts, type TransitSystem } from './transit.js'
 
 const styles = {
   'san-francisco': sanFrancisco, 'new-york': newYork, 'los-angeles': losAngeles,
   london, 'new-orleans': newOrleans, korea, paris, berlin, tokyo, 'hong-kong': hongKong,
+  'north-andover': northAndover, melrose, 'massachusetts-red': massachusettsRed,
+  'massachusetts-maroon': massachusettsMaroon, seoul, generic,
   'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
   ...europe, ...americas, ...asia, ...neighbourhoods,
 }
@@ -30,6 +34,15 @@ export function measure(style: StyleId, sign: Sign) {
 
 export function fontsFor(style: StyleId, sign: Sign) {
   return needed(layout(style, sign))
+}
+
+export function letteringFor(style: StyleId, sign: Sign) {
+  const families = new Set<string>()
+  for (const item of layout(style, sign).items) {
+    if (item.kind === 'text') families.add(item.family)
+    else if (item.kind === 'path' && item.clip) families.add('Drawn lettering')
+  }
+  return [...families]
 }
 
 export function loadFonts(style: StyleId, sign: Sign, options: FontOptions) {

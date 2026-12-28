@@ -1,4 +1,4 @@
-import { requireFonts, type TextRun } from './fonts.js'
+import { requireFonts, setFont, type TextRun } from './fonts.js'
 import type { gothic } from './gothic.js'
 
 export type Point = [number, number]
@@ -13,7 +13,7 @@ type Paint = { color: string; stroke: number }
 type Item =
   | ({ kind: 'rect'; radius: number } & Box & Paint)
   | ({ kind: 'path'; d: string; x: number; y: number; scale: number; clip?: Box } & Paint)
-  | (TextRun & { x: number; y: number; color: string; centered: boolean })
+  | (TextRun & { x: number; y: number; color: string; centered?: boolean })
 
 export function drawing(width: number, plateHeight: number, metres: number, top = 0, foot = 0) {
   return {
@@ -34,8 +34,10 @@ export function frame(d: Drawing, inset: number, color: string, stroke: number, 
   rect(d,inset,inset,d.width-2*inset,d.height-2*inset,radius,color,stroke)
 }
 
-export function center(d: Drawing, run: TextRun, baseline: number, color = '#fff', x = d.width/2) {
-  put(d,run,x+run.spacing*run.sx/2,baseline,color,'center')
+export function center(d: Drawing, run: TextRun & { rise?: number }, baseline: number, color = '#fff', x = d.width/2) {
+  if (!run.width) return
+  // Center local faces by their rendered advances, which vary by device.
+  d.items.push({ ...run, x: x+run.spacing*run.scale/2, y: baseline-(run.rise ?? 0), color, centered: true })
 }
 
 export function rect(d: Drawing, x: number, y: number, width: number, height: number,
@@ -72,13 +74,11 @@ export function polygon(d: Drawing, points: Point[], color: string, metal = fals
 export function put(d: Drawing, run: Run, x: number, baseline: number,
   color = '#fff', align: 'left' | 'right' | 'center' = 'left') {
   if (!run.width) return
-  if (align === 'right') x -= run.width
+  x -= align === 'right' ? run.width : align === 'center' ? run.width/2 : 0
   if (run.kind === 'text') {
-    // Let the renderer center device fonts whose actual advances vary by platform.
-    d.items.push({ ...run, x, y: baseline-('rise' in run ? run.rise : 0), color, centered: align === 'center' })
+    d.items.push({ ...run, x: x+run.overhang*run.scale, y: baseline-('rise' in run ? run.rise : 0), color })
     return
   }
-  if (align === 'center') x -= run.width/2
   const { cap, stroke } = run
   for (const g of run.glyphs) {
     if (!g.d) continue
@@ -120,17 +120,14 @@ export function paint(ctx: Context, d: Drawing, size: Size) {
     ctx.setLineDash([])
     ctx.textAlign = 'left'
     ctx.textBaseline = 'alphabetic'
-    ctx.fontKerning = 'none'
-    ctx.textRendering = 'geometricPrecision'
     for (const item of d.items) {
       ctx.save()
       try {
         ctx.fillStyle = ctx.strokeStyle = item.color
         if (item.kind === 'text') {
           ctx.translate(item.x,item.y)
-          ctx.scale(item.sx,1)
-          ctx.font = `${item.weight} ${item.size}px ${item.family}`
-          ctx.letterSpacing = `${item.spacing}px`
+          ctx.scale(item.scale,item.scale)
+          setFont(ctx,item)
           if (item.centered) ctx.textAlign = 'center'
           ctx.fillText(item.value,0,0)
           continue
@@ -166,8 +163,9 @@ const bounds = (b: Box) => `x="${num(b.x)}" y="${num(b.y)}" width="${num(b.width
 
 function svgItem(i: Item) {
   if (i.kind === 'text') {
-    const anchor = i.centered ? ' text-anchor="middle"' : ''
-    return `<text${anchor} transform="translate(${num(i.x)} ${num(i.y)}) scale(${i.sx} 1)" fill="${i.color}" font-family="${escape(i.family)}" font-size="${num(i.size)}" font-weight="${i.weight}" letter-spacing="${num(i.spacing)}" font-kerning="none" text-rendering="geometricPrecision" xml:space="preserve">${escape(i.value)}</text>`
+    const direction = i.direction === 'rtl' ? ' direction="rtl"' : i.device ? ' direction="ltr"' : ''
+    const anchor = i.centered ? ' text-anchor="middle"' : i.direction === 'rtl' ? ' text-anchor="end"' : ''
+    return `<text transform="translate(${num(i.x)} ${num(i.y)}) scale(${i.scale})" fill="${i.color}" font-family="${escape(i.family)}" font-size="${num(i.size)}" font-weight="${i.weight}" letter-spacing="${num(i.spacing)}" font-kerning="${i.device ? 'normal' : 'none'}"${direction}${anchor} text-rendering="geometricPrecision" xml:space="preserve">${escape(i.value)}</text>`
   }
   const paint = i.stroke ? `fill="none" stroke="${i.color}" stroke-width="${i.stroke}"` : `fill="${i.color}"`
   if (i.kind === 'rect') return `<rect ${bounds(i)} rx="${i.radius}" ${paint}/>`

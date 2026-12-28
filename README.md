@@ -5,7 +5,7 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
-all 71 styles and download a transparent PNG. Local examples appear by default;
+all 83 styles and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -18,7 +18,11 @@ Choose a city and neighbourhood explicitly (e.g. `toronto-koreatown` or
 Los Angeles, Honolulu, Vancouver and London. Only street-name plates are
 included, not standalone neighbourhood markers.
 
-The Dubai style depicts the red horse plate from Zaa'beel 1, not a citywide
+Link directly to a style with `https://tactile.earth/signs/#warsaw`.
+`letteringFor(style, sign)` lists the renderer's font stacks and drawn lettering.
+The maker notes real-world typefaces separately where known.
+
+`dubai` uses black on white. `dubai-zaabeel` depicts the red horse plate from Zaa'beel 1, not a citywide
 colour. [Dubai uses five colours across its areas](https://www.wam.ae/en/article/c2mg2z8-urban-planning-committee-rta-and-dubai).
 
 Sydney follows [City of Sydney drawing 6.2.1](https://www.cityofsydney.nsw.gov.au/-/media/corporate/files/publications/design-codes-technical-specifications/sydney-streets-technical-specifications-2025/standard-drawings/c6-road-signage-and-pavement-markings.pdf#page=2)
@@ -49,6 +53,34 @@ loaded. Insert the SVG **inline** in the same document: the string references
 font families, not embedded binaries. An isolated SVG viewer needs those
 faces registered separately.
 
+## Transit lettering
+
+```js
+import { loadTransitFonts } from 'sheetmetalsigns'
+
+const text = 'Baker Street'
+const { family, weight } = await loadTransitFonts('tube', text, { base: '/fonts/' })
+ctx.font = `${weight} 36px ${family}`
+ctx.fillText(text, 16, 48)
+```
+
+`transitFont(system, text)` returns `{ family, weight, fonts }` without loading.
+`loadTransitFonts` returns the same descriptor after loading the required files.
+Measure after loading; fit long labels by reducing the font size or widening the
+panel, not by passing a maximum width to `fillText`. These are visual choices,
+not agency endorsements or exact reproductions.
+
+| System IDs | Type choice |
+| --- | --- |
+| `nyc`, `bart`, `chicago`, `sao-paulo` | Local Helvetica first, then Helvetica Neue, Arial and sans-serif. No Helvetica files are distributed. |
+| `washington` | Local [Helvetica Now Medium](https://www.wmata.com/initiatives/plans-and-projects/wayfinding/wayfinding-faq.html), then the Helvetica stack. |
+| `tube` | Daikonic Transit Sans 600, not Johnston. London street plates retain Archivo Narrow. |
+| `metro`, `mrt` | Barlow Condensed for Paris and Singapore, in place of Parisine and [Stroudley](https://jooferj.github.io/resources/tsm/LTA%20Transit%20Signage%20Manual%20Volume%201.pdf). Singapore adds device Chinese and Tamil. |
+| `muni`, `vta`, `skyline`, `mexico-city`, `bangkok` | [Barlow](https://github.com/jpt/barlow) 600, including Hawaiian ʻokina and kahakō. Thai uses device Noto Sans Thai when installed. Barlow is not the Bay Area's [FF Transit](https://mtc.ca.gov/sites/default/files/documents/2026-02/RegionalNetworkIdentityDesignGuide260217.pdf). |
+| `mtr` | Local Source Sans 3, plus MetroSong TC for Han text only (4 MB). |
+| `tokyo-metro`, `toei` | Device Japanese Gothic faces, including Noto Sans JP. |
+| `stockholm`, `prague` | Overpass 600 instead of [SL Gothic](https://www.red-dot.org/project/sl-stockholm-public-transport-25816/) and [Metron](https://luc.devroye.org/fonts-48695.html). |
+
 ## Inputs and geometry
 
 `styleFor({ city, country, lat, lon })` returns a style ID or `undefined`.
@@ -63,10 +95,12 @@ Country codes are case-insensitive
 (two-letter codes such as `US`, `GB`, `FR`, `DE`, `JP`, `HK`, `KR`). A conflicting country rules out
 a match. `KR` alone selects Korea.
 
+Choose `generic` yourself for a plain slate sign with the name as written, an optional smaller `name2` and `green: true` for a green plate. `styleFor` never picks it.
+
 `Sign` requires `name`. Other fields are optional:
 
 - `name2`: a second line, such as a romanisation, local script or short
-  biography in Rio. `name3` adds a third line in Jerusalem. No automatic
+  biography in Rio. `name3` adds a third line in Jerusalem or the Marathi district in Mumbai. No automatic
   translation is performed. In the French Quarter `name2`
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
@@ -77,7 +111,8 @@ a match. `KR` alone selects Korea.
   the slant, point or chevron without reversing the lettering or Korean range
   arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
 - `district`: postcode, district, neighbourhood or directional quadrant.
-  `range: { from, to }` supplies the Korean address range.
+  `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin and Rio.
+  In Shanghai, `suffixDirection: 'N'` selects the north/south axis and `outer: 'right'` swaps the ends.
 
 `abbreviate(style, name)` returns the displayed `name`, `prefix` and `suffix`.
 `measure` needs no canvas or loaded fonts. It returns total `width` and
@@ -88,13 +123,15 @@ top left, y down. Close each ring and union the solid parts; curves are sampled.
 accepts pixels per metre as a number or `{ scale }`. It leaves the surrounding
 pixels untouched, so clear reused canvases first.
 
+Street fonts keep their natural proportions. Berlin uses [DINish](https://github.com/playbeing/dinish)
+as a German road-sign approximation, not a replica of Berlin street lettering.
 San Francisco, New York, both Los Angeles styles, Honolulu and Chicago use centre-line lettering.
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
 Chinese, Bengali, Arabic, Hebrew, Thai, Devanagari and uncommon Hangul,
-require device fonts; full-width characters
-are estimated at one em. See [FONTS.md](FONTS.md) for file sizes and licenses.
+require device fonts. Plain signs measure them
+on a canvas when available and estimate by script otherwise. See [FONTS.md](FONTS.md) for file sizes and licenses.
 
 ## Development
 
@@ -109,4 +146,8 @@ directory at `/signs/` or any other directory URL with a trailing slash.
 The WOFF2 files and advances are checked in. Only regeneration (`npm run fonts`)
 needs Python 3 with `fonttools[woff]`. The script reads Fontsource packages,
 checks name reservations, subsets Gothic A1 and regenerates the inventory.
+The two transit-only assets use the pinned sources in [FONTS.md](FONTS.md):
+copy the upright Daikonic WOFF2 unchanged with its OFL and NOTICE, and run
+`fonttools ttLib.woff2 compress MetroSongTC-Medium.ttf -o fonts/MetroSongTC-Medium.woff2`
+with the upstream LICENSE alongside as `fonts/MetroSong-OFL.txt`.
 Code: [MIT](LICENSE). Bundled fonts: SIL OFL 1.1 or Apache 2.0 (Roboto Slab).

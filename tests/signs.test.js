@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { examples } from '../demo/signs.js'
 import { abbreviate, fontsFor, measure, styleFor, toSVG } from '../src/index.ts'
 import { historicLA, losAngeles, sanFrancisco } from '../src/america.ts'
-import { hongKong, korea, tokyo } from '../src/world.ts'
+import { generic, hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
 describe('local naming', () => {
+  it('distinguishes Seoul from national plates and matches local council names', () => {
+    expect(styleFor({city:'서울',country:'KR',lat:37.56,lon:126.98})).toBe('seoul')
+    expect(styleFor({city:'Seoul',country:'US'})).toBeUndefined()
+    expect(styleFor({city:'City of Sydney Council',country:'AU'})).toBe('sydney')
+    expect(styleFor({city:'Warszawa',country:'PL'})).toBe('warsaw')
+  })
   it('uses Sydney stock blades and preserves descending address ranges', () => {
     const sign = {name:'George Street',block:'341 - 275'}
     expect(toSVG('sydney',sign)).toMatch(/>George St<.*>341 - 275</)
@@ -141,6 +147,56 @@ describe('style lookup', () => {
   })
 })
 
+describe('plain signs', () => {
+  const runs = d => d.items.filter(i => i.kind === 'text')
+  it('keeps the spelling and picks only the required files', () => {
+    expect(styleFor({city:'generic'})).toBeUndefined()
+    expect(measure('generic',{name:'Pi'}).width).toBeCloseTo(.6)
+    expect(measure('generic',{name:'Pi'}).height).toBeCloseTo(.2)
+    expect(toSVG('generic',{name:'North Main Street',green:true})).toMatch(/#00694b.*>North Main Street</)
+    const sign = {name:'Хрещатик',name2:'Khreshchatyk'}
+    expect(toSVG('generic',sign)).toContain('#3d4a57')
+    expect(measure('generic',sign).height).toBeCloseTo(.3)
+    expect(runs(generic(sign))[1].size).toBeLessThan(runs(generic(sign))[0].size)
+    expect(fontsFor('generic',{name:sign.name}).map(f => f.family)).toEqual(['SMS Overpass Cyrillic'])
+    // Overpass lacks these letters, so the whole name takes the device's font.
+    expect(fontsFor('generic',{name:'Trần Hưng Đạo'})).toEqual([])
+    expect(fontsFor('generic',{name:'Võ Nguyên Giáp'}).length).toBeGreaterThan(0)
+    expect(fontsFor('generic',{name:'улица Ленина'}).map(f => f.family)).toEqual(['SMS Overpass Cyrillic'])
+    expect(fontsFor('generic',{name:'Łódzka'})).toHaveLength(2)
+  })
+
+  it('keeps both ends of a 60-letter name and wraps between words when possible', () => {
+    for (const name of ['W'.repeat(60),'Boulevard of the International Exhibition and Convention Hall']) {
+      const d = generic({name}), text = runs(d)
+      expect(text).toHaveLength(name.includes(' ') ? 2 : 1)
+      expect(text.map(t => t.value).join(' ')).toBe(name)
+      expect(d.width*d.unit).toBeLessThanOrEqual(2.5)
+      for (const t of text) {
+        expect(t.x).toBeGreaterThan(8)
+        expect(t.x+t.width/2).toBeCloseTo(d.width/2)
+        expect(t.spacing).toBe(0)
+      }
+    }
+  })
+
+  it('estimates device scripts without fonts or a canvas, ignoring marks', () => {
+    const run = name => runs(generic({name}))[0]
+    for (const name of ['Αθηνάς','شارع 12','רחוב 2','ถนนสุขุมวิท','पथ','গলি','道','かな','길','လမ်း','ქუჩა','փողոց','መንገድ']) {
+      const t = run(name)
+      expect(t.fonts).toEqual([])
+      expect(t.width).toBeGreaterThan(0)
+      expect(t.spacing).toBe(0)
+      expect(t.y-t.ascent*t.scale).toBeGreaterThan(8)
+      expect(t.y+t.descent*t.scale).toBeLessThan(88)
+    }
+    expect(run('شَ').width).toBe(run('ش').width)
+    expect(run('ش').width).toBeLessThan(run('道').width)
+    expect(toSVG('generic',{name:'12 شارع الرشيد'})).toContain('direction="rtl" text-anchor="end"')
+    expect(toSVG('generic',{name:'רחוב 2'})).toContain('direction="rtl"')
+  })
+})
+
 describe('centre-line lettering', () => {
   const letters = name => sanFrancisco({name}).items.filter(i => i.clip)
   it('fits stock metal by changing both width and side bearings, not pen thickness', () => {
@@ -232,7 +288,7 @@ describe('centre-line lettering', () => {
       expect(points(edge(right))).toEqual(points(edge(left).map(([x,y]) => [left.width-x,y])))
       expect(points(edge(right))).not.toEqual(points(edge(left)))
       const runs = d => d.items.filter(i => i.kind === 'text' || i.clip)
-        .map(i => [i.value ?? i.d,i.sx ?? i.scale,i.y])
+        .map(i => [i.value ?? i.d,i.scale,i.y])
       expect(runs(right)).toEqual(runs(left))
       expect(toSVG(id,sign)).toBe(toSVG(id,{...sign,outer:'left'}))
       expect(toSVG(id,{...sign,arrow:'right'})).toBe(toSVG(id,{...sign,outer:'right'}))
@@ -272,9 +328,9 @@ describe('metal and SVG', () => {
   })
 
   it('keeps the Dubai district separate from both editable street names', () => {
-    const svg = toSVG('dubai',{name:'Al Majles St',name2:'شارع المجلس'})
+    const svg = toSVG('dubai-zaabeel',{name:'Al Majles St',name2:'شارع المجلس'})
     expect(svg).toMatch(/>زعبيل<.*>شارع المجلس<.*>Al Majles St</s)
-    expect(svg).toBe(toSVG('dubai',{name:'شارع المجلس',name2:'Al Majles St'}))
+    expect(svg).toBe(toSVG('dubai-zaabeel',{name:'شارع المجلس',name2:'Al Majles St'}))
   })
 
   it('renders a distinct plate for each style with only a shared street name', () => {

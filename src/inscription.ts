@@ -59,8 +59,8 @@ export function inscription(d: Drawing, text: string, baseline: number, height: 
   const alphabet = athens ? enamel : letters
   const glyphs = Array.from(text.replaceAll('’',"'"), ch => ch.normalize('NFD'))
   if (glyphs.some(([ch,mark]) => !alphabet[ch] || (mark && !accents[mark]))) {
-    const run = label(text,'Overpass',height,1,.08)
-    center(d,label(text,'Overpass',height*Math.min(1,room/run.width),1,.08),baseline,color)
+    const run = label(text,'Overpass',height,.08)
+    center(d,label(text,'Overpass',height*Math.min(1,room/run.width),.08),baseline,color)
     return
   }
   const gap = athens ? 8 : 4

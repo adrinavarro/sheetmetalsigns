@@ -13,9 +13,11 @@ out.mkdir(exist_ok=True)
 Path("src").mkdir(exist_ok=True)
 faces = [
     ("archivo-narrow", 700),
+    ("barlow", 600),
     ("barlow-condensed", 600),
     ("cabin", 400),
     ("cinzel", 600),
+    ("dinish", 600),
     ("gothic-a1", 700),
     ("libre-baskerville", 700),
     ("overpass", 600),
@@ -42,10 +44,10 @@ for slug, weight in faces:
     shutil.copyfile(license_file, license_path)
     korean = slug == "gothic-a1"
     parts = ["korean"] if korean else ["latin", "latin-ext"]
-    if slug == "stardos-stencil":
+    if slug in ("stardos-stencil", "dinish"):
         parts = ["latin"]
     if slug == "overpass":
-        parts.append("cyrillic")
+        parts += ["cyrillic", "cyrillic-ext"]
     for part in parts:
         src = root / "files" / f"{slug}-{part}-{weight}-normal.woff2"
         font = TTFont(src, recalcTimestamp=False)
@@ -76,6 +78,13 @@ for slug, weight in faces:
         change = "KS X 1001 syllables, ASCII digits, space and punctuation; unhinted" if korean else f"{part}, unchanged"
         rfn = "Stardos" if reserved and slug == "stardos-stencil" else "See license" if reserved else "None"
         rows.append(f"| {family} {weight} | {revision} | {source} | [{license_name}]({license_path}) | {rfn} | {change} | {dest.stat().st_size:,} |")
+
+transit = out / "DaikonicTransitSans-VF.woff2"
+source = "https://github.com/daikonic-org/transit-typeface/tree/e6b207f7d5293cecdfa1f0994ee2da0b1b779454/releases/1.5.12/sans/WOFF2"
+rows.append(f"| Daikonic Transit Sans 250–600 | Release 1.5.12 | [Daikonic]({source}) | [OFL 1.1](fonts/DaikonicTransitSans-OFL.txt), [NOTICE](fonts/DaikonicTransitSans-NOTICE.txt) | Railway | upright variable, unchanged | {transit.stat().st_size:,} |")
+song = out / "MetroSongTC-Medium.woff2"
+source = "https://github.com/hekuo5310/MetroSong/blob/557149fe6073bdefd5ac8997a66ca115c5635016/fonts/MetroSongTC-Medium.ttf"
+rows.append(f"| MetroSong TC 600 | 2.003-H1 | [MetroSong]({source}) | [OFL 1.1](fonts/MetroSong-OFL.txt) | None | WOFF2 compression only | {song.stat().st_size:,} |")
 
 Path("FONTS.md").write_text("""# Fonts
 

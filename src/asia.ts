@@ -11,20 +11,12 @@ function names(sign: Sign) {
 }
 
 function local(text: string, cap: number, tracking = 0) {
-  if (/\p{Script=Han}/u.test(text)) return label(text,'Chinese',cap,1,tracking)
-  const run = label(text,'Overpass',cap)
-  // Approximate device advances without requiring a canvas during measurement.
-  for (const ch of run.value) {
-    if (/\p{M}/u.test(ch)) continue
-    if (/[\p{Script=Arabic}\p{Script=Thai}]/u.test(ch)) run.width -= .4*run.size
-    if (/\p{Script=Hebrew}/u.test(ch)) run.width -= .3*run.size
-    if (/\p{Script=Devanagari}/u.test(ch)) run.width -= .42*run.size
-  }
-  return run
+  if (/\p{Script=Han}/u.test(text)) return label(text,'Chinese',cap,tracking)
+  return label(text,'Overpass',cap)
 }
 
 function singapore({ name }: Sign) {
-  const street = label(name,'Overpass',31,.94)
+  const street = label(name,'Overpass',31)
   const d = plate(Math.max(155,street.width+54),72,.25,'#007448',8)
   frame(d,4,white,2.5,5)
   center(d,street,50)
@@ -34,7 +26,7 @@ function singapore({ name }: Sign) {
 function bangkok(sign: Sign) {
   const [name,english] = names(sign)
   const main = local(name,english ? 26 : 34)
-  const sub = label(english,'Archivo Narrow',17,1,.045)
+  const sub = label(english,'Archivo Narrow',17,.045)
   const w = Math.max(270,main.width+100,sub.width+100)
   const gold = '#ffda7c'
   const d = plate(w,96,.34,'#143680',10)
@@ -56,7 +48,7 @@ function bangkok(sign: Sign) {
 function taipei(sign: Sign) {
   const [name,english] = names(sign)
   const main = local(name,english ? 32 : 39,.09)
-  const sub = label(english,'Overpass',18,.92)
+  const sub = label(english,'Overpass',18)
   const w = Math.max(220,main.width+54,sub.width+54)
   const d = plate(w,112,.4,'#00755c',7)
   frame(d,4,white,2.5,4)
@@ -73,8 +65,9 @@ function bilingual(sign: Sign, script: RegExp) {
 
 function shanghai(sign: Sign) {
   const [chinese,english] = bilingual(sign,/\p{Script=Han}/u)
-  const main = local(chinese,38,.16)
-  const sub = label(english,'Overpass',22)
+  // A lone name takes the blue field, whichever language it is in.
+  const main = local(chinese || english,38,.16)
+  const sub = label(chinese ? english : '','Overpass',22)
   const directions = /^[NS]$/i.test(sign.suffixDirection ?? '') ? ['南S','北N'] : ['西W','东E']
   const numbers = [sign.range?.from,sign.range?.to].map(n => label(String(n ?? ''),'Overpass',15))
   const edge = Math.max(46,...numbers.map(n => n.width+14))
@@ -97,7 +90,7 @@ function shanghai(sign: Sign) {
 function beijing(sign: Sign) {
   const [name,pinyin] = names(sign)
   const main = local(name,pinyin ? 34 : 39,.16)
-  const sub = label(pinyin.toUpperCase(),'Archivo Narrow',16,1,.08)
+  const sub = label(pinyin.toUpperCase(),'Archivo Narrow',16,.08)
   const w = Math.max(300,main.width+130,sub.width+130)
   const d = plate(w,96,.4,'#087653',3)
   frame(d,3,white,2,1)
@@ -141,7 +134,7 @@ function macau(sign: Sign) {
     // Eight characters occupy two cells per tile, clear of the grout.
     const count = Array.from(chinese).length
     const cell = Math.min(39,312/count)
-    const han = label(chinese,'Chinese',cell*.56,1,.85/.56-1)
+    const han = label(chinese,'Chinese',cell*.56,.85/.56-1)
     han.family = '"Kaiti TC", "STKaiti", "DFKai-SB", "Noto Serif CJK TC", serif'
     center(d,han,82,blue)
   }
@@ -150,8 +143,8 @@ function macau(sign: Sign) {
   const lines = split ? [split[1],split[2]] : [title]
   for (const [i,line] of lines.entries()) {
     if (!line) continue
-    const run = label(line,'Archivo Narrow',18,1,.025)
-    const fitted = run.width > 296 ? label(line,'Archivo Narrow',18*296/run.width,1,.025) : run
+    const run = label(line,'Archivo Narrow',18,.025)
+    const fitted = run.width > 296 ? label(line,'Archivo Narrow',18*296/run.width,.025) : run
     center(d,fitted,lines.length === 1 ? 161 : 143+29*i,blue)
   }
   const grout = 'M112 32V192 M192 32V192 M272 32V192 M32 112H352'
@@ -206,9 +199,6 @@ function mumbai(sign: Sign) {
 function dhaka(sign: Sign) {
   const [bangla,english] = bilingual(sign,/\p{Script=Bengali}/u)
   const main = label(bangla,'Bengali',27)
-  for (const ch of main.value) {
-    if (/\p{Script=Bengali}/u.test(ch) && !/\p{M}/u.test(ch)) main.width -= .25*main.size
-  }
   const sub = label(english.toUpperCase(),'Overpass',english && bangla ? 18 : 25)
   const w = Math.max(230,main.width+48,sub.width+48)
   const d = plate(w,100,.36,'#006457',5)
@@ -226,8 +216,6 @@ function dubai(sign: Sign) {
   const black = '#17171c'
   const d = plate(w,116,.4,white,10)
   frame(d,5,black,5,7)
-  // Allow for joining forms in the right-aligned Arabic line.
-  main.width *= .85
   put(d,main,w-24,english ? 49 : 71,black,'right')
   put(d,sub,19,arabic ? 97 : 72,black)
   return d

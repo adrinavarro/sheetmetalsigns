@@ -2,9 +2,38 @@ import { drawing, panel, polygon, put, rect, type Point } from './drawing.js'
 import { label } from './fonts.js'
 import { abbreviate, outerRight, type Sign } from './names.js'
 
+export function generic({ name, name2, green }: Sign) {
+  const line = (text: string, cap: number) => label(text,'Overpass',cap,0,true)
+  let main = line(name,name2 ? 34 : 41), lower = name2 ? line(name2,26) : undefined
+  // At 384 pixels, give a long dedication two lines before reducing the type size.
+  if (!lower && main.width > 880) {
+    const gaps = [...name.matchAll(/ /g)].map(m => m.index)
+    const split = gaps.sort((a,b) => Math.abs(a-name.length/2)-Math.abs(b-name.length/2))[0]
+    if (split) {
+      main = line(name.slice(0,split),34)
+      lower = line(name.slice(split+1),34)
+    }
+  }
+  const h = lower ? 144 : 96, w = Math.min(1152,Math.max(288,main.width+56,(lower?.width ?? 0)+56))
+  const d = drawing(w,h,lower ? .3 : .2)
+  // MUTCD 11th edition, section 2D.45, paragraphs 26 and 28: standard guide sign color of green, white legend.
+  // Read in the Internet Archive's copy: https://web.archive.org/web/20260706182751/https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/Chapter2d.pdf
+  panel(d,green ? '#00694b' : '#3d4a57',8)
+  rect(d,6,6,w-12,h-12,4,'#fff',2.5)
+  function centre(run: typeof main, y: number, room: number) {
+    run.scale = Math.min(1,(w-56)/run.width,room/(run.ascent+run.descent))
+    run.width *= run.scale
+    // Center capitals on the plate. Other scripts go by their own height.
+    put(d,run,w/2,y+(run.ascent-(run.device ? run.descent : 0))*run.scale/2,'#fff','center')
+  }
+  centre(main,lower ? 43 : 48,lower ? 56 : 70)
+  if (lower) centre(lower,104,50)
+  return d
+}
+
 export function london(sign: Sign) {
   const { name } = abbreviate('london',sign.name)
-  const type = (text: string) => label(text,'Archivo Narrow',35,.95,.025)
+  const type = (text: string) => label(text,'Archivo Narrow',35,.025)
   const red = type(String(sign.district ?? '').toUpperCase())
   const extra = red.width ? red.width+20 : 0
   let first = type(name), last = type('')
@@ -33,7 +62,7 @@ export function london(sign: Sign) {
 }
 
 export function berlin(sign: Sign) {
-  const main = label(sign.name,'Overpass',28,.9)
+  const main = label(sign.name,'DINish',28)
   const w = main.width+44
   const d = drawing(w,56,.15)
   panel(d,'#f4f4f0',6)
@@ -46,8 +75,8 @@ export function paris(sign: Sign) {
   const { name } = abbreviate('paris',sign.name)
   const district = String(sign.district ?? '').trim().replace(/(?:er|e|ème)$/i,'')
   const match = /^(RUE|AVENUE|BOULEVARD|QUAI|PLACE|IMPASSE|PASSAGE|ALLÉE|SQUARE|ROUTE|COURS) (.+)$/.exec(name)
-  const kind = label(match?.[1] ?? '','Barlow Condensed',20,1,.04)
-  const street = label(match?.[2] ?? name,'Barlow Condensed',26,1,.04)
+  const kind = label(match?.[1] ?? '','Barlow Condensed',20,.04)
+  const street = label(match?.[2] ?? name,'Barlow Condensed',26,.04)
   const w = Math.max(250,kind.width+44,street.width+48)
   const top = district ? 24 : 0
   const d = drawing(w,96,.4,top)
@@ -104,10 +133,10 @@ export function seoul(sign: Sign) {
 
 function koreanPlate(sign: Sign, local: string) {
   const right = outerRight(sign)
-  const main = label(sign.name,'Gothic A1',32,1,.01)
-  const roman = label(sign.name2 ?? '','Overpass',20,.88)
-  const from = label(String(sign.range?.from ?? ''),'Overpass',16,.94)
-  const to = label(String(sign.range?.to ?? ''),'Overpass',16,.94)
+  const main = label(sign.name,'Gothic A1',32,.01)
+  const roman = label(sign.name2 ?? '','Overpass',20)
+  const from = label(String(sign.range?.from ?? ''),'Overpass',16)
+  const to = label(String(sign.range?.to ?? ''),'Overpass',16)
   for (const run of [main,roman,from,to]) run.family = `${local}, ${run.family}`
   const range = sign.range ? from.width+to.width+56 : 0
   const w = Math.max(320,main.width+range+76,roman.width+81)
@@ -134,7 +163,7 @@ function bilingual(sign: Sign) {
 export function tokyo(sign: Sign) {
   const { local, english } = bilingual(sign)
   const main = label(local,'Japanese',28)
-  const lower = label(english,'Overpass',17,.85)
+  const lower = label(english,'Overpass',17)
   const w = Math.max(310,main.width+76,lower.width+76)
   const right = outerRight(sign)
   const d = pointed(w,84,right,false)
@@ -146,8 +175,8 @@ export function tokyo(sign: Sign) {
 
 export function hongKong(sign: Sign) {
   const { local, english } = bilingual(sign)
-  const main = label(english,'Overpass',22,.9)
-  const lower = label(local,'Chinese',26,1,.22)
+  const main = label(english,'Overpass',22)
+  const lower = label(local,'Chinese',26,.22)
   const w = Math.max(310,main.width+68,lower.width+68)
   const d = drawing(w,84,.3)
   const right = outerRight(sign)

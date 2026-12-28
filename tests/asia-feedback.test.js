@@ -18,7 +18,7 @@ it('reverses whole Shanghai address columns without changing the bilingual centr
   const sign = {name:'南京东路',name2:'Nanjing Rd.(E)',range:{from:299,to:201}}
   const plate = asia.shanghai(sign)
   const reversed = asia.shanghai({...sign,outer:'right'})
-  const column = (d,left) => labels(d).filter(t => !t.centered || Math.abs(t.x-d.width/2)>10)
+  const column = (d,left) => labels(d).filter(t => t.value !== sign.name && t.value !== sign.name2)
     .filter(t => (t.x<d.width/2) === left).sort((a,b) => a.y-b.y).map(t => t.value)
   expect(column(plate,true)).toEqual(['西','299','W'])
   expect(column(reversed,true)).toEqual(['东','201','E'])

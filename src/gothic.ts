@@ -204,7 +204,7 @@ export function gothic(text: string, cap: number, k: number, stroke: number, gap
   if (!chars) {
     // Allow room for full ems above and below the Latin baseline.
     const full = /[^\p{Script=Latin}\p{Script=Cyrillic}\p{ASCII}]/u.test(text)
-    return { ...label(text, 'Overpass', full ? cap*.7 : cap, .82), rise: full ? cap*.14 : 0 }
+    return { ...label(text, 'Overpass', full ? cap*.7 : cap), rise: full ? cap*.14 : 0 }
   }
   const at = (width: number, space: number) => layout(chars, width, stroke, space)
   if (room !== undefined) {

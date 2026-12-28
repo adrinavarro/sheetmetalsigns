@@ -21,7 +21,7 @@ export const examples = [
     { name: 'Melrose Avenue', block: 7600, suffixDirection: 'W' },
     { name: 'Nordhoff Street', block: 18000, suffixDirection: 'W', outer: 'right' },
   ]],
-  ['london', 'London', [
+  ['london', 'London · Westminster', [
     { name: 'Oxford Street', district: 'W1' },
     { name: 'Pall Mall', district: 'SW1' },
     { name: 'Charing Cross Road', district: 'WC2' },
@@ -31,8 +31,11 @@ export const examples = [
     { name: 'Chartres Street' },
     { name: 'Bourbon Street' },
   ]],
-  ['korea', 'Korea', [
+  ['korea', 'South Korea', [
     { name: '풍무로69번길', name2: 'Pungmu-ro 69beon-gil', range: { from: 86, to: 1 } },
+    { name: '중앙대로', name2: 'Jungang-daero' },
+  ]],
+  ['seoul', 'Seoul', [
     { name: '세종대로', name2: 'Sejong-daero', outer: 'right' },
     { name: '올림픽로35가길', name2: 'Olympic-ro 35ga-gil' },
   ]],
@@ -72,6 +75,15 @@ export const examples = [
     { name: 'West Lake Street' },
     { name: 'South Lake Shore Drive' },
   ]],
+  ['warsaw', 'Warsaw · Warszawa', [
+    { name: 'Marszałkowska', range: { from: 105, to: 107 }, district: 'Śródmieście Północne' },
+    { name: 'Aleje Jerozolimskie', range: { from: 54, to: 50 }, district: 'Śródmieście Północne' },
+    { name: 'Ulica VIII Poprzeczna', range: { from: 6, to: 4 }, district: 'Anin' },
+  ]],
+  ['szczecin', 'Szczecin', [
+    { name: 'Lipowa', district: 'Golęcino-Gocław', range: { from: 8, to: 4 } },
+    { name: 'Szkolna', district: 'Golęcino-Gocław' },
+  ]],
   ['lisbon', 'Lisbon', [{ name: 'Rua Augusta' }, { name: 'Rua da Prata' }]],
   ['rome', 'Rome', [{ name: 'Via del Corso' }, { name: 'Piazza Navona' }]],
   ['venice', 'Venice', [{ name: 'Calle Larga' }, { name: 'Ponte de Rialto' }]],
@@ -101,7 +113,12 @@ export const examples = [
   ['beverly-hills', 'Beverly Hills', [{ name: 'Rodeo Drive', block: 400, arrow: 'right' }, { name: 'Canon Drive' }]],
   ['santa-fe', 'Santa Fe', [{ name: 'Old Santa Fe Trail', arrow: 'right' }, { name: 'Canyon Road' }]],
   ['savannah', 'Savannah', [{ name: 'W Jones Street' }, { name: 'River Street' }]],
-  ['toronto', 'Toronto', [{ name: 'Queen St W' }, { name: 'Yonge St' }]],
+  ['north-andover', 'North Andover, MA', [{ name: 'Bingham Way' }, { name: 'Main Street' }]],
+  ['melrose', 'Melrose, MA', [{ name: 'Gooch St' }, { name: 'Main Street' }]],
+  ['massachusetts-red', 'Massachusetts · Red', [{ name: 'Hanson Rd' }, { name: 'Main Street' }]],
+  ['massachusetts-maroon', 'Massachusetts · Maroon', [{ name: 'South St' }, { name: 'West St' }]],
+  ['toronto', 'Toronto', [{ name: 'Queen St W', district: 'Queen West', block: 250 }, { name: 'Yonge St' }]],
+  ['toronto-legacy', 'Toronto · Legacy', [{ name: 'Queen St W' }, { name: 'Yonge St' }]],
   ['montreal', 'Montréal', [{ name: 'Rue Saint-Paul', district: 'Ville-Marie' }, { name: 'Rue Saint-Denis' }]],
   ['vancouver', 'Vancouver', [{ name: 'Water Street', district: 'Gastown' }, { name: 'Granville Street' }]],
   ['mexico-city', 'Mexico City', [{ name: 'Calle de Madero' }, { name: 'Calle de Tacuba' }]],
@@ -110,19 +127,31 @@ export const examples = [
   ['singapore', 'Singapore', [{ name: 'Orchard Road' }, { name: 'Beach Road' }]],
   ['bangkok', 'Bangkok', [{ name: 'สุขุมวิท 11', name2: 'Sukhumvit 11' }, { name: 'Soi Ari' }]],
   ['taipei', 'Taipei', [{ name: '信義路', name2: 'Xinyi Rd.' }, { name: 'Dihua St.' }]],
-  ['shanghai', 'Shanghai', [{ name: '南京东路', name2: 'Nanjing East Rd' }, { name: 'The Bund' }]],
+  ['shanghai', 'Shanghai', [
+    { name: '南京东路', name2: 'Nanjing Rd.(E)', range: { from: 112, to: 114 } },
+    { name: '南京西路', name2: 'Nanjing Rd.(W)', range: { from: 1168, to: 1168 }, outer: 'right' },
+  ]],
   ['beijing', 'Beijing', [{ name: '王府井大街', name2: 'Wangfujing Dajie' }, { name: 'Gulou Dongdajie' }]],
   ['macau', 'Macao', [
     { name: 'Avenida Doutor Stanley Ho', name2: '何鴻燊博士大馬路' },
     { name: 'Rua da Felicidade', name2: '福隆新街' },
     { name: 'Largo do Senado', name2: '議事亭前地' },
   ]],
-  ['mumbai', 'Mumbai', [{ name: 'मरीन ड्राइव्ह', name2: 'Marine Drive' }, { name: 'Linking Road' }]],
-  ['dubai', 'Dubai', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
+  ['mumbai', 'Mumbai · Bombay', [
+    { name: 'कार्टर रोड', name2: 'Carter Road', name3: 'वांद्रे (प)', district: 'Bandra (W)', arrow: 'left' },
+    { name: 'मरीन ड्राइव्ह', name2: 'Marine Drive', arrow: 'right' },
+  ]],
+  ['dhaka', 'Dhaka', [{ name: 'মিরপুর রোড', name2: 'Mirpur Road' }, { name: 'বনানী', name2: 'Banani' }]],
+  ['dubai', 'Dubai', [{ name: 'Al Hamriya', name2: 'الحمرية' }, { name: 'Al Majles St', name2: 'شارع المجلس' }]],
+  ['dubai-zaabeel', 'Dubai · Zaa’beel 1 rollout', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
   ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '900–1000' }, { name: 'Florida' }]],
-  ['rio-de-janeiro', 'Rio de Janeiro', [{ name: 'Rua Machado de Assis', name2: 'Escritor brasileiro · 1839–1908' }, { name: 'Avenida Atlântica' }]],
-  ['sydney', 'Sydney', [
+  ['rio-de-janeiro', 'Rio de Janeiro', [
+    { name: 'Avenida Presidente Vargas', name2: '1882 - 1954. Presidente do Brasil de 1930 a 1945 e de 1951 a 1954.', range: { from: 100, to: 100 }, block: '20091-060', district: 'Centro' },
+    { name: 'Rua Primeiro de Março', block: '20010-000', district: 'Centro' },
+  ]],
+  ['rio-corner', 'Rio de Janeiro · Wall plaque', [{ name: 'Rua Machado de Assis', name2: 'Escritor brasileiro · 1839–1908' }, { name: 'Rua da Alegria' }]],
+  ['sydney', 'City of Sydney Council', [
     { name: 'George Street', block: '341 - 275' },
     { name: 'Bathurst Street', block: '350 - 600' },
     { name: 'Foss Street' },
@@ -137,4 +166,12 @@ export const examples = [
   ['london-chinatown', 'London Chinatown', [{ name: 'Gerrard Street', name2: '爵祿街', district: 'W1' }]],
   ['london-banglatown', 'London Banglatown', [{ name: 'Brick Lane', name2: 'ব্রিক লেন', district: 'E.1.' }]],
   ['toronto-koreatown', 'Toronto Koreatown', [{ name: 'Bloor St. W.', name2: '한국마을' }]],
+  ['generic', 'Plain street signs', [
+    { name: 'Beacon Street', green: true },
+    { name: 'شارع الرشيد', name2: 'Al Rasheed Street' },
+    { name: 'ถนนสุขุมวิท', name2: 'Sukhumvit Road' },
+    { name: 'महात्मा गांधी मार्ग', name2: 'Mahatma Gandhi Marg' },
+    { name: 'Хрещатик', name2: 'Khreshchatyk' },
+    { name: 'Αθηνάς', name2: 'Athinas' },
+  ]],
 ]
