@@ -1,4 +1,4 @@
-import { draw, letteringFor, loadFonts, measure, toSVG } from '../dist/index.js'
+import { draw, letteringFor, loadFonts, measure, styleFor, toSVG } from '../dist/index.js'
 import { typefaces } from './typefaces.js'
 import { examples } from '../demo/signs.js'
 
@@ -24,6 +24,8 @@ const fields = {
   'beverly-hills': ['block', 'Block'],
   waikiki: ['block', 'Block'],
   london: ['district', 'Postcode district'],
+  birmingham: ['district', 'Postal district'],
+  glasgow: ['district', 'Neighbourhood'],
   paris: ['district', 'Arrondissement'],
   'new-orleans': ['name2', 'French name'],
   korea: ['name2', 'Romanization'],
@@ -32,10 +34,24 @@ const fields = {
   warsaw: ['district', 'District'],
   szczecin: ['district', 'District'],
   toronto: ['district', 'Neighbourhood'],
-  dhaka: ['name2', 'English name'],
+  ...Object.fromEntries(['dhaka', 'new-delhi', 'kolkata', 'karachi', 'lahore', 'cairo',
+    'bengaluru', 'hyderabad', 'chennai', 'ahmedabad'].map(id => [id, ['name2', 'English name']])),
+  perth: ['block', 'Number'],
+  adelaide: ['name2', 'Second name'],
+  guangzhou: ['name2', 'Romanization'],
+  moscow: ['name2', 'Transliteration'],
+  'sao-paulo': ['name2', 'Short name'],
+  brasilia: ['name2', 'Second block'],
+  fortaleza: ['district', 'Neighbourhood'],
   'dubai-zaabeel': ['name2', 'Arabic name'],
   'rio-corner': ['name2', 'Biography'],
   tokyo: ['name2', 'Second line'],
+  ...Object.fromEntries(['yokohama', 'osaka', 'nagoya', 'sapporo', 'fukuoka']
+    .map(id => [id, ['name2', 'Romanization']])),
+  houston: ['block', 'Block'],
+  phoenix: ['block', 'Block'],
+  calgary: ['district', 'Direction'],
+  edmonton: ['district', 'Direction'],
   'hong-kong': ['name2', 'Second line'],
   macau: ['name2', 'Chinese name'],
   dubai: ['name2', 'Arabic name'],
@@ -60,6 +76,13 @@ const fields = {
 }
 
 const extraFields = {
+  hyderabad: ['name3', 'Urdu name'],
+  chennai: ['district', 'Zone'],
+  'new-delhi': ['name3', 'Punjabi name'],
+  'sao-paulo': ['block', 'Postal code'],
+  fortaleza: ['block', 'Postal code'],
+  moscow: ['block', 'House number'],
+  guangzhou: ['name3', 'Left cross street'],
   toronto: ['block', 'Address'],
   mumbai: ['name3', 'Marathi district'],
   'rio-de-janeiro': ['district', 'District'],
@@ -72,7 +95,6 @@ const extraFields = {
   'london-banglatown': ['district', 'Postcode district'],
 }
 
-const initial = examples.find(([id]) => id === location.hash.slice(1)) ?? examples[0]
 let style
 const additional = new Map()
 let localExample
@@ -83,6 +105,7 @@ async function render() {
   if (localExample) {
     const { arrow, outer, green } = localExample
     Object.assign(sign, { arrow, outer, green })
+    if (style === 'guangzhou') sign.suffixDirection = localExample.suffixDirection
   }
   save.disabled = true
   message.textContent = ''
@@ -115,7 +138,7 @@ async function render() {
     }
     document.querySelector('#lettering').textContent = `Preview font choices: ${[...lettering].join(' · ') || 'Drawn lettering'}`
     document.querySelector('#reference').textContent = typefaces[style] ? `On the street: ${typefaces[style]}` : ''
-    canvas.setAttribute('aria-label', [sign.name, sign.name2, sign.name3, sign.block, sign.district].filter(Boolean).join(', '))
+    canvas.setAttribute('aria-label', [sign.name, sign.name2, sign.name3, sign.name4, sign.block, sign.district].filter(Boolean).join(', '))
     canvas.hidden = false
     save.disabled = false
   } catch (error) {
@@ -137,7 +160,7 @@ function select(id, sample) {
   detail.previousElementSibling.textContent = title ?? ''
   detail.maxLength = key === 'name2' ? 60 : 24
   detail.placeholder = sample?.[key] ?? ''
-  detail.value = sample ? [sample[key], sample.suffixDirection].filter(v => v != null).join(' ') : ''
+  detail.value = sample ? [sample[key], key === 'block' ? sample.suffixDirection : null].filter(v => v != null).join(' ') : ''
   const [extra, caption] = extraFields[id] ?? []
   third.parentElement.hidden = !extra
   third.previousElementSibling.textContent = caption ?? ''
@@ -147,7 +170,7 @@ function select(id, sample) {
   function add(key, title, value) {
     const label = document.createElement('label')
     const input = document.createElement('input')
-    input.maxLength = 32
+    input.maxLength = key === 'name4' ? 60 : 32
     input.value = value ?? ''
     input.oninput = render
     label.append(title, input)
@@ -155,8 +178,15 @@ function select(id, sample) {
     additional.set(key, input)
   }
   if (id === 'mumbai') add('district', 'English district', sample?.district)
+  if (id === 'new-delhi') {
+    add('name4', 'Urdu name', sample?.name4)
+    add('block', 'PIN code', sample?.block)
+  }
+  if (id === 'guangzhou') add('name4', 'Right cross street', sample?.name4)
+  if (id === 'chennai') add('block', 'Ward', sample?.block)
   if (id === 'rio-de-janeiro') add('block', 'Postal code', sample?.block)
-  if (['warsaw', 'szczecin', 'shanghai', 'rio-de-janeiro', 'korea', 'seoul'].includes(id)) {
+  if (['warsaw', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
+    'brisbane', 'korea', 'seoul'].includes(id)) {
     add('from', 'From', sample?.range?.from)
     add('to', 'To', sample?.range?.to)
   }
@@ -164,20 +194,25 @@ function select(id, sample) {
 }
 
 const cards = []
-for (const [id, city, [sample]] of examples) {
+function addCard(id, city, sample, slug = id) {
   const label = document.createElement('label')
-  label.innerHTML = `<input type="radio" name="style" value="${id}">
+  label.innerHTML = `<input type="radio" name="style" value="${slug}">
     <span><span aria-hidden="true"></span>${city}</span>`
   const radio = label.querySelector('input')
-  radio.checked = id === initial[0]
   radio.onclick = () => {
-    history.replaceState(null, '', `#${id}`)
+    history.replaceState(null, '', `#${slug}`)
     if (samples.checked || !street.value.trim()) select(id, sample)
     else if (style !== id) select(id)
     if (document.querySelector('.sky').getBoundingClientRect().top < 0) window.scrollTo(0, 0)
   }
   styles.append(label)
-  cards.push({ id, city, sample, label, preview: label.querySelector('span span') })
+  cards.push({ id, slug, city, sample, label, preview: label.querySelector('span span') })
+}
+for (const [id, city, choices] of examples) {
+  addCard(id, city, choices[0])
+  for (const sample of choices) {
+    if (sample.city) addCard(id, sample.city, sample, sample.city.toLowerCase())
+  }
 }
 
 let gridRevision = 0
@@ -203,7 +238,10 @@ async function updateGrid() {
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 search.oninput = () => {
   const query = normalize(search.value.trim())
-  for (const { label, city, id } of cards) label.hidden = !normalize(city).includes(query) && !id.includes(query)
+  const match = cards.find(card => card.slug === query)?.slug ?? styleFor({ city: search.value })
+  for (const { label, city, slug } of cards) {
+    label.hidden = slug !== match && !normalize(city).includes(query) && !slug.includes(query)
+  }
   document.querySelector('#empty').hidden = cards.some(({ label }) => !label.hidden)
 }
 samples.onchange = () => {
@@ -213,7 +251,7 @@ samples.onchange = () => {
 let timer
 street.oninput = () => {
   samples.checked = !street.value.trim()
-  if (samples.checked) select(style, examples.find(([id]) => id === style)[2][0])
+  if (samples.checked) select(style, selectedCard().sample)
   else if (localExample) select(style)
   else render()
   clearTimeout(timer)
@@ -224,22 +262,30 @@ document.querySelector('#sample').onclick = () => {
   const choices = examples.find(([id]) => id === style)[2]
   const next = choices.findIndex(sign => sign.name === (street.value || street.placeholder)) + 1
   samples.checked = true
-  select(style, choices[next % choices.length])
+  const sample = choices[next % choices.length]
+  if (sample.city || selectedCard().slug !== style) {
+    const slug = sample.city?.toLowerCase() ?? style
+    history.replaceState(null, '', `#${slug}`)
+    selectedCard().label.querySelector('input').checked = true
+  }
+  select(style, sample)
   updateGrid()
 }
 save.onclick = () => {
   const link = document.createElement('a')
-  link.download = `${style}-sign.png`
+  link.download = `${selectedCard().slug}-sign.png`
   link.href = canvas.toDataURL()
   link.click()
 }
-select(initial[0], initial[2][0])
-window.onhashchange = () => {
-  const card = cards.find(({ id }) => id === location.hash.slice(1))
-  if (!card) return
+function selectedCard() {
+  return cards.find(({ slug }) => slug === location.hash.slice(1)) ?? cards[0]
+}
+function showSelection() {
+  const card = selectedCard()
   samples.checked = true
   card.label.querySelector('input').checked = true
   select(card.id, card.sample)
   updateGrid()
 }
-updateGrid()
+window.onhashchange = showSelection
+showSelection()

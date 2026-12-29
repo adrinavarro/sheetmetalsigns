@@ -4,8 +4,8 @@ Street name signs as inline SVG or Canvas, including `OffscreenCanvas` in a
 worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
-[Try Sign Maker](https://tactile.earth/signs/) to preview a street name in
-all 83 styles and download a transparent PNG. Local examples appear by default;
+[Try Sign Maker](https://tactile.earth/signs/) to preview your street on
+129 signs and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -21,6 +21,17 @@ included, not standalone neighbourhood markers.
 Link directly to a style with `https://tactile.earth/signs/#warsaw`.
 `letteringFor(style, sign)` lists the renderer's font stacks and drawn lettering.
 The maker notes real-world typefaces separately where known.
+
+Some cities share a national design. Busan, Incheon, Daegu, Daejeon and
+Gwangju have their own examples (e.g. [Busan](https://tactile.earth/signs/#busan))
+using `korea`. Seoul uses its own lettering. Yokohama, Osaka, Nagoya, Sapporo
+and Fukuoka use Japan's [119-B crossing-street plate](https://commons.wikimedia.org/wiki/File:Japanese_Road_sign_119-B.svg).
+
+The regional examples include [Brisbane's CBD blade](https://docs.brisbane.qld.gov.au/standard-drawings/v23-City-Plan/3000-series-Traffic-management/BSD-3102-C-Street-name-plate-setout-sign-code-G5-2.pdf),
+[Auckland's street-name blade](https://at.govt.nz/media/165098/1009-street-name-blade-design-all-other-cbd.pdf)
+and [Edmonton's quadrant signs](https://www.edmonton.ca/public-files/assets/document?path=PDF/Guidelines_for_Street_Identification_Signs.pdf).
+Other examples, including Hyderabad, Ahmedabad, Karachi and Lahore, are
+interpretations rather than verified city standards.
 
 `dubai` uses black on white. `dubai-zaabeel` depicts the red horse plate from Zaa'beel 1, not a citywide
 colour. [Dubai uses five colours across its areas](https://www.wam.ae/en/article/c2mg2z8-urban-planning-committee-rta-and-dubai).
@@ -100,7 +111,10 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
 `Sign` requires `name`. Other fields are optional:
 
 - `name2`: a second line, such as a romanisation, local script or short
-  biography in Rio. `name3` adds a third line in Jerusalem or the Marathi district in Mumbai. No automatic
+  biography in Rio. `name3` adds a third line in Jerusalem, Urdu in Hyderabad
+  or the Marathi district in Mumbai. [New Delhi](https://www.newindianexpress.com/cities/delhi/2024/Dec/20/delhi-diversity-signages-to-have-info-in-four-languages)
+  takes Hindi, English, Punjabi and Urdu in `name` through `name4`. Guangzhou
+  uses `name3` and `name4` for the left and right cross streets. No automatic
   translation is performed. In the French Quarter `name2`
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
@@ -111,7 +125,10 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   the slant, point or chevron without reversing the lettering or Korean range
   arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
 - `district`: postcode, district, neighbourhood or directional quadrant.
-  `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin and Rio.
+  `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin,
+  Brisbane, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).
+  São Paulo uses `block` for the CEP and `name2` for the short street name.
+  In Chennai `district` is the zone and `block` the ward.
   In Shanghai, `suffixDirection: 'N'` selects the north/south axis and `outer: 'right'` swaps the ends.
 
 `abbreviate(style, name)` returns the displayed `name`, `prefix` and `suffix`.
@@ -129,7 +146,8 @@ San Francisco, New York, both Los Angeles styles, Honolulu and Chicago use centr
 San Francisco fits stock blanks by changing letter widths and spacing; names
 too long for the narrowest series get a longer blank. Unsupported runs use
 Overpass. Characters outside the bundled coverage, including Japanese,
-Chinese, Bengali, Arabic, Hebrew, Thai, Devanagari and uncommon Hangul,
+Chinese, Bengali, Arabic, Hebrew, Thai, Devanagari, Gurmukhi, Kannada,
+Gujarati, Tamil, Telugu and uncommon Hangul,
 require device fonts. Plain signs measure them
 on a canvas when available and estimate by script otherwise. See [FONTS.md](FONTS.md) for file sizes and licenses.
 

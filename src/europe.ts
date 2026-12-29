@@ -377,8 +377,37 @@ function szczecin(sign: Sign) {
   return d
 }
 
+// Moscow's rectangular address plates pair a street panel with a separate number.
+function moscow({ name, name2, block }: Sign) {
+  const street = capitals(name)
+  const kinds = 'УЛИЦА|ПЕРЕУЛОК|ПРОСПЕКТ|ПЛОЩАДЬ|БУЛЬВАР|НАБЕРЕЖНАЯ|ШОССЕ|ПРОЕЗД|ТУПИК|АЛЛЕЯ'
+  const prefix = new RegExp(`^(${kinds}) (.+)$`).exec(street)
+  const suffix = new RegExp(`^(.+) (${kinds})$`).exec(street)
+  const main = label(prefix?.[2] ?? suffix?.[1] ?? street,'Overpass',40,.025)
+  const type = label(prefix?.[1] ?? suffix?.[2] ?? '','Overpass',17,.115)
+  const latin = label(text(name2),'Overpass',15)
+  const number = label(capitals(block),'Overpass',58)
+  const w = Math.max(320,main.width+48,type.width+48,latin.width+48)
+  const end = number.width ? Math.max(130,number.width+40) : 0
+  const d = drawing(w+(end ? end+34 : 0),130,.3)
+  const section = (x: number, width: number) => {
+    panel(d,'#0b4376',6,{x,y:0,width,height:130})
+    rect(d,x+9,9,width-18,112,3,white,2)
+  }
+  section(0,w)
+  const baseline = 85+(latin.width ? 13 : 0)-(type.width ? 15 : 0)
+  center(d,latin,baseline-53,white,w/2)
+  center(d,main,baseline,white,w/2)
+  center(d,type,baseline+29,white,w/2)
+  if (end) {
+    section(w+34,end)
+    center(d,number,94,white,w+34+end/2)
+  }
+  return d
+}
+
 export const europe = {
   lisbon, rome, venice, florence, madrid, barcelona, amsterdam, vienna, prague, budapest,
   copenhagen, stockholm, helsinki, brussels, dublin, edinburgh, liverpool, athens, istanbul, zurich,
-  warsaw, szczecin,
+  warsaw, szczecin, moscow,
 }

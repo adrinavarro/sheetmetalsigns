@@ -1,3 +1,10 @@
+import { oceaniaExamples } from './oceania.js'
+import { northAmericaExamples } from './northAmerica.js'
+import { britainExamples } from './britain.js'
+import { brazilExamples } from './brazil.js'
+import { indianMetrosExamples } from './indianMetros.js'
+import { japanExamples } from './japan.js'
+
 export const examples = [
   ['san-francisco', 'San Francisco', [
     { name: 'Lombard Street', block: 1000, arrow: 'left' },
@@ -31,9 +38,14 @@ export const examples = [
     { name: 'Chartres Street' },
     { name: 'Bourbon Street' },
   ]],
+  ...britainExamples,
   ['korea', 'South Korea', [
     { name: '풍무로69번길', name2: 'Pungmu-ro 69beon-gil', range: { from: 86, to: 1 } },
-    { name: '중앙대로', name2: 'Jungang-daero' },
+    { name: '중앙대로', name2: 'Jungang-daero', city: 'Busan' },
+    { name: '정각로', name2: 'Jeonggak-ro', city: 'Incheon', outer: 'right' },
+    { name: '동성로', name2: 'Dongseong-ro', city: 'Daegu' },
+    { name: '둔산로', name2: 'Dunsan-ro', city: 'Daejeon', outer: 'right' },
+    { name: '내방로', name2: 'Naebang-ro', city: 'Gwangju' },
   ]],
   ['seoul', 'Seoul', [
     { name: '세종대로', name2: 'Sejong-daero', outer: 'right' },
@@ -54,6 +66,7 @@ export const examples = [
     { name: '青山通り', name2: 'Aoyama-dori Ave.', outer: 'right' },
     { name: '明治通り', name2: 'Meiji-dori Ave.' },
   ]],
+  ...japanExamples,
   ['hong-kong', 'Hong Kong', [
     { name: 'Hing Wah Street', name2: '興華街' },
     { name: 'Queen’s Road Central', name2: '皇后大道中', outer: 'right' },
@@ -104,6 +117,11 @@ export const examples = [
   ['athens', 'Athens', [{ name: 'Ερμού', name2: 'Ermou' }, { name: 'Athinas' }]],
   ['istanbul', 'Istanbul', [{ name: 'İstiklal Caddesi', district: 'Beyoğlu' }, { name: 'Bağdat Caddesi' }]],
   ['zurich', 'Zürich', [{ name: 'Bahnhofstrasse' }, { name: 'Limmatquai' }]],
+  ['moscow', 'Moscow', [
+    { name: 'Тверская улица', name2: 'Tverskaya ulitsa', block: 13 },
+    { name: 'Улица Арбат', block: 53 },
+  ]],
+  ...northAmericaExamples,
   ['boston', 'Boston', [{ name: 'Beacon Street' }, { name: 'Newbury Street' }]],
   ['philadelphia', 'Philadelphia', [{ name: 'Market St', block: 1200 }, { name: 'Broad St' }]],
   ['washington-dc', 'Washington, DC', [{ name: 'Pennsylvania Ave', district: 'NW' }, { name: 'East Capitol St' }]],
@@ -125,6 +143,8 @@ export const examples = [
   ['havana', 'Havana', [{ name: 'Obispo' }, { name: 'Malecón' }]],
   ['san-juan', 'San Juan', [{ name: 'Calle del Cristo' }, { name: 'Calle Fortaleza' }]],
   ['singapore', 'Singapore', [{ name: 'Orchard Road' }, { name: 'Beach Road' }]],
+  ['jakarta', 'Jakarta', [{ name: 'Jl. Mpok Nori' }, { name: 'Jl. Jenderal Sudirman' }]],
+  ['manila', 'Manila', [{ name: 'Rizal Ave.' }, { name: 'Escolta Street' }]],
   ['bangkok', 'Bangkok', [{ name: 'สุขุมวิท 11', name2: 'Sukhumvit 11' }, { name: 'Soi Ari' }]],
   ['taipei', 'Taipei', [{ name: '信義路', name2: 'Xinyi Rd.' }, { name: 'Dihua St.' }]],
   ['shanghai', 'Shanghai', [
@@ -132,6 +152,10 @@ export const examples = [
     { name: '南京西路', name2: 'Nanjing Rd.(W)', range: { from: 1168, to: 1168 }, outer: 'right' },
   ]],
   ['beijing', 'Beijing', [{ name: '王府井大街', name2: 'Wangfujing Dajie' }, { name: 'Gulou Dongdajie' }]],
+  ['guangzhou', 'Guangzhou', [
+    { name: '北京路', name2: 'Beijing Lu', name3: '沿江中路 Yanjiang Zhonglu', name4: '广卫路 Guangwei Lu' },
+    { name: '天河路', name2: 'Tianhe Lu', suffixDirection: 'E' },
+  ]],
   ['macau', 'Macao', [
     { name: 'Avenida Doutor Stanley Ho', name2: '何鴻燊博士大馬路' },
     { name: 'Rua da Felicidade', name2: '福隆新街' },
@@ -142,15 +166,42 @@ export const examples = [
     { name: 'मरीन ड्राइव्ह', name2: 'Marine Drive', arrow: 'right' },
   ]],
   ['dhaka', 'Dhaka', [{ name: 'মিরপুর রোড', name2: 'Mirpur Road' }, { name: 'বনানী', name2: 'Banani' }]],
+  ['new-delhi', 'New Delhi', [
+    { name: 'अकबर रोड', name2: 'Akbar Road', name3: 'ਅਕਬਰ ਰੋਡ', name4: 'اکبر روڈ', block: '110011' },
+    { name: 'जनपथ', name2: 'Janpath', name3: 'ਜਨਪਥ', name4: 'جن پتھ', arrow: 'right' },
+  ]],
+  ['kolkata', 'Kolkata', [
+    { name: 'কলেজ স্ট্রিট', name2: 'College Street' },
+    { name: 'মাদার টেরেজা সরণি', name2: 'Mother Teresa Sarani' },
+  ]],
+  ...indianMetrosExamples,
+  ['karachi', 'Karachi', [
+    { name: 'شاہراہ فیصل', name2: 'Shahrah-e-Faisal' },
+    { name: 'طارق روڈ', name2: 'Tariq Road' },
+  ]],
+  ['lahore', 'Lahore', [
+    { name: 'مال روڈ', name2: 'Mall Road', arrow: 'right' },
+    { name: 'جیل روڈ', name2: 'Jail Road' },
+  ]],
+  ['cairo', 'Cairo', [
+    { name: 'شارع طلعت حرب', name2: 'Talaat Harb Street' },
+    { name: 'شارع المعز', name2: 'Al-Muizz Street' },
+  ]],
   ['dubai', 'Dubai', [{ name: 'Al Hamriya', name2: 'الحمرية' }, { name: 'Al Majles St', name2: 'شارع المجلس' }]],
   ['dubai-zaabeel', 'Dubai · Zaa’beel 1 rollout', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
   ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '900–1000' }, { name: 'Florida' }]],
+  ['sao-paulo', 'São Paulo', [
+    { name: 'Avenida Paulista', block: '01310-200', range: { from: 1512, to: 2132 } },
+    { name: 'Rua Augusta' },
+  ]],
   ['rio-de-janeiro', 'Rio de Janeiro', [
     { name: 'Avenida Presidente Vargas', name2: '1882 - 1954. Presidente do Brasil de 1930 a 1945 e de 1951 a 1954.', range: { from: 100, to: 100 }, block: '20091-060', district: 'Centro' },
     { name: 'Rua Primeiro de Março', block: '20010-000', district: 'Centro' },
   ]],
   ['rio-corner', 'Rio de Janeiro · Wall plaque', [{ name: 'Rua Machado de Assis', name2: 'Escritor brasileiro · 1839–1908' }, { name: 'Rua da Alegria' }]],
+  ...brazilExamples,
+  ...oceaniaExamples,
   ['sydney', 'City of Sydney Council', [
     { name: 'George Street', block: '341 - 275' },
     { name: 'Bathurst Street', block: '350 - 600' },

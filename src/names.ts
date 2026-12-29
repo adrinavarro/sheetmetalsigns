@@ -2,6 +2,7 @@ export type Sign = {
   name: string
   name2?: string
   name3?: string
+  name4?: string
   green?: boolean
   block?: string | number
   arrow?: 'left' | 'right'
@@ -27,8 +28,21 @@ const cities = {
   london: ['london', 'city of london', 'westminster'],
   'new-orleans': ['french quarter', 'vieux carre', 'new orleans french quarter'],
   seoul: ['서울', '서울특별시'],
-  korea: ['busan', 'incheon', 'gimpo', 'south korea', 'korea'],
+  korea: ['busan', '부산', 'incheon', '인천', 'daegu', '대구', 'daejeon', '대전', 'gwangju', '광주', 'gimpo', 'south korea', 'korea'],
+  melbourne: [], brisbane: [], perth: [], adelaide: [],
+  auckland: ['tāmaki makaurau'], christchurch: ['ōtautahi'], 'hamilton-nz': ['hamilton', 'kirikiriroa'], tauranga: [],
+  houston: [], phoenix: [], calgary: [], ottawa: [], edmonton: [],
+  birmingham: [], glasgow: [], leeds: [], manchester: [], sheffield: [],
+  brasilia: [], fortaleza: [], salvador: [], 'belo-horizonte': [],
+  bengaluru: ['bangalore', 'ಬೆಂಗಳೂರು'], hyderabad: ['హైదరాబాద్', 'حیدرآباد'],
+  chennai: ['madras', 'சென்னை'], ahmedabad: ['અમદાવાદ'],
+  yokohama: ['横浜', '横浜市'], osaka: ['大阪', '大阪市'], nagoya: ['名古屋', '名古屋市'],
+  sapporo: ['札幌', '札幌市'], fukuoka: ['福岡', '福岡市'],
   warsaw: ['warszawa'], szczecin: [], dhaka: ['ঢাকা'],
+  jakarta: ['dki jakarta'], 'new-delhi': ['delhi', 'नई दिल्ली', 'दिल्ली', 'نئی دہلی'],
+  guangzhou: ['广州', '广州市', '廣州', '廣州市', 'canton'], cairo: ['القاهرة', 'al qahirah'],
+  manila: ['maynila', 'city of manila'], kolkata: ['কলকাতা', 'calcutta'],
+  karachi: ['کراچی'], lahore: ['لاہور'], 'sao-paulo': [], moscow: ['москва', 'moskva'],
   'north-andover': [], melrose: [], 'massachusetts-red': [], 'massachusetts-maroon': [],
   'dubai-zaabeel': [], 'rio-corner': [], 'toronto-legacy': [],
   paris: ['paris'],
@@ -57,7 +71,16 @@ export type StyleId = LocalStyle | 'generic'
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
 
 const countries: Record<LocalStyle, string> = {
+  melbourne: 'au', brisbane: 'au', perth: 'au', adelaide: 'au',
+  auckland: 'nz', christchurch: 'nz', 'hamilton-nz': 'nz', tauranga: 'nz',
+  houston: 'us', phoenix: 'us', calgary: 'ca', ottawa: 'ca', edmonton: 'ca',
+  birmingham: 'gb', glasgow: 'gb', leeds: 'gb', manchester: 'gb', sheffield: 'gb',
+  brasilia: 'br', fortaleza: 'br', salvador: 'br', 'belo-horizonte': 'br',
+  bengaluru: 'in', hyderabad: 'in', chennai: 'in', ahmedabad: 'in',
+  yokohama: 'jp', osaka: 'jp', nagoya: 'jp', sapporo: 'jp', fukuoka: 'jp',
   seoul: 'kr', warsaw: 'pl', szczecin: 'pl', dhaka: 'bd',
+  jakarta: 'id', 'new-delhi': 'in', guangzhou: 'cn', cairo: 'eg', manila: 'ph',
+  kolkata: 'in', karachi: 'pk', lahore: 'pk', 'sao-paulo': 'br', moscow: 'ru',
   'north-andover': 'us', melrose: 'us', 'massachusetts-red': 'us', 'massachusetts-maroon': 'us',
   'dubai-zaabeel': 'ae', 'rio-corner': 'br', 'toronto-legacy': 'ca',
   'san-francisco-chinatown': 'us', 'new-york-chinatown': 'us', 'los-angeles-chinatown': 'us',

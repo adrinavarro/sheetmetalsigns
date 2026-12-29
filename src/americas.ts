@@ -369,6 +369,26 @@ function rioCorner({ name, name2 }: Sign) {
   return d
 }
 
+// CET IVL-1D, 64 × 30 cm: a short toponym above the official name.
+function saoPaulo({ name, name2, block, range }: Sign) {
+  const full = name.trim().replace(/\s+/g,' ')
+  const short = name2?.trim() || full.replace(/^(?:rua|r\.|avenida|av\.?|praça|pça\.|alameda|al\.|travessa|estrada|largo|ladeira|rodovia|via)\s+/i,'')
+  let main = label(short,'Barlow Condensed',100)
+  if (main.width > 570) main = label(short,'Barlow Condensed',Math.max(58,57000/main.width))
+  const official = label(short === full ? '' : full,'Barlow',30)
+  const numbers = label(range ? `${range.from} a ${range.to}` : '','Barlow',30)
+  const code = String(block ?? '').trim().replace(/^CEP\s*/i,'').replace(/^(\d{5})(\d{3})$/,'$1-$2')
+  const cep = label(code ? `CEP ${code}` : '','Barlow',15)
+  const w = Math.max(640,main.width+70,official.width+70,numbers.width+cep.width+110)
+  const d = blade(w,300,.3,'#005d98',0)
+  rect(d,0,230,w,70,0,white)
+  put(d,main,50,(official.width ? 80 : 115)+main.ascent/2)
+  put(d,official,50,200)
+  put(d,numbers,50,280,black)
+  put(d,cep,w-20,280,black,'right')
+  return d
+}
+
 // City of Sydney drawing 6.2.1, in millimetres. Gill Sans is a local face only.
 function sydney({ name, block }: Sign) {
   const main = label(abbreviate('sydney',name).name,'Cabin',105)
@@ -425,6 +445,6 @@ export const americas = {
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
   toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
   'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
-  'rio-corner': rioCorner,
+  'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
   sydney, wellington, 'cape-town': capeTown,
 } satisfies Record<string, (sign: Sign) => Drawing>

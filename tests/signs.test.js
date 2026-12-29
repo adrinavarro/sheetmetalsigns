@@ -99,15 +99,17 @@ describe('style lookup', () => {
     expect(styleFor({lat:21.307,lon:-157.858})).toBe('honolulu')
     expect(styleFor({city:'Los Angeles'})).toBe('los-angeles')
     expect(styleFor({city:'Historic LA'})).toBe('los-angeles-historic')
-    expect(styleFor({city:'Bangalore'})).toBeUndefined()
-    expect(styleFor({city:'Bengaluru'})).toBeUndefined()
+    expect(styleFor({city:'Bangalore'})).toBe('bengaluru')
+    expect(styleFor({city:'Bengaluru'})).toBe('bengaluru')
     expect(styleFor({city:'Waikīkī'})).toBe('waikiki')
     expect(styleFor({city:'Jeju',country:'kr'})).toBe('korea')
     expect(styleFor({city:'New York City'})).toBe('new-york')
     expect(styleFor({lat:37.79,lon:-122.42})).toBe('san-francisco')
     expect(styleFor({lat:35.68,lon:139.76})).toBe('tokyo')
     expect(styleFor({city:'Sydney'})).toBe('sydney')
-    expect(styleFor({city:'Auckland'})).toBeUndefined()
+    expect(styleFor({city:'Auckland'})).toBe('auckland')
+    expect(styleFor({city:'Hamilton',country:'CA'})).toBeUndefined()
+    expect(styleFor({city:'Hamilton',country:'NZ'})).toBe('hamilton-nz')
   })
 
   it('recognises local spellings and distinguishes Beverly Hills from Los Angeles', () => {
@@ -123,6 +125,12 @@ describe('style lookup', () => {
       ['Chicago','Us','chicago'], ['London','gb','london'], ['Paris','FR','paris'],
       ['Berlin','dE','berlin'], ['Tokyo','jp','tokyo'], ['Kowloon','hk','hong-kong'],
       ['Busan','Kr','korea'], ['Waikiki','US','waikiki'],
+      ['DKI Jakarta','ID','jakarta'], ['नई दिल्ली','IN','new-delhi'], ['廣州','CN','guangzhou'],
+      ['القاهرة','EG','cairo'], ['Maynila','PH','manila'], ['কলকাতা','IN','kolkata'],
+      ['کراچی','PK','karachi'], ['لاہور','PK','lahore'], ['São Paulo','BR','sao-paulo'],
+      ['Москва','RU','moscow'],
+      ['Ōtautahi','NZ','christchurch'], ['Bangalore','IN','bengaluru'], ['சென்னை','IN','chennai'],
+      ['大阪市','JP','osaka'], ['Brasília','BR','brasilia'], ['대전','KR','korea'],
     ]) {
       expect(styleFor({city,country})).toBe(id)
       expect(styleFor({city,country:'CA'})).toBeUndefined()
@@ -334,8 +342,15 @@ describe('metal and SVG', () => {
   })
 
   it('renders a distinct plate for each style with only a shared street name', () => {
-    const plates = examples.map(([id]) => toSVG(id, {name:'Sunset Avenue'}))
-    expect(new Set(plates).size).toBe(examples.length)
+    const shared = new Map([
+      ['osaka','yokohama'], ['nagoya','yokohama'], ['sapporo','yokohama'], ['fukuoka','yokohama'],
+    ])
+    const plates = new Map()
+    for (const [id] of examples) {
+      const svg = toSVG(id, {name:'Sunset Avenue'})
+      if (!plates.has(svg)) plates.set(svg,id)
+      expect(plates.get(svg),id).toBe(shared.get(id) ?? id)
+    }
   })
 
   it.each(examples)('%s has a bounded outline and the same aspect ratio in metres and SVG', (id,_,signs) => {

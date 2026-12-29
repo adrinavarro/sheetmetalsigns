@@ -4,6 +4,15 @@ import { berlin, generic, hongKong, korea, london, paris, seoul, tokyo } from '.
 import { europe } from './europe.js'
 import { americas } from './americas.js'
 import { asia } from './asia.js'
+import { east } from './east.js'
+import { india } from './india.js'
+import { urduArabic } from './urduArabic.js'
+import { oceania } from './oceania.js'
+import { northAmerica } from './northAmerica.js'
+import { britain } from './britain.js'
+import { brazil } from './brazil.js'
+import { indianMetros } from './indianMetros.js'
+import { japan } from './japan.js'
 import { neighbourhoods } from './neighbourhoods.js'
 import { dimensions, needed, paint, svg, type Context, type Size } from './drawing.js'
 import { load, type FontOptions } from './fonts.js'
@@ -20,7 +29,8 @@ const styles = {
   'north-andover': northAndover, melrose, 'massachusetts-red': massachusettsRed,
   'massachusetts-maroon': massachusettsMaroon, seoul, generic,
   'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
-  ...europe, ...americas, ...asia, ...neighbourhoods,
+  ...europe, ...americas, ...asia, ...east, ...india, ...urduArabic, ...neighbourhoods,
+  ...oceania, ...northAmerica, ...britain, ...brazil, ...indianMetros, ...japan,
 }
 
 function layout(style: StyleId, sign: Sign) {
