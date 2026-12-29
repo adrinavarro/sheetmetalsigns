@@ -11,11 +11,16 @@ from fontTools.ttLib import TTFont
 out = Path("fonts")
 out.mkdir(exist_ok=True)
 Path("src").mkdir(exist_ok=True)
+# A second weight of a family takes its own name, because a run picks its face by name.
 faces = [
+    ("archivo-narrow", 400, "Archivo Narrow Regular"),
     ("archivo-narrow", 700),
+    ("arimo", 400),
+    ("arimo", 700, "Arimo Bold"),
     ("barlow", 600),
     ("barlow-condensed", 600),
     ("cabin", 400),
+    ("cabin", 700, "Cabin Bold"),
     ("cinzel", 600),
     ("dinish", 600),
     ("encode-sans-condensed", 500),
@@ -25,6 +30,7 @@ faces = [
     ("overpass", 600),
     ("roboto-slab", 600),
     ("stardos-stencil", 400),
+    ("tenor-sans", 400),
     ("tinos", 400),
 ]
 
@@ -33,7 +39,7 @@ hangul = "".join(bytes([a, b]).decode("euc_kr")
                  for a in range(0xB0, 0xC9) for b in range(0xA1, 0xFF))
 rows = []
 metrics = {}
-for slug, weight in faces:
+for slug, weight, *name in faces:
     root = Path("node_modules/@fontsource") / slug
     version = json.loads((root / "package.json").read_text())["version"]
     metadata = json.loads((root / "metadata.json").read_text())
@@ -78,7 +84,7 @@ for slug, weight in faces:
         advances = {chr(c): font["hmtx"][g][0] for c, g in sorted(cmap.items())}
         if korean:
             assert {advances.pop(c) for c in hangul} == {1020}
-        metrics[dest.name] = [family, weight, units, "".join(advances), list(advances.values())]
+        metrics[dest.name] = [name[0] if name else family, weight, units, "".join(advances), list(advances.values())]
         revision = font["name"].getDebugName(5).split(";")[0]
         source = f"[@fontsource/{slug} {version}](https://www.npmjs.com/package/@fontsource/{slug}/v/{version})"
         change = "KS X 1001 syllables, ASCII digits, space and punctuation; unhinted" if korean else f"{part}, unchanged"

@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@fontsource/archivo-narrow": "^5.2.0",
+    "@fontsource/arimo": "^5.3.1",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.2.0",
     "@fontsource/cabin": "^5.2.0",
@@ -33,6 +34,7 @@
     "@fontsource/overpass": "^5.2.0",
     "@fontsource/roboto-slab": "^5.2.0",
     "@fontsource/stardos-stencil": "^5.2.0",
+    "@fontsource/tenor-sans": "^5.3.1",
     "@fontsource/tinos": "^5.2.0",
     "fontkit": "^2.0.4",
     "playwright": "^1.52.0",

@@ -233,11 +233,31 @@ function stockholm({ name, block }: Sign) {
 }
 
 function helsinki({ name, name2 }: Sign) {
-  const main = label(text(name),'Overpass',22)
-  const other = label(text(name2),'Overpass',22)
-  const d = enamel(Math.max(173,main.width+44,other.width+44),other.width ? 90 : 56,.23,white,2)
-  put(d,main,19,37,ink)
-  put(d,other,19,73,ink)
+  const main = label(text(name),'Arimo Bold',25,-.01)
+  const other = label(text(name2),'Arimo Bold',25,-.01)
+  const d = enamel(Math.max(173,main.width+34,other.width+34),other.width ? 84 : 52,.23,white,2)
+  center(d,main,38,'#20243a')
+  center(d,other,70,'#20243a')
+  return d
+}
+
+// The old centre keeps one narrow enamel strip per language.
+function helsinkiOld({ name, name2 }: Sign) {
+  const rows = [name,name2].map(value => label(text(value).toLocaleUpperCase('fi'),'Barlow Condensed',26,.09))
+    .filter(run => run.width)
+  const w = Math.max(200,...rows.map(run => run.width+54))
+  const d = drawing(w,rows.length*48-2,.13*rows.length)
+  if (rows.length > 1) rect(d,2,44,w-4,6,0,'#4a4843')
+  rows.forEach((run,i) => {
+    const y = i*48
+    panel(d,'#f3f2ea',2,{ x:0,y,width:w,height:46 })
+    rect(d,1,y+1,w-2,44,1.5,'#00000040',1)
+    for (const x of [9,w-9]) {
+      rect(d,x-2.5,y+20.5,5,5,2.5,'#55534d')
+      path(d,'M-1.4 .7L1.4 -.7','#c2bfb5',.7,x,y+23)
+    }
+    center(d,run,y+37,ink)
+  })
   return d
 }
 
@@ -305,19 +325,6 @@ function athens({ name, name2 }: Sign) {
   return d
 }
 
-function istanbul({ name, district }: Sign) {
-  const main = label(text(name).toLocaleUpperCase('tr'),'Barlow Condensed',31,.02)
-  const area = label(text(district).toLocaleUpperCase('tr'),'Archivo Narrow',13,.04)
-  const w = Math.max(186,main.width+46,area.width+46)
-  const d = enamel(w,area.width ? 95 : 68,.25,'#c51e32',4)
-  if (area.width) {
-    rect(d,3,3,w-6,26,1,'#922334')
-    rect(d,3,29,w-6,1.3,0,white)
-    put(d,area,20,22)
-  }
-  put(d,main,20,area.width ? 77 : 49)
-  return d
-}
 
 function zurich({ name }: Sign) {
   const main = label(text(name),'Overpass',29)
@@ -327,7 +334,7 @@ function zurich({ name }: Sign) {
   return d
 }
 
-function polishStreet({ name, range }: Sign) {
+export function polishStreet({ name, range }: Sign) {
   const full = text(name).replace(/^al\.? Jerozolimskie$/i,'Aleje Jerozolimskie')
   const parts = /^(ulica|ul\.?|aleja|al\.?|plac|pl\.?|rondo|skwer|bulwar|most|park|osiedle) (.+)$/i.exec(full)
   // Plural Aleje belongs to the name on the blade, unlike the singular type aleja.
@@ -417,6 +424,6 @@ function moscow({ name, name2, block }: Sign) {
 
 export const europe = {
   lisbon, rome, venice, florence, madrid, barcelona, amsterdam, vienna, prague, budapest,
-  copenhagen, stockholm, helsinki, brussels, dublin, edinburgh, liverpool, athens, istanbul, zurich,
+  copenhagen, stockholm, helsinki, 'helsinki-old': helsinkiOld, brussels, dublin, edinburgh, liverpool, athens, zurich,
   warsaw, szczecin, moscow,
 }

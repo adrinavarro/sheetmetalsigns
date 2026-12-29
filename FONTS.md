@@ -5,8 +5,14 @@ both the copyright notice above the license and the font's name records.
 
 | Family / weight | Version | Source | License | Reserved font name | Changes | Size |
 | --- | --- | --- | --- | --- | --- | ---: |
+| Archivo Narrow 400 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin, unchanged | 11,796 |
+| Archivo Narrow 400 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,756 |
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin, unchanged | 11,776 |
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,852 |
+| Arimo 400 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin, unchanged | 11,456 |
+| Arimo 400 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin-ext, unchanged | 52,128 |
+| Arimo 700 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin, unchanged | 11,484 |
+| Arimo 700 | Version 1.341 | [@fontsource/arimo 5.3.1](https://www.npmjs.com/package/@fontsource/arimo/v/5.3.1) | [OFL 1.1](fonts/arimo-OFL.txt) | None | latin-ext, unchanged | 51,840 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | latin, unchanged | 22,772 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | latin-ext, unchanged | 14,968 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | vietnamese, unchanged | 7,896 |
@@ -14,6 +20,8 @@ both the copyright notice above the license and the font's name records.
 | Barlow Condensed 600 | Version 1.408 | [@fontsource/barlow-condensed 5.3.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/5.3.1) | [OFL 1.1](fonts/barlow-condensed-OFL.txt) | None | latin-ext, unchanged | 14,516 |
 | Cabin 400 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin, unchanged | 16,776 |
 | Cabin 400 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin-ext, unchanged | 10,220 |
+| Cabin 700 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin, unchanged | 16,556 |
+| Cabin 700 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin-ext, unchanged | 10,304 |
 | Cinzel 600 | Version 2.000 | [@fontsource/cinzel 5.3.1](https://www.npmjs.com/package/@fontsource/cinzel/v/5.3.1) | [OFL 1.1](fonts/cinzel-OFL.txt) | None | latin, unchanged | 15,204 |
 | Cinzel 600 | Version 2.000 | [@fontsource/cinzel 5.3.1](https://www.npmjs.com/package/@fontsource/cinzel/v/5.3.1) | [OFL 1.1](fonts/cinzel-OFL.txt) | None | latin-ext, unchanged | 8,352 |
 | DINish 600 | Version 4.007 | [@fontsource/dinish 5.2.1](https://www.npmjs.com/package/@fontsource/dinish/v/5.2.1) | [OFL 1.1](fonts/dinish-OFL.txt) | None | latin, unchanged | 28,704 |
@@ -30,6 +38,8 @@ both the copyright notice above the license and the font's name records.
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin, unchanged | 14,352 |
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin-ext, unchanged | 9,400 |
 | Stardos Stencil 400 | Version 1.001 | [@fontsource/stardos-stencil 5.3.1](https://www.npmjs.com/package/@fontsource/stardos-stencil/v/5.3.1) | [OFL 1.1](fonts/stardos-stencil-OFL.txt) | Stardos | latin, unchanged | 14,840 |
+| Tenor Sans 400 | Version 1.1 | [@fontsource/tenor-sans 5.3.1](https://www.npmjs.com/package/@fontsource/tenor-sans/v/5.3.1) | [OFL 1.1](fonts/tenor-sans-OFL.txt) | None | latin, unchanged | 18,588 |
+| Tenor Sans 400 | Version 1.1 | [@fontsource/tenor-sans 5.3.1](https://www.npmjs.com/package/@fontsource/tenor-sans/v/5.3.1) | [OFL 1.1](fonts/tenor-sans-OFL.txt) | None | latin-ext, unchanged | 13,900 |
 | Tinos 400 | Version 1.340 | [@fontsource/tinos 5.3.1](https://www.npmjs.com/package/@fontsource/tinos/v/5.3.1) | [OFL 1.1](fonts/tinos-OFL.txt) | None | latin, unchanged | 17,848 |
 | Tinos 400 | Version 1.340 | [@fontsource/tinos 5.3.1](https://www.npmjs.com/package/@fontsource/tinos/v/5.3.1) | [OFL 1.1](fonts/tinos-OFL.txt) | None | latin-ext, unchanged | 76,348 |
 | Daikonic Transit Sans 250–600 | Release 1.5.12 | [Daikonic](https://github.com/daikonic-org/transit-typeface/tree/e6b207f7d5293cecdfa1f0994ee2da0b1b779454/releases/1.5.12/sans/WOFF2) | [OFL 1.1](fonts/DaikonicTransitSans-OFL.txt), [NOTICE](fonts/DaikonicTransitSans-NOTICE.txt) | Railway | upright variable, unchanged | 70,416 |

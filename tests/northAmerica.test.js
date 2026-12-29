@@ -7,7 +7,7 @@ const text = (id, sign) => northAmerica[id](sign).items.filter(item => item.kind
 const values = (id, sign) => text(id,sign).map(item => item.value)
 
 it.each(northAmericaExamples)('%s fits local examples and accepts a standalone custom name', (id,_,examples) => {
-  expect(values(id,{ name: 'Broadway' })).toEqual(['Broadway'])
+  expect(values(id,{ name: 'Broadway' })).toEqual([id === 'calgary' ? 'BROADWAY' : 'Broadway'])
   for (const sign of examples) {
     const d = northAmerica[id](sign)
     for (const run of text(id,sign)) {

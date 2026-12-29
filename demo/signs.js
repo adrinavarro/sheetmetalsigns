@@ -95,9 +95,26 @@ export const examples = [
     { name: 'Aleje Jerozolimskie', range: { from: 54, to: 50 }, district: 'Śródmieście Północne' },
     { name: 'Ulica VIII Poprzeczna', range: { from: 6, to: 4 }, district: 'Anin' },
   ]],
+  ['warsaw-old-town', 'Warsaw · Old Town', [
+    { name: 'Nowy Świat', block: 64, arrow: 'left', district: 'Śródmieście Pn.' },
+    { name: 'Krakowskie Przedmieście', block: 5, district: 'Śródmieście Pn.' },
+  ]],
   ['szczecin', 'Szczecin', [
     { name: 'Lipowa', district: 'Golęcino-Gocław', range: { from: 8, to: 4 } },
     { name: 'Szkolna', district: 'Golęcino-Gocław' },
+  ]],
+  ['krakow', 'Kraków', [
+    { name: 'Floriana Straszewskiego', range: { from: 2, to: 1 }, district: 'I Stare Miasto' },
+    { name: 'Podzamcze', range: { from: 8, to: 14 }, district: 'I Stare Miasto' },
+  ]],
+  ['poznan', 'Poznań', [
+    { name: 'Wolne Tory', district: 'Wilda' },
+    { name: 'Tadeusza Kościuszki', district: 'Centrum' },
+  ]],
+  ['gdansk', 'Gdańsk', [
+    { name: 'Grunwaldzka', district: 'Wrzeszcz' },
+    { name: 'Opata Rybińskiego', district: 'Oliwa' },
+    { name: 'ul. Wały Jagiellońskie', district: 'Główne Miasto', outer: 'right' },
   ]],
   ['lisbon', 'Lisbon', [{ name: 'Rua Augusta' }, { name: 'Rua da Prata' }]],
   ['rome', 'Rome', [{ name: 'Via del Corso' }, { name: 'Piazza Navona' }]],
@@ -111,13 +128,33 @@ export const examples = [
   ['budapest', 'Budapest', [{ name: 'Váci utca', district: 'V' }, { name: 'Andrássy út' }]],
   ['copenhagen', 'Copenhagen', [{ name: 'Nyhavn' }, { name: 'Nørrebrogade' }]],
   ['stockholm', 'Stockholm', [{ name: 'Drottninggatan', block: '1–15' }, { name: 'Storgatan' }]],
-  ['helsinki', 'Helsinki', [{ name: 'Kauppatori', name2: 'Salutorget' }, { name: 'Esplanadi' }]],
+  ['helsinki', 'Helsinki', [
+    { name: 'Hattelmalantie', name2: 'Hattelmalavägen' },
+    { name: 'Kauppatori', name2: 'Salutorget' },
+    { name: 'Esplanadi' },
+  ]],
+  ['helsinki-old', 'Helsinki · Old enamel', [
+    { name: 'Mannerheimintie', name2: 'Mannerheimvägen' },
+    { name: 'Aurorankatu', name2: 'Auroragatan' },
+  ]],
   ['brussels', 'Brussels', [{ name: 'Grand-Place', name2: 'Grote Markt' }, { name: 'Rue Royale', name2: 'Koningsstraat' }]],
   ['dublin', 'Dublin', [{ name: 'Sráid na Life', name2: 'Liffey Street' }, { name: 'Grafton Street' }]],
   ['edinburgh', 'Edinburgh', [{ name: 'Princes Street' }, { name: 'Royal Mile' }]],
   ['liverpool', 'Liverpool', [{ name: 'Penny Lane', district: 'L18' }, { name: 'Mathew Street' }]],
   ['athens', 'Athens', [{ name: 'Ερμού', name2: 'Ermou' }, { name: 'Athinas' }]],
-  ['istanbul', 'Istanbul', [{ name: 'İstiklal Caddesi', district: 'Beyoğlu' }, { name: 'Bağdat Caddesi' }]],
+  ['istanbul', 'Istanbul', [
+    { name: 'Adam Mickiewicz Sokağı', name2: 'Polonezköy', district: 'Beykoz' },
+    { name: 'İstiklal Caddesi', name2: 'Kuloğlu', district: 'Beyoğlu' },
+    { name: 'Bağdat Caddesi', district: 'Kadıköy' },
+  ]],
+  ['ankara', 'Ankara', [
+    { name: 'Gazi Mustafa Kemal Bulvarı', name2: 'Kızılay Mahallesi', district: 'Çankaya', range: { from: 2, to: 42 } },
+    { name: 'Atatürk Bulvarı', district: 'Çankaya' },
+  ]],
+  ['izmir', 'Izmir · İzmir', [
+    { name: 'Sakarya Caddesi', arrow: 'left' },
+    { name: '1593/1. Sokak', block: 10, arrow: 'both' },
+  ]],
   ['zurich', 'Zürich', [{ name: 'Bahnhofstrasse' }, { name: 'Limmatquai' }]],
   ['moscow', 'Moscow', [
     { name: 'Тверская улица', name2: 'Tverskaya ulitsa', block: 13 },
@@ -142,7 +179,12 @@ export const examples = [
     { name: 'Lomita Drive' },
   ]],
   ['boston', 'Boston', [{ name: 'Beacon Street' }, { name: 'Newbury Street' }]],
-  ['philadelphia', 'Philadelphia', [{ name: 'Market St', block: 1200 }, { name: 'Broad St' }]],
+  ['philadelphia', 'Philadelphia', [
+    { name: 'Palmer St', block: 1000, suffixDirection: 'E' },
+    { name: 'Market St', block: 1200 },
+    { name: 'Passyunk Ave' },
+  ]],
+  ['philadelphia-chinatown', 'Philadelphia Chinatown', [{ name: '10th St', name2: '第十街', block: 100, suffixDirection: 'N' }]],
   ['washington-dc', 'Washington, DC', [{ name: 'Pennsylvania Ave', district: 'NW' }, { name: 'East Capitol St' }]],
   ['seattle', 'Seattle', [{ name: 'Pike St' }, { name: '45th St', district: 'NE' }]],
   ['portland', 'Portland', [{ name: 'Burnside St', district: 'W' }, { name: 'Hawthorne Blvd', district: 'SE' }]],
@@ -156,7 +198,7 @@ export const examples = [
   ['massachusetts-maroon', 'Reading, MA', [{ name: 'South St' }, { name: 'West St' }]],
   ['toronto', 'Toronto', [{ name: 'Queen St W', district: 'Queen West', block: 250 }, { name: 'Yonge St' }]],
   ['toronto-legacy', 'Toronto · Legacy', [{ name: 'Queen St W' }, { name: 'Yonge St' }]],
-  ['montreal', 'Montréal', [{ name: 'Rue Saint-Paul', district: 'Ville-Marie' }, { name: 'Rue Saint-Denis' }]],
+  ['montreal', 'Montréal', [{ name: 'Rue Saint-André' }, { name: 'Avenue Laurier Est' }, { name: 'Rue Saint-Denis' }]],
   ['vancouver', 'Vancouver', [{ name: 'Water Street', district: 'Gastown' }, { name: 'Granville Street' }]],
   ['mexico-city', 'Mexico City', [{ name: 'Calle de Madero' }, { name: 'Calle de Tacuba' }]],
   ['havana', 'Havana', [{ name: 'Obispo' }, { name: 'Malecón' }]],
@@ -182,7 +224,9 @@ export const examples = [
   ]],
   ['ho-chi-minh-city', 'Ho Chi Minh City · Hồ Chí Minh', [{ name: 'Nguyễn Huệ', name2: 'Đường' }]],
   ['bandung', 'Bandung', [{ name: 'Jl. Braga', name2: 'ᮏ᮪ᮜ᮪ ᮘᮢᮌ' }]],
-  ['kuala-lumpur', 'Kuala Lumpur', [{ name: 'Jalan Tuanku Abdul Rahman', name2: 'Jalan Batu Road' }]],
+  ['kuala-lumpur', 'Kuala Lumpur', [
+    { name: 'Jalan Tuanku Abdul Rahman', name2: 'Jalan Batu Road', block: '50100' },
+  ]],
   ['tehran', 'Tehran · تهران', [{ name: 'خیابان ولیعصر', name2: 'Valiasr St.' }]],
   ['riyadh', 'Riyadh · الرياض', [{ name: 'طريق الملك فهد', name2: 'King Fahd Road' }]],
   ['guangzhou', 'Guangzhou', [
@@ -223,7 +267,16 @@ export const examples = [
   ['dubai', 'Dubai', [{ name: 'Al Hamriya', name2: 'الحمرية' }, { name: 'Al Majles St', name2: 'شارع المجلس' }]],
   ['dubai-zaabeel', 'Dubai · Zaa’beel 1 rollout', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
-  ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '900–1000' }, { name: 'Florida' }]],
+  ['buenos-aires', 'Buenos Aires', [
+    { name: 'Av. Corrientes', block: '1100-1200', district: 1, arrow: 'right' },
+    { name: 'Av. Córdoba', block: '500-600', district: 1, arrow: 'left' },
+    { name: 'Av. del Libertador', block: '6200-6300', district: 13, arrow: 'both' },
+    { name: 'Florida', block: '700-600', district: 1, arrow: 'pedestrian' },
+  ]],
+  ['santiago', 'Santiago · Ñuñoa', [
+    { name: 'Suárez Mujica', arrow: 'both' },
+    { name: 'Av. Pedro de Valdivia', arrow: 'left' },
+  ]],
   ['sao-paulo', 'São Paulo', [
     { name: 'Avenida Paulista', block: '01310-200', range: { from: 1512, to: 2132 } },
     { name: 'Rua Augusta' },

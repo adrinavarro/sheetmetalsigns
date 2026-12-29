@@ -5,7 +5,7 @@ export type Sign = {
   name4?: string
   green?: boolean
   block?: string | number
-  arrow?: 'left' | 'right'
+  arrow?: 'left' | 'right' | 'both' | 'pedestrian'
   outer?: 'left' | 'right'
   suffixDirection?: string
   district?: string | number
@@ -53,7 +53,8 @@ const cities = {
   japan: ['日本'], yokohama: ['横浜', '横浜市'], osaka: ['大阪', '大阪市'], nagoya: ['名古屋', '名古屋市'],
   sapporo: ['札幌', '札幌市'], fukuoka: ['福岡', '福岡市'],
   'fukuoka-tenjin': ['tenjin', '天神'],
-  warsaw: ['warszawa'], szczecin: [], dhaka: ['ঢাকা'],
+  warsaw: ['warszawa'], 'warsaw-old-town': [], szczecin: [], krakow: ['cracow'], poznan: [], gdansk: ['danzig'],
+  santiago: ['santiago de chile', 'nunoa'], 'philadelphia-chinatown': [], dhaka: ['ঢাকা'],
   jakarta: ['dki jakarta'], 'new-delhi': ['delhi', 'नई दिल्ली', 'दिल्ली', 'نئی دہلی'],
   guangzhou: ['广州', '广州市', '廣州', '廣州市', 'canton'], cairo: ['القاهرة', 'al qahirah'],
   manila: ['maynila', 'city of manila'], kolkata: ['কলকাতা', 'calcutta'],
@@ -73,7 +74,7 @@ const cities = {
   madrid: [], barcelona: [], amsterdam: [], vienna: ['wien'], prague: ['praha'],
   budapest: [], copenhagen: ['kobenhavn'], stockholm: [], helsinki: ['helsingfors'],
   brussels: ['bruxelles', 'brussel'], dublin: ['baile atha cliath'], edinburgh: [],
-  liverpool: [], athens: ['αθηνα'], istanbul: [], zurich: [],
+  liverpool: [], athens: ['αθηνα'], istanbul: [], ankara: [], izmir: ['i̇zmir'], zurich: [], 'helsinki-old': [],
   boston: [], philadelphia: [], 'washington-dc': ['washington', 'washington d c', 'dc'],
   seattle: [], portland: [], 'miami-beach': [], 'beverly-hills': [], 'santa-fe': [],
   savannah: [], toronto: [], montreal: [], vancouver: [], 'mexico-city': ['ciudad de mexico', 'cdmx'],
@@ -102,7 +103,8 @@ const countries: Record<LocalStyle, string> = {
   bengaluru: 'in', hyderabad: 'in', chennai: 'in', ahmedabad: 'in',
   japan: 'jp', yokohama: 'jp', osaka: 'jp', nagoya: 'jp', sapporo: 'jp', fukuoka: 'jp',
   'fukuoka-tenjin': 'jp',
-  seoul: 'kr', warsaw: 'pl', szczecin: 'pl', dhaka: 'bd',
+  seoul: 'kr', warsaw: 'pl', 'warsaw-old-town': 'pl', szczecin: 'pl', krakow: 'pl', poznan: 'pl', gdansk: 'pl',
+  santiago: 'cl', 'philadelphia-chinatown': 'us', ankara: 'tr', izmir: 'tr', 'helsinki-old': 'fi', dhaka: 'bd',
   jakarta: 'id', 'new-delhi': 'in', guangzhou: 'cn', cairo: 'eg', manila: 'ph',
   kolkata: 'in', karachi: 'pk', lahore: 'pk', 'sao-paulo': 'br', moscow: 'ru',
   'north-andover': 'us', melrose: 'us', 'massachusetts-red': 'us', 'massachusetts-maroon': 'us',
@@ -228,9 +230,10 @@ export function abbreviate(style: StyleId, input: string) {
   if (style === 'new-york-chinatown') return abbreviate('new-york',input)
   if (style === 'los-angeles-chinatown') return abbreviate('los-angeles',input)
   if (style === 'honolulu-chinatown') return abbreviate('honolulu',input)
+  if (style === 'philadelphia-chinatown') return abbreviate('philadelphia',input)
   let name = input.normalize('NFC').trim().replace(/\s+/g, ' ')
   let prefix = '', suffix = ''
-  if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans', 'beverly-hills', 'boston', 'santa-fe'].includes(style)) {
+  if (['san-francisco', 'new-york', 'los-angeles', 'los-angeles-historic', 'chicago', 'waikiki', 'honolulu', 'new-orleans', 'beverly-hills', 'boston', 'santa-fe', 'philadelphia'].includes(style)) {
     const words = name.split(' ')
     const last = words[words.length - 1].toUpperCase().replace(/\.$/, '')
     const type = Object.entries(endings).find(([, list]) => list.includes(last))?.[0]
@@ -275,6 +278,9 @@ export function abbreviate(style: StyleId, input: string) {
         suffix = 'TL'
       }
       name = name.toUpperCase()
+      break
+    case 'philadelphia':
+      name = name.toUpperCase().replace(/^(NORTH|SOUTH|EAST|WEST)(?= )/, d => directions[d])
       break
     case 'beverly-hills':
     case 'boston':

@@ -25,18 +25,21 @@ function bandung({ name, name2 }: Sign) {
   return d
 }
 
-function kualaLumpur({ name, name2 }: Sign) {
+function kualaLumpur({ name, name2, block }: Sign) {
   const current = label(name.trim().toUpperCase(),'Barlow Condensed',32,.018)
+  const postcode = String(block ?? '').trim()
+  const post = label(postcode && `POSKOD ${postcode} KUALA LUMPUR`,'Barlow Condensed',11,.05)
   const former = label(name2?.trim().toUpperCase() ?? '','Barlow Condensed',16,.025)
-  const width = Math.max(240,current.width+40,former.width+36)
-  const d = drawing(width,76,.3,0,former.width ? 44 : 0)
-  panel(d,'#14469a',5)
-  rect(d,4,4,width-8,68,2,'#fff',2)
-  center(d,current,54)
+  const width = Math.max(240,current.width+52,former.width+36)
+  const d = drawing(width,80,.3,0,former.width ? 44 : 0)
+  panel(d,'#14469a',17)
+  rect(d,3.5,3.5,width-7,73,14,'#fff',1.6)
+  center(d,current,post.width ? 47 : 56)
+  center(d,post,67,'#f0753a')
   if (former.width) {
     const w = Math.max(width*.45,former.width+34)
-    panel(d,'#fff',3,{ x:(width-w)/2, y:82, width:w, height:38 })
-    center(d,former,109,'#182235')
+    panel(d,'#fff',3,{ x:(width-w)/2, y:86, width:w, height:38 })
+    center(d,former,113,'#182235')
   }
   return d
 }
