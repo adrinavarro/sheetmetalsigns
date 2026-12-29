@@ -2,6 +2,8 @@ import { chicago, historicLA, honolulu, losAngeles, massachusettsMaroon, massach
   melrose, newOrleans, newYork, northAndover, sanFrancisco, waikiki } from './america.js'
 import { berlin, generic, hongKong, korea, london, paris, seoul, tokyo } from './world.js'
 import { europe } from './europe.js'
+import { poland } from './poland.js'
+import { turkiye } from './turkiye.js'
 import { americas } from './americas.js'
 import { asia } from './asia.js'
 import { east } from './east.js'
@@ -30,7 +32,7 @@ const styles = {
   'north-andover': northAndover, melrose, 'massachusetts-red': massachusettsRed,
   'massachusetts-maroon': massachusettsMaroon, seoul, generic,
   'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
-  ...europe, ...americas, ...asia, ...east, ...india, ...urduArabic, ...neighbourhoods,
+  ...europe, ...poland, ...turkiye, ...americas, ...asia, ...east, ...india, ...urduArabic, ...neighbourhoods,
   ...oceania, ...northAmerica, ...britain, ...brazil, ...indianMetros, ...japan,
   ...cityPlates, lagos: generic, kinshasa: generic, 'dar-es-salaam': generic,
 }

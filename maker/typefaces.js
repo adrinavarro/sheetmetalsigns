@@ -7,5 +7,16 @@ export const typefaces = {
   london: 'Westminster’s 1967 lettering is closely associated with Univers Bold Condensed. Other boroughs vary.',
   // https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1024555011&chrClsCd=010202
   korea: 'Hangil (한길체) is the national standard for road name plates. Approved local variants are allowed.',
+  // https://zdm.waw.pl/wp-content/uploads/2020/10/2_Dokumentacja-techniczna-468.pdf#page=13
+  warsaw: 'Humanist 777 Roman Condensed.',
+  'warsaw-old-town': 'Zapf Humanist 601, according to a reader in Poland.',
+  // https://en.wikipedia.org/wiki/Street_signs_of_Istanbul
+  istanbul: 'Kent, drawn for the city by Yetkin Başarır.',
+  montreal: 'Univers 55 for the street type and direction, Univers 65 for the name, according to a local reader.',
+  helsinki: 'Helvetica, according to a local reader.',
+  // https://krakow.pl/zalacznik/295049
+  krakow: 'Di Grotesk.',
+  // https://www.poznan.pl/mim/public/main/attachments.att?co=show&instance=1017&parent=83657&lang=pl&id=244766
+  poznan: 'The current city manual names Helvetica Neue Medium. Most blades photographed so far use older geometric lettering, as here.',
   mumbai: 'Transport Medium for the Latin lettering on the Carter Road example.',
 }

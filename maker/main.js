@@ -13,10 +13,17 @@ const canvas = document.querySelector('canvas')
 const message = document.querySelector('[role=alert]')
 const save = document.querySelector('#save')
 const fonts = { base: './fonts/' }
+const oneWay = { '': 'None', left: 'Left', right: 'Right' }
+const twoWay = { ...oneWay, both: 'Both ways' }
+const arrows = {
+  oakland: oneWay, berkeley: oneWay, 'mountain-view': oneWay, stanford: oneWay, 'warsaw-old-town': oneWay,
+  izmir: twoWay, santiago: twoWay, 'buenos-aires': { ...twoWay, pedestrian: 'Pedestrian street' },
+}
 const fields = {
   'ho-chi-minh-city': ['name2', 'Street type (above)'],
   bandung: ['name2', 'Sundanese name'],
   'kuala-lumpur': ['name2', 'Former name'],
+  'helsinki-old': ['name2', 'Second line'],
   bogota: ['name2', 'Common name'],
   tehran: ['name2', 'Romanization'],
   alexandria: ['name2', 'French name'],
@@ -74,8 +81,10 @@ const fields = {
   prague: ['district', 'District'],
   budapest: ['district', 'District'],
   liverpool: ['district', 'Postcode'],
-  istanbul: ['district', 'District'],
-  montreal: ['district', 'Borough'],
+  ...Object.fromEntries(['istanbul', 'ankara', 'krakow', 'poznan', 'gdansk', 'warsaw-old-town']
+    .map(id => [id, ['district', 'District']])),
+  izmir: ['block', 'TN number'],
+  montreal: ['suffixDirection', 'Direction'],
   vancouver: ['district', 'Neighbourhood'],
   'washington-dc': ['district', 'Quadrant'],
   seattle: ['district', 'Direction'],
@@ -87,6 +96,12 @@ const fields = {
 }
 
 const extraFields = {
+  istanbul: ['name2', 'Neighbourhood'],
+  ankara: ['name2', 'Neighbourhood'],
+  'warsaw-old-town': ['block', 'House number'],
+  'kuala-lumpur': ['block', 'Postcode'],
+  'buenos-aires': ['district', 'Comuna'],
+  'philadelphia-chinatown': ['block', 'Block'],
   'fukuoka-tenjin': ['block', 'Marker'],
   hyderabad: ['name3', 'Urdu name'],
   chennai: ['district', 'Zone'],
@@ -173,7 +188,7 @@ function select(id, sample) {
   detail.previousElementSibling.textContent = title ?? ''
   detail.maxLength = key === 'name2' ? 60 : 24
   detail.placeholder = sample?.[key] ?? ''
-  detail.value = sample ? [sample[key], key === 'block' ? sample.suffixDirection : null].filter(v => v != null).join(' ') : ''
+  detail.value = sample ? [sample[key], key === 'block' && !id.startsWith('philadelphia') ? sample.suffixDirection : null].filter(v => v != null).join(' ') : ''
   const [extra, caption] = extraFields[id] ?? []
   third.parentElement.hidden = !extra
   third.previousElementSibling.textContent = caption ?? ''
@@ -196,15 +211,16 @@ function select(id, sample) {
     add('block', 'PIN code', sample?.block)
   }
   if (id === 'guangzhou') add('name4', 'Right cross street', sample?.name4)
-  if (['oakland', 'berkeley', 'mountain-view', 'stanford'].includes(id)) {
+  if (id.startsWith('philadelphia')) add('suffixDirection', 'Compass letter', sample?.suffixDirection)
+  if (arrows[id]) {
     const label = document.createElement('label')
     const direction = document.createElement('select')
-    for (const [value, title] of [['', 'None'], ['left', 'Left'], ['right', 'Right']]) {
+    for (const [value, title] of Object.entries(arrows[id])) {
       direction.add(new Option(title, value))
     }
     direction.value = sample?.arrow ?? ''
     direction.onchange = render
-    label.append('Block arrow', direction)
+    label.append(arrows[id] === oneWay && fields[id][0] === 'block' ? 'Block arrow' : 'Arrow', direction)
     save.before(label)
     additional.set('arrow', direction)
   }
@@ -222,7 +238,7 @@ function select(id, sample) {
   }
   if (id === 'chennai') add('block', 'Ward', sample?.block)
   if (id === 'rio-de-janeiro') add('block', 'Postal code', sample?.block)
-  if (['warsaw', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
+  if (['warsaw', 'krakow', 'poznan', 'ankara', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
     'brisbane', 'korea'].includes(id)) {
     add('from', 'From', sample?.range?.from)
     add('to', 'To', sample?.range?.to)

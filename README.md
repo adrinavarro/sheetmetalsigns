@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-136 designs with 301 examples and download a transparent PNG. Local examples appear by default;
+145 designs with 325 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -120,6 +120,24 @@ That face is commercial, so it is used only when installed, on blades without
 Polish letters, which older cuts lack. Bundled Encode Sans Condensed provides
 the rest and the layout metrics.
 
+Readers' photographs and corrections, December 2026:
+
+| Sign Maker | Basis and limits |
+| --- | --- |
+| [Istanbul](https://tactile.earth/signs/#istanbul) | [Layout and one colour per district](https://en.wikipedia.org/wiki/Street_signs_of_Istanbul). `name2` is the neighbourhood and `district` picks the colour of the bottom strip. The screen colours approximate the Pantone inks. |
+| [Ankara](https://tactile.earth/signs/#ankara), [Izmir](https://tactile.earth/signs/#izmir) | One reader's photographs. Municipal emblems and transit pictograms are left out. |
+| [Philadelphia](https://tactile.earth/signs/#philadelphia), [Chinatown](https://tactile.earth/signs/#philadelphia-chinatown) | [The six-sided blade](https://hiddencityphila.org/2013/06/signs-of-change/). A numeric `block` supplies both ends, `suffixDirection` the yellow compass letter. Names of up to six letters get the bell, as on a photographed Palmer St blade. 第十街 is a translation, not a transcribed sign. |
+| [Montréal](https://tactile.earth/signs/#montreal) | One reader's photograph of Rue Saint-André. The city's rosette is its official mark, so it is left out. |
+| [Helsinki](https://tactile.earth/signs/#helsinki), [old enamel](https://tactile.earth/signs/#helsinki-old) | [Street signs in Helsinki](https://commons.wikimedia.org/wiki/Category:Street_name_signs_in_Helsinki). |
+| [Kuala Lumpur](https://tactile.earth/signs/#kuala-lumpur) | `block` is the postcode on the orange line. |
+| [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Contributed by [manucorsu](https://github.com/manucorsu). The [walking figure](https://commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg) is CC0. |
+| [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
+| [Kraków](https://tactile.earth/signs/#krakow) | [The city's wayfinding design](https://krakow.pl/zalacznik/295049) and a photograph of the cream blades. |
+| [Poznań](https://tactile.earth/signs/#poznan) | [City manual](https://www.poznan.pl/mim/public/main/attachments.att?co=show&instance=1017&parent=83657&lang=pl&id=244766) and photographs of the graphite blades. |
+| [Gdańsk](https://tactile.earth/signs/#gdansk) | The city information system's example sheet. Only its five district colours are known; the rest use brown. |
+| [Warsaw Old Town](https://tactile.earth/signs/#warsaw-old-town) | A photographed Nowy Świat plate. |
+| [Bengaluru](https://tactile.earth/signs/#bengaluru) | A photographed Mahayogi Vemana Road board, without its emblem and legs. |
+
 ## Render a street sign
 
 Clone this repository and run `npm ci` and `npm run build`. From the repository
@@ -204,7 +222,8 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   translation is performed. In the French Quarter `name2`
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
-- `block`: string or number; `arrow`: `'left'` or `'right'`; `suffixDirection`:
+- `block`: string or number; `arrow`: `'left'` or `'right'`, and `'both'` in
+  Izmir, Santiago and Buenos Aires, which also takes `'pedestrian'`; `suffixDirection`:
   e.g. `'W'` for a Los Angeles block.
 - `outer`: the end away from the pole, `'left'` or `'right'`. Switch it for
   the back face of a Los Angeles, Korean, Tokyo or Hong Kong sign. It moves

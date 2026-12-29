@@ -19,17 +19,60 @@ function boston({ name }: Sign) {
   return d
 }
 
-function philadelphia({ name, block }: Sign) {
-  const main = label(caps(name),'Archivo Narrow',39)
-  const number = label(caps(block),'Archivo Narrow',20)
-  const end = number.width ? number.width+31 : 0
-  const d = blade(Math.max(220,main.width+36)+end,72,.23,'#006442')
-  frame(d,3,white,1.8,2)
-  put(d,main,(d.width-end)/2,56,white,'center')
-  if (end) {
-    rect(d,d.width-end,13,1.5,46,0,white)
-    put(d,number,d.width-16,46,white,'right')
+// Six-sided blades, from the photo in issue 2 and hiddencityphila.org/2013/06/signs-of-change.
+function philadelphia(sign: Sign) {
+  const { name, suffix } = abbreviate('philadelphia',sign.name)
+  const main = gothic(name,120,.93,.155,.15)
+  const end = gothic(suffix,78,.95,.16,.15)
+  const start = Number(sign.block)
+  const { from = '', to = '' } = sign.range
+    ?? (sign.block == null ? {} : Number.isInteger(start) ? { from: start, to: start+100 } : { from: sign.block })
+  const low = gothic(String(from),42,.86,.155,.15), high = gothic(String(to),42,.86,.155,.15)
+  const compass = gothic(caps(sign.suffixDirection),56,.86,.2,.15)
+  // The bell balances short names.
+  const bell = Array.from(name).length <= 6 ? 108 : 0
+  const tail = suffix ? end.width+48 : 0
+  const w = Math.max(735,bell+main.width+tail+72)
+  const h = 245
+  const d = drawing(w,h,.305)
+  const edge: Point[] = [[0,54],[w*.265,0],[w*.735,0],[w,54]]
+  for (const [cx,start] of [[w-14,0],[14,1]]) for (let i = 0; i <= 6; i++) {
+    const a = (start+i/6)*Math.PI/2
+    edge.push([cx+14*Math.cos(a),h-14+14*Math.sin(a)])
   }
+  polygon(d,edge,'#2f7458',true)
+  if (low.width) {
+    const middle = compass.width ? compass.width/2+38 : 18
+    put(d,compass,w/2,69,'#f2bd3c','center')
+    put(d,low,w/2-middle,62,white,'right')
+    put(d,high,w/2+middle,62,white)
+    arrow(d,w/2-middle-low.width-86,41,false,white,1.8)
+    if (high.width) arrow(d,w/2+middle+high.width+32,41,true,white,1.8)
+  }
+  if (bell) {
+    const x = 68, gold = '#f2bd3c'
+    path(d,'M-10 -112H10V-100H30L49 -104Q53 -90 46 -82H32V-74H26C27 -44 32 -24 50 -10V-4H9V2H-9V-4H-50V-10C-32 -24 -27 -44 -26 -74H-32V-82H-46Q-53 -90 -49 -104L-30 -100H-10Z',gold,0,x,222)
+    path(d,'M-27 -66H27M-37 -20H37M10 -4L7 -14M8 -24L12 -36L9 -50','#2f7458',2.2,x,222)
+  }
+  const left = 36+bell, right = w-22-(tail ? end.width+24 : 14)
+  put(d,main,(left+right)/2,222,white,'center')
+  put(d,end,w-22,222,white,'right')
+  return d
+}
+
+// Chinatown hangs a red rider with widely tracked regular script below the blade.
+function philadelphiaChinatown(sign: Sign) {
+  const d = philadelphia(sign)
+  const han = label(sign.name2?.trim() ?? '','Chinese',74,.85)
+  han.family = '"Kaiti TC", "STKaiti", "DFKai-SB", "Noto Serif CJK TC", serif'
+  const scale = Math.min(1,(d.width-90)/(han.width || 1))
+  han.size *= scale
+  han.spacing *= scale
+  han.width *= scale
+  const y = d.height
+  d.height += 118
+  panel(d,'#b3262b',14,{ x:0,y,width:d.width,height:118 })
+  center(d,han,y+90,white)
   return d
 }
 
@@ -205,22 +248,19 @@ function torontoLegacy({ name }: Sign) {
   return d
 }
 
-function montreal({ name, district }: Sign) {
-  const [,kind,street] = /^(rue|avenue|boulevard|chemin|place|allée|côte)\s+(.+)$/i.exec(name) ?? []
-  const prefix = label(kind ?? '','Overpass',14)
-  const main = label(street ?? name,'Overpass',32)
-  const borough = label(String(district ?? '').trim(),'Overpass',12)
-  const w = Math.max(222,main.width+40,prefix.width+40,borough.width+64)
-  const h = prefix.width ? 88 : 68
-  const d = blade(w,h+(borough.width ? 27 : 0),.3,white,6)
-  frame(d,2,black,2,4)
-  put(d,prefix,19,24,black)
-  put(d,main,18,h-18,black)
-  if (borough.width) {
-    rect(d,2,h,w-4,25,3,black)
-    rect(d,13,h+6,14,14,2,'#cd2835')
-    put(d,borough,36,h+18)
-  }
+function montreal({ name, suffixDirection }: Sign) {
+  const [,kind,rest] = /^(rue|avenue|boulevard|chemin|place|allée|côte|square|ruelle)\s+(.+)$/i.exec(name.trim()) ?? []
+  const [,base,way] = /^(.+?)\s+(est|ouest|nord|sud)$/i.exec(rest ?? name.trim()) ?? []
+  const ink = '#1d1e20'
+  const prefix = label(kind ?? '','Arimo',12)
+  const side = label(suffixDirection?.trim() || way?.toLowerCase() || '','Arimo',12)
+  const main = label(base ?? rest ?? name,'Arimo Bold',35)
+  const w = Math.max(222,main.width+44,prefix.width+side.width+64)
+  const d = blade(w,90,.3,white,3)
+  frame(d,2.5,ink,2,1.5)
+  put(d,prefix,20,25,ink)
+  put(d,side,w-20,25,ink,'right')
+  put(d,main,19,73,ink)
   return d
 }
 
@@ -242,7 +282,7 @@ function vancouver({ name, district }: Sign) {
 }
 
 // Split only at word boundaries, measuring each candidate in the final typeface.
-function lines(name: string, type: (value: string) => TextRun, limit: number) {
+export function lines(name: string, type: (value: string) => TextRun, limit: number) {
   const full = type(name)
   let best = [full], width = full.width
   if (width > limit) {
@@ -309,20 +349,19 @@ function buenosAires({ name, block, range: addressRange, arrow: direction, distr
   const address = addressRange
     ? `${addressRange.from} - ${addressRange.to}`
     : block !== undefined && String(block).trim() ? String(block).trim() : ''
-  const range = label(address, 'Overpass', 25)
-  if (!district) {
-    district = 1;
-  }
-  const comuna = label(typeof district === 'number' ? `Comuna ${district}` : district, 'Overpass',17)
-  const arrowSpace = 142
+  const range = label(address,'Overpass',25)
+  const area = String(district ?? '').trim()
+  const comuna = label(/^\d+$/.test(area) ? `Comuna ${area}` : area,'Overpass',17)
+  const arrowSpace = direction ? 142 : 0
   const w = Math.max(300,main.width+44+arrowSpace,range.width+44+arrowSpace)
   const h = 178
   const d = blade(w,h,.38,'#151617',1)
   put(d,main,20,58,white)
   if (range.width) put(d,range,20,111,white)
-  put(d,comuna,20,151,white)
+  put(d,comuna,20,range.width ? 151 : 100,white)
   const x = w-126, y = 88
   if (direction === 'pedestrian') {
+    // CC0: commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg
     const scale = .26
     const ix = w-112, iy = (h-435.88*scale)/2
     const tx = ix-426.35*scale, ty = iy-339.904*scale
@@ -330,9 +369,26 @@ function buenosAires({ name, block, range: addressRange, arrow: direction, distr
     path(d,'M516.35 490.41s-30.339 157.53-36.871 168.19c-5.5865 9.1154-49.18 80.642-49.18 80.642-9.3065 15.26-.48739 26.17 9.3724 31.862 8.3938 4.8456 26.437 3.6458 32.403-6.5301 0 0 48.366-75.267 53.643-91.5 3.6534-11.238 12.143-57.857 12.143-57.857s46.996 48.47 52.143 57.143c6.4876 10.933 18.571 87.143 18.571 87.143 2.8898 13.56 15.822 17.982 29.286 15.714 10.633-1.7908 21.753-8.9851 19.286-22.143 0 0-10.746-88.36-19.286-102.86-10.191-17.302-65-76.429-65-76.429l15.714-70s10.086 20.446 17.143 29.286c8.0255 10.053 58.571 39.286 58.571 39.286 4.6363 3.1097 15.133 1.3962 19.286-6.4286 3.3332-6.2806 3.1763-16.454-4.2857-21.429 0 0-41.655-26.151-51.429-34.286-10.87-9.03-32.86-69.27-32.86-69.27-6.8208-9.3864-16.151-19.742-32.143-20-16.119-.26028-24.187 8.6196-31.429 13.571 0 0-61.747 45.105-67.857 54.286-6.1469 9.236-17.143 78.571-17.143 78.571-1.7236 7.9 1.3621 14.253 10.714 16.429 11.443 2.662 19.645-4.4634 20.714-10 0 0 7.0508-54.765 12.143-62.857 5.9288-9.4214 26.346-20.521 26.346-20.521z',white,0,tx,ty,scale)
   } else if (direction === 'left' || direction === 'right') {
     arrow(d,x,y,direction === 'right',white,3)
-  } else {
+  } else if (direction === 'both') {
     arrow(d,x,y+20,true,white,3)
-    arrow(d, x, y-20, false, white, 3)
+    arrow(d,x,y-20,false,white,3)
+  }
+  return d
+}
+
+// Ñuñoa's framed blade, with its direction in a panel of its own.
+function santiago({ name, arrow: direction }: Sign) {
+  const { runs, width } = lines(caps(name),value => label(value,'Archivo Narrow Regular',26,.02),190)
+  const end = direction === 'left' || direction === 'right' || direction === 'both' ? 74 : 0
+  const w = Math.max(190,width+36), h = 92, face = '#2b2c2e'
+  const d = drawing(w+end,h,.3)
+  panel(d,face,8)
+  rect(d,4,4,w-(end ? 6 : 8),h-8,5,white,1.8)
+  runs.forEach((run,i) => put(d,run,18,runs.length === 1 ? 59 : 40+37*i,white))
+  if (end) {
+    rect(d,w+2,4,end-6,h-8,5,white,1.8)
+    if (direction === 'both') arrow(d,w+8,h/2,'both',white,1.4)
+    else arrow(d,w+11,h/2,direction === 'right',white,1.56)
   }
   return d
 }
@@ -461,7 +517,7 @@ function capeTown({ name }: Sign) {
 }
 
 export const americas = {
-  boston, philadelphia, 'washington-dc': washington, seattle, portland,
+  boston, philadelphia, 'philadelphia-chinatown': philadelphiaChinatown, santiago, 'washington-dc': washington, seattle, portland,
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
   toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
   'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
