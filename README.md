@@ -114,6 +114,12 @@ and the [George Street blade](https://commons.wikimedia.org/wiki/File:George_Str
 Use `block` for the optional address range. Gill Sans Regular is used when
 installed; bundled Cabin Regular provides the fallback and layout metrics.
 
+Warsaw follows [the city's MSI drawings](https://zdm.waw.pl/wp-content/uploads/2020/10/2_Dokumentacja-techniczna-468.pdf#page=13),
+which name Humanist 777 Roman Condensed, and a [photo of the blades](https://commons.wikimedia.org/wiki/File:Tablica_MSI_Aleje_Jerozolimskie_r%C3%B3g_Marsza%C5%82kowskiej.JPG).
+That face is commercial, so it is used only when installed, on blades without
+Polish letters, which older cuts lack. Bundled Encode Sans Condensed provides
+the rest and the layout metrics.
+
 ## Render a street sign
 
 Clone this repository and run `npm ci` and `npm run build`. From the repository
