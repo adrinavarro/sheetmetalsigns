@@ -47,8 +47,20 @@ it('stacks the Stanford block under the suffix and omits the arrow without a blo
   expect(northAmerica.stanford({name:'Lomita Drive',arrow:'right'})).toEqual(northAmerica.stanford({name:'Lomita Dr'}))
 })
 
-it('shares the overhead layout but keeps the Berkeley suffix and block', () => {
-  expect(northAmerica['palo-alto']({name:'Homer Avenue'})).toEqual(northAmerica['san-jose']({name:'Homer'}))
+it('centres the smaller Palo Alto block beside a suffix-free street name', () => {
+  const render = northAmerica['palo-alto']
+  const d = render({name:'University Avenue',block:100})
+  expect(d).toEqual(render({name:'UNIVERSITY',block:100}))
+  const letters = d.items.filter(item => item.clip)
+  expect(letters).toHaveLength('UNIVERSITY100'.length)
+  const first = letters[0], last = letters.at(-1)
+  expect(last.scale).toBeLessThan(first.scale)
+  expect(last.y+last.scale/2).toBeCloseTo(first.y+first.scale/2)
+  expect(render({name:'Emerson Street'}).items.filter(item => item.clip)).toHaveLength(7)
+})
+
+it('omits the overhead suffix but keeps the Berkeley suffix and block', () => {
+  expect(values('san-jose',{name:'Homer Avenue'})).toEqual(['Homer'])
   const [,suffix,block] = text('berkeley',{name:'Telegraph Avenue',block:2300})
   expect(suffix.value).toBe('Ave.')
   expect(block.y).toBeLessThan(suffix.y)

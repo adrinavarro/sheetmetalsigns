@@ -27,6 +27,7 @@ const fields = {
   'london-banglatown': ['name2', 'Bengali name'],
   'toronto-koreatown': ['name2', 'Korean inscription'],
   'san-francisco': ['block', 'Block'],
+  'palo-alto': ['block', 'Block'],
   ...Object.fromEntries(['oakland', 'berkeley', 'mountain-view', 'stanford']
     .map(id => [id, ['block', 'Block']])),
   'los-angeles': ['block', 'Block'],
@@ -343,5 +344,8 @@ function showSelection() {
   samples.checked = true
   choose(card, card.choices.find(sign => sign.slug === slug) ?? card.choices[0], true, false)
 }
-window.onhashchange = showSelection
+window.onhashchange = () => {
+  showSelection()
+  window.scrollTo(0, 0)
+}
 showSelection()

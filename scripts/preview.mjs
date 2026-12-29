@@ -1,8 +1,20 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { examples } from '../demo/signs.js'
 
 const count = examples.reduce((total,[,,signs]) => total+signs.length,0)
+const catalog = JSON.parse(await readFile('maker/dist/catalog.json','utf8'))
+const html = await readFile('maker/dist/index.html','utf8')
+assert.equal(catalog.styles.length,examples.length)
+assert.equal(catalog.styles.flatMap(style => style.examples).length,count)
+for (const [id,,choices] of examples) {
+  assert(html.includes(`href="#${id}"`),id)
+  for (const city of new Set(choices.map(sign => sign.city).filter(Boolean))) {
+    const first = choices.find(sign => sign.city === city)
+    assert(html.includes(`href="#${first.slug}"`),city)
+  }
+}
 const browser = await chromium.launch({executablePath: chromium.executablePath()})
 try {
   const page = await browser.newPage({viewport:{width:1380,height:950}})
@@ -63,6 +75,8 @@ try {
   }))
   assert.equal(painted,count)
   await page.goto('http://localhost/signs/index.html')
+  const schema = JSON.parse(await page.textContent('script[type="application/ld+json"]'))
+  assert.equal(schema.url,await page.getAttribute('link[rel="canonical"]','href'))
   const card = id => page.locator(`#styles label:has(input[value="${id}"])`)
   const cards = examples.length
   await page.waitForFunction(n => document.querySelectorAll('#styles span > svg').length === n,cards)
@@ -159,9 +173,15 @@ try {
   await page.click('#save')
   assert.equal((await png).suggestedFilename(),'shenzhen-sign.png')
   await page.fill('#search','Palo Alto')
+  await card('palo-alto').click()
+  await page.waitForSelector('canvas[aria-label="University Avenue, 100"]')
+  await page.fill('#detail','200')
+  await page.waitForSelector('canvas[aria-label="University Avenue, 200"]')
+  await page.click('#sample')
+  await page.waitForSelector('canvas[aria-label="Emerson Street, 400"]')
   await card('san-jose').click()
   await page.waitForSelector('canvas[aria-label="Homer Avenue"]')
-  assert.match(page.url(),/#palo-alto$/)
+  assert.match(page.url(),/#palo-alto-overhead$/)
   await page.goto('http://localhost/signs/index.html#stanford')
   await page.waitForSelector('canvas[aria-label="Museum Way, 400"]')
   const museum = await page.locator('canvas').evaluate(c => c.toDataURL())

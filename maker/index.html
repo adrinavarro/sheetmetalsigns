@@ -3,14 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign Maker · Tactile Earth</title>
-  <meta name="description" content="See your street on signs from around the world. Pick a favorite and download a PNG.">
+  <title>Street Sign Maker – Free PNG Generator | Tactile Earth</title>
+  <meta name="description" content="Make a custom street name sign in the style of London, Tokyo, Oakland and more. Compare city lettering, edit your street name and download a free transparent PNG.">
+  <link rel="canonical" href="https://tactile.earth/signs/">
+  <link rel="alternate" type="application/json" title="Street sign catalog" href="./catalog.json">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Street Sign Maker · Tactile Earth">
+  <meta property="og:description" content="Type one street name, compare designs from around the world and download a transparent PNG.">
+  <meta property="og:url" content="https://tactile.earth/signs/">
+  <meta property="og:image" content="https://tactile.earth/signs/street-signs.png">
+  <meta property="og:image:alt" content="Street signs from London, Tokyo, Oakland, Stanford, Paris and New York">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Street Sign Maker",
+      "url": "https://tactile.earth/signs/",
+      "description": "Design a city-style street name sign and download a transparent PNG.",
+      "image": "https://tactile.earth/signs/street-signs.png",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript and Canvas",
+      "offers": { "@type": "Offer", "price": 0, "priceCurrency": "USD" },
+      "isBasedOn": {
+        "@type": "SoftwareSourceCode",
+        "name": "sheetmetalsigns",
+        "codeRepository": "https://github.com/andyszy/sheetmetalsigns",
+        "programmingLanguage": "TypeScript",
+        "license": "https://github.com/andyszy/sheetmetalsigns/blob/main/LICENSE"
+      }
+    }
+  </script>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <header>
     <a href="https://tactile.earth/">← tactile.earth</a>
-    <h1>Sign Maker</h1>
+    <h1>Street Sign Maker</h1>
     <button id="sample">Try a sample</button>
   </header>
   <main>
@@ -37,7 +67,15 @@
         <p id="warning" role="status"></p>
         <div id="styles"></div>
       </fieldset>
-      <footer>Made with <a href="https://github.com/andyszy/sheetmetalsigns">sheetmetalsigns</a> · <a href="./LICENSE">License</a></footer>
+      <details class="guide">
+        <summary>Browse street sign designs</summary>
+        <p>Choose a city, type your street name and download a free transparent PNG. Clear the name to restore local examples. Some cities share a design. These illustrations are not official road signs.</p>
+        <ul id="directory"></ul>
+      </details>
+      <footer>
+        <a href="https://github.com/andyszy/sheetmetalsigns">Open-source TypeScript street sign library for SVG and Canvas</a>
+        · <a href="./catalog.json">JSON catalog</a> · <a href="./llms.txt">Agent guide</a> · <a href="./LICENSE">License</a>
+      </footer>
     </div>
   </main>
   <script type="module" src="./main.js"></script>

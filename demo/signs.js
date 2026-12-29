@@ -126,10 +126,14 @@ export const examples = [
   ...northAmericaExamples,
   ['oakland', 'Oakland', [{ name: 'Broadway', block: 800, arrow: 'left' }]],
   ['berkeley', 'Berkeley', [{ name: 'Telegraph Avenue', block: 2300, arrow: 'right' }]],
+  ['palo-alto', 'Palo Alto', [
+    { name: 'University Avenue', block: 100 },
+    { name: 'Emerson Street', block: 400 },
+  ]],
   ['san-jose', 'Bay Area · Overhead', [
     { city: 'San José', slug: 'san-jose', name: 'Tenth Street' },
     { city: 'San José', slug: 'san-jose-2', name: 'Charlotte Drive' },
-    { city: 'Palo Alto', slug: 'palo-alto', name: 'Homer Avenue' },
+    { city: 'Palo Alto overhead', slug: 'palo-alto-overhead', name: 'Homer Avenue' },
   ]],
   ['mountain-view', 'Mountain View', [{ name: 'Castro Street', block: 200, arrow: 'right' }]],
   ['redwood-city', 'Redwood City', [{ name: 'Alameda De Las Pulgas' }]],

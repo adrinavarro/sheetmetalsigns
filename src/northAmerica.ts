@@ -120,6 +120,17 @@ function overhead({ name }: Sign) {
   return d
 }
 
+function paloAlto({ name, block }: Sign) {
+  const main = gothic(street(name).base.toUpperCase(),54,.86,.12,.135)
+  const number = gothic(String(block ?? '').trim(),27,.81,.095,.13)
+  const span = main.width+(number.width ? number.width+21 : 0)
+  const d = plate(Math.max(245,span+42),76,.2,'#f3f3ee',3)
+  const x = (d.width-span)/2
+  put(d,main,x,65,'#121419')
+  put(d,number,x+span,51.5,'#121419','right')
+  return d
+}
+
 function redwoodCity({ name }: Sign) {
   const main = label(name.trim(),'Barlow Condensed',35)
   const d = plate(Math.max(230,main.width+26),72,.46,'#008274',3)
@@ -173,7 +184,7 @@ function eastBay(sign: Sign, oakland: boolean) {
 
 export const northAmerica = {
   houston, phoenix, calgary, ottawa, edmonton,
-  'san-jose': overhead, 'palo-alto': overhead, 'redwood-city': redwoodCity,
+  'san-jose': overhead, 'palo-alto': paloAlto, 'redwood-city': redwoodCity,
   stanford: (sign: Sign) => campusBlade(sign,true),
   'mountain-view': (sign: Sign) => campusBlade(sign,false),
   oakland: (sign: Sign) => eastBay(sign,true),

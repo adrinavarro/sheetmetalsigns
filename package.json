@@ -16,7 +16,7 @@
     "test": "vitest run",
     "fonts": "python3 scripts/fonts.py",
     "demo": "npm run build && python3 -m http.server 8000 --bind 127.0.0.1",
-    "maker": "npm run build && vite build maker --base ./ && cp -R fonts LICENSE maker/dist/",
+    "maker": "npm run build && vite build maker --base ./ && cp -R fonts LICENSE llms.txt maker/dist/ && node scripts/catalog.mjs",
     "preview": "npm run maker && node scripts/preview.mjs"
   },
   "devDependencies": {
