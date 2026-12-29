@@ -1,4 +1,6 @@
-import { frame, plate, put, rect } from './drawing.js'
+import { frame, path, plate, put, rect } from './drawing.js'
+import { arrow } from './america.js'
+import { gothic } from './gothic.js'
 import { label } from './fonts.js'
 import type { Sign } from './names.js'
 
@@ -110,4 +112,70 @@ function edmonton(sign: Sign) {
   return d
 }
 
-export const northAmerica = { houston, phoenix, calgary, ottawa, edmonton }
+function overhead({ name }: Sign) {
+  const main = label(street(name).base,'Overpass',36,.12)
+  const d = plate(Math.max(264,main.width+78),78,.46,white,7)
+  rect(d,3,3,d.width-6,72,5,'#00765c')
+  put(d,main,d.width/2,56,white,'center')
+  return d
+}
+
+function redwoodCity({ name }: Sign) {
+  const main = label(name.trim(),'Barlow Condensed',35)
+  const d = plate(Math.max(230,main.width+26),72,.46,'#008274',3)
+  put(d,main,d.width/2,52,white,'center')
+  return d
+}
+
+function campusBlade(sign: Sign, campus: boolean) {
+  const { base, suffix } = street(sign.name)
+  const ink = campus ? '#f5eed9' : white
+  const main = campus ? gothic(base.toUpperCase(),53,.94,.09,.14)
+    : label(base.toUpperCase(),'Barlow Condensed',53)
+  const type = gothic(suffix.toUpperCase(),23,.95,campus ? .1 : .15,.16)
+  const number = gothic(String(sign.block ?? '').trim(),23,.95,campus ? .1 : .15,.16)
+  const pointer = number.width && sign.arrow ? 28 : 0
+  const stack = Math.max(type.width,number.width+pointer)
+  const span = main.width+(stack ? stack+(campus ? 31 : 12) : 0)
+  const d = plate(Math.max(224,span+42),82,.23,campus ? '#222124' : '#202952',4)
+  const left = (d.width-span)/2
+  put(d,main,left,67,ink)
+  const x = left+span-stack
+  put(d,type,x+stack/2,34,ink,'center')
+  const before = !campus || sign.arrow === 'left'
+  put(d,number,x+(before ? pointer : 0),67,ink)
+  if (pointer) arrow(d,before ? x : x+number.width+4,55,sign.arrow === 'right',ink,.75)
+  return d
+}
+
+function eastBay(sign: Sign, oakland: boolean) {
+  const { base, suffix } = street(sign.name)
+  const main = label(base,'Overpass',44)
+  const type = label(oakland ? suffix.toUpperCase() : suffix && `${suffix}.`,'Overpass',17)
+  const number = label(String(sign.block ?? '').trim(),'Overpass',17)
+  const pointer = number.width && sign.arrow ? 23 : 0
+  const stack = Math.max(type.width,number.width+(oakland ? 0 : pointer))
+  const start = oakland ? 82 : 18
+  const d = plate(Math.max(222,start+main.width+(stack ? stack+12 : 0)+18),88,.23,white,3)
+  rect(d,0,4,d.width,80,0,oakland ? '#007661' : '#12559b')
+  if (oakland) {
+    // A branching silhouette rather than a copy of the city seal.
+    path(d,'M40 64 Q45 54 42 48 L22 38 M46 57 L49 43 L64 33 M45 50 L39 29 M42 44 L29 29 M46 48 L52 27 M48 49 L69 41 M45 53 L19 45',white,4)
+    path(d,'M16 45 C11 34 21 28 28 29 Q30 19 41 23 Q51 15 58 26 Q71 25 69 35 Q78 42 70 48 L64 40 L55 36 L46 32 L35 34 L25 39 Z',white)
+  }
+  put(d,main,(start+d.width-18-(stack ? stack+12 : 0))/2,62,white,'center')
+  const x = d.width-18-stack
+  put(d,type,x+stack/2,oakland ? 26 : 70,white,'center')
+  put(d,number,x+stack/2-(oakland ? 0 : pointer/2),oakland ? 77 : 31,white,'center')
+  if (pointer) arrow(d,oakland ? x+stack/2-10 : x+stack-20,oakland ? 43 : 23,sign.arrow === 'right',white,.62)
+  return d
+}
+
+export const northAmerica = {
+  houston, phoenix, calgary, ottawa, edmonton,
+  'san-jose': overhead, 'palo-alto': overhead, 'redwood-city': redwoodCity,
+  stanford: (sign: Sign) => campusBlade(sign,true),
+  'mountain-view': (sign: Sign) => campusBlade(sign,false),
+  oakland: (sign: Sign) => eastBay(sign,true),
+  berkeley: (sign: Sign) => eastBay(sign,false),
+}

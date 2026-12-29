@@ -5,7 +5,7 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-129 designs with 290 examples and download a transparent PNG. Local examples appear by default;
+135 designs with 299 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -36,7 +36,21 @@ These examples illustrate a shared format, not a claim that every street has tha
 Existing Japanese city IDs still render `japan`; the library's `seoul` ID
 still prefers Seoul Namsan when installed. The maker uses `korea` for Seoul.
 
-### City coverage and plate references
+## San Francisco Bay Area street signs
+
+These are interpretations of photographed installations, not citywide specifications.
+The links in the right column show the reference photos.
+
+| Sign Maker | What to look for |
+| --- | --- |
+| [Stanford University](https://tactile.earth/signs/#stanford) | [Museum Way and Lomita Drive](https://commons.wikimedia.org/wiki/File:Lomita_Drive_%26_Museum_Way_street_signs,_Stanford.JPG): warm white capitals on black, with the suffix above a block number and arrow. |
+| [Oakland](https://tactile.earth/signs/#oakland) | [Broadway](https://commons.wikimedia.org/wiki/File:Oakland_Chinatown_streetsign_(6426).JPG) and [Wayne](https://commons.wikimedia.org/wiki/File:Oakland,_CA_02_-_panoramio.jpg): green lower blade with a stylized oak. The separate Chinatown panel is not included. |
+| [Berkeley](https://tactile.earth/signs/#berkeley) | [Telegraph at Durant](https://commons.wikimedia.org/wiki/File:IMAG4103-berkeley-telegraph-and-durant.jpg): blue blade, block above the suffix. |
+| [Mountain View](https://tactile.earth/signs/#mountain-view) | [Castro at Villa](https://commons.wikimedia.org/wiki/File:Corner_of_Castro_and_Villa_in_Mountain_View.jpg): condensed capitals and an arrow before the block. |
+| [Redwood City](https://tactile.earth/signs/#redwood-city) | [Alameda de las Pulgas at Jefferson](https://commons.wikimedia.org/wiki/File:Alameda_de_las_Pulgas_road_sign.jpg): narrow mixed-case lettering on unframed green. |
+| [San José](https://tactile.earth/signs/#san-jose) and [Palo Alto](https://tactile.earth/signs/#palo-alto) | [Tenth](https://commons.wikimedia.org/wiki/File:Alternating_overhead_street_name_signs_in_San_Jose,_California.jpg) and [Homer](https://commons.wikimedia.org/wiki/File:Homer_Street_-_Palo_Alto,_California_(1).JPG) share a green overhead format with spaced lettering and no street suffix. |
+
+## City coverage and plate references
 
 The next 20 gaps after `b71cc0d` are listed by world rank below. The ranking is
 [UN DESA, World Urbanization Prospects 2025, Cities, F18/F19](https://population.un.org/wup/downloads?tab=Cities)

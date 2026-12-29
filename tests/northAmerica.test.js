@@ -36,3 +36,20 @@ it('accepts inline Alberta quadrants and uses Edmonton’s short Av', () => {
   expect(svg(northAmerica.calgary(inline))).toBe(svg(northAmerica.calgary({ name: '17 Ave', district: 'SW' })))
   expect(values('edmonton',{ name: 'Jasper Avenue NW', district: 'NW' })).toEqual(['Jasper','Av','NW'])
 })
+
+it('stacks the Stanford block under the suffix and omits the arrow without a block', () => {
+  const sign = { name: 'Museum Way', block: 400, arrow: 'right' }
+  const blade = northAmerica.stanford(sign)
+  const lettering = blade.items.filter(item => item.clip)
+  expect(lettering).toHaveLength('MUSEUMWAY400'.length)
+  expect(lettering[6].y).toBeLessThan(lettering[9].y)
+  expect(blade.items.some(item => item.kind === 'path' && !item.clip)).toBe(true)
+  expect(northAmerica.stanford({name:'Lomita Drive',arrow:'right'})).toEqual(northAmerica.stanford({name:'Lomita Dr'}))
+})
+
+it('shares the overhead layout but keeps the Berkeley suffix and block', () => {
+  expect(northAmerica['palo-alto']({name:'Homer Avenue'})).toEqual(northAmerica['san-jose']({name:'Homer'}))
+  const [,suffix,block] = text('berkeley',{name:'Telegraph Avenue',block:2300})
+  expect(suffix.value).toBe('Ave.')
+  expect(block.y).toBeLessThan(suffix.y)
+})

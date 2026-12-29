@@ -27,6 +27,8 @@ const fields = {
   'london-banglatown': ['name2', 'Bengali name'],
   'toronto-koreatown': ['name2', 'Korean inscription'],
   'san-francisco': ['block', 'Block'],
+  ...Object.fromEntries(['oakland', 'berkeley', 'mountain-view', 'stanford']
+    .map(id => [id, ['block', 'Block']])),
   'los-angeles': ['block', 'Block'],
   'los-angeles-historic': ['block', 'Block'],
   honolulu: ['block', 'Block'],
@@ -113,7 +115,7 @@ async function render() {
   const sign = { name: street.value.trim() || street.placeholder }
   if (localExample) {
     const { arrow, outer, green } = localExample
-    Object.assign(sign, { arrow, outer, green })
+    Object.assign(sign, { arrow: additional.has('arrow') ? undefined : arrow, outer, green })
     if (style === 'guangzhou') sign.suffixDirection = localExample.suffixDirection
   }
   save.disabled = true
@@ -193,6 +195,18 @@ function select(id, sample) {
     add('block', 'PIN code', sample?.block)
   }
   if (id === 'guangzhou') add('name4', 'Right cross street', sample?.name4)
+  if (['oakland', 'berkeley', 'mountain-view', 'stanford'].includes(id)) {
+    const label = document.createElement('label')
+    const direction = document.createElement('select')
+    for (const [value, title] of [['', 'None'], ['left', 'Left'], ['right', 'Right']]) {
+      direction.add(new Option(title, value))
+    }
+    direction.value = sample?.arrow ?? ''
+    direction.onchange = render
+    label.append('Block arrow', direction)
+    save.before(label)
+    additional.set('arrow', direction)
+  }
   if (id === 'beijing') {
     const label = document.createElement('label')
     const axis = document.createElement('select')
