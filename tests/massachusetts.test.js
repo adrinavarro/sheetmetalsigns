@@ -1,12 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { massachusettsMaroon, massachusettsRed, melrose, northAndover } from '../src/america.ts'
 import { gothic } from '../src/gothic.ts'
+import { styleFor } from '../src/names.ts'
 
 const blades = [northAndover, melrose, massachusettsRed, massachusettsMaroon]
 const paths = d => d.items.filter(item => item.kind === 'path')
 const lettering = d => paths(d).filter(item => item.clip)
 
 describe('Massachusetts blades', () => {
+  it('resolves the identified towns without assuming every Reading is in Massachusetts', () => {
+    expect(styleFor({city:'Saugus',country:'US'})).toBe('massachusetts-red')
+    expect(styleFor({city:'Reading, MA',country:'US'})).toBe('massachusetts-maroon')
+    expect(styleFor({city:'Reading',country:'US'})).toBeUndefined()
+  })
+
   it('drops an oversized North Andover initial below the rest of the name', () => {
     const [initial, ...rest] = lettering(northAndover({name:'Bingham Way'}))
     const bottom = item => item.y+item.scale

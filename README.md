@@ -18,6 +18,11 @@ Choose a city and neighbourhood explicitly (e.g. `toronto-koreatown` or
 Los Angeles, Honolulu, Vancouver and London. Only street-name plates are
 included, not standalone neighbourhood markers.
 
+The [Saugus](https://tactile.earth/signs/#massachusetts-red) and
+[Reading](https://tactile.earth/signs/#massachusetts-maroon) examples retain their
+original style IDs. Use `Reading, MA` in `styleFor` to distinguish it from other
+towns named Reading.
+
 Link directly to a style with `https://tactile.earth/signs/#warsaw`.
 `letteringFor(style, sign)` lists the renderer's font stacks and drawn lettering.
 The maker notes real-world typefaces separately where known.
