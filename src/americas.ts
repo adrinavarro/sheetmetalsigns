@@ -304,15 +304,35 @@ function havana({ name }: Sign) {
   return d
 }
 
-function buenosAires({ name, block }: Sign) {
-  const main = label(name,'Overpass',36)
-  const range = label(caps(block),'Overpass',19)
-  const w = Math.max(218,main.width+36,range.width+40)
-  const d = blade(w,range.width ? 102 : 72,.3,'#151617',1)
-  put(d,main,16,53)
-  if (range.width) {
-    rect(d,15,67,w-30,1.8,0,white)
-    put(d,range,w-16,93,white,'right')
+function buenosAires({ name, block, range: addressRange, arrow: direction, district }: Sign) {
+  const main = label(name,'Overpass',37)
+  const address = addressRange
+    ? `${addressRange.from} - ${addressRange.to}`
+    : block !== undefined && String(block).trim() ? String(block).trim() : ''
+  const range = label(address, 'Overpass', 25)
+  if (!district) {
+    district = 1;
+  }
+  const comuna = label(typeof district === 'number' ? `Comuna ${district}` : district, 'Overpass',17)
+  const arrowSpace = 142
+  const w = Math.max(300,main.width+44+arrowSpace,range.width+44+arrowSpace)
+  const h = 178
+  const d = blade(w,h,.38,'#151617',1)
+  put(d,main,20,58,white)
+  if (range.width) put(d,range,20,111,white)
+  put(d,comuna,20,151,white)
+  const x = w-126, y = 88
+  if (direction === 'pedestrian') {
+    const scale = .26
+    const ix = w-112, iy = (h-435.88*scale)/2
+    const tx = ix-426.35*scale, ty = iy-339.904*scale
+    path(d,'M609.783 377.023c0 20.503-16.621 37.123-37.123 37.123-20.503 0-37.123-16.621-37.123-37.123 0-20.503 16.621-37.123 37.123-37.123 20.503 0 37.123 16.621 37.123 37.123z',white,0,tx,ty,scale)
+    path(d,'M516.35 490.41s-30.339 157.53-36.871 168.19c-5.5865 9.1154-49.18 80.642-49.18 80.642-9.3065 15.26-.48739 26.17 9.3724 31.862 8.3938 4.8456 26.437 3.6458 32.403-6.5301 0 0 48.366-75.267 53.643-91.5 3.6534-11.238 12.143-57.857 12.143-57.857s46.996 48.47 52.143 57.143c6.4876 10.933 18.571 87.143 18.571 87.143 2.8898 13.56 15.822 17.982 29.286 15.714 10.633-1.7908 21.753-8.9851 19.286-22.143 0 0-10.746-88.36-19.286-102.86-10.191-17.302-65-76.429-65-76.429l15.714-70s10.086 20.446 17.143 29.286c8.0255 10.053 58.571 39.286 58.571 39.286 4.6363 3.1097 15.133 1.3962 19.286-6.4286 3.3332-6.2806 3.1763-16.454-4.2857-21.429 0 0-41.655-26.151-51.429-34.286-10.87-9.03-32.86-69.27-32.86-69.27-6.8208-9.3864-16.151-19.742-32.143-20-16.119-.26028-24.187 8.6196-31.429 13.571 0 0-61.747 45.105-67.857 54.286-6.1469 9.236-17.143 78.571-17.143 78.571-1.7236 7.9 1.3621 14.253 10.714 16.429 11.443 2.662 19.645-4.4634 20.714-10 0 0 7.0508-54.765 12.143-62.857 5.9288-9.4214 26.346-20.521 26.346-20.521z',white,0,tx,ty,scale)
+  } else if (direction === 'left' || direction === 'right') {
+    arrow(d,x,y,direction === 'right',white,3)
+  } else {
+    arrow(d,x,y+20,true,white,3)
+    arrow(d, x, y-20, false, white, 3)
   }
   return d
 }
