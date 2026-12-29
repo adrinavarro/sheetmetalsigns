@@ -64,7 +64,7 @@ try {
   assert.equal(painted,count)
   await page.goto('http://localhost/signs/index.html')
   const card = id => page.locator(`#styles label:has(input[value="${id}"])`)
-  const cards = examples.length + examples.flatMap(([,,signs]) => signs).filter(sign => sign.city).length
+  const cards = examples.length
   await page.waitForFunction(n => document.querySelectorAll('#styles span > svg').length === n,cards)
   assert.match(await card('tokyo').textContent(), /永代通り.*Eitai-dori/)
   assert.match(await card('waikiki').textContent(), /ʻŌHUA/)
@@ -110,9 +110,29 @@ try {
   assert.equal(await page.locator('#styles label:visible input').inputValue(),'sao-paulo')
   await page.goto('http://localhost/signs/index.html#busan')
   await page.waitForSelector('canvas[aria-label*="Jungang-daero"]')
+  assert(await card('korea').locator('input').isChecked())
   await page.fill('#street','Custom Road')
   await page.fill('#street','')
   assert.equal(await page.inputValue('#detail'),'Jungang-daero')
+  for (const [id,,choices] of examples.filter(([id]) => ['japan','korea'].includes(id))) {
+    for (const sample of choices) {
+      await page.goto(`http://localhost/signs/index.html#${sample.slug}`)
+      await page.waitForSelector(`canvas[aria-label*="${sample.name2}"]`)
+      assert(await card(id).locator('input').isChecked())
+      assert.equal(await page.locator('#local option:checked').textContent(),`${sample.city} — ${sample.name}`)
+    }
+  }
+  for (const [query,id,slug] of [['대전','korea','daejeon'],['Osak','japan','osaka'],['横浜市','japan','yokohama']]) {
+    await page.fill('#search',query)
+    assert.equal(await page.locator('#styles label:visible input').inputValue(),id)
+    await card(id).click()
+    assert.equal(new URL(page.url()).hash,`#${slug}`)
+  }
+  await page.click('#sample')
+  assert.equal(await page.inputValue('#detail'),'Bashamichi')
+  await page.locator('#local select').selectOption({index:2})
+  assert.equal(await page.inputValue('#detail'),'Midōsuji')
+  assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
   await page.goto('http://localhost/signs/index.html#new-delhi')
   await page.waitForSelector('canvas[aria-label*="Akbar Road"]')
   const delhi = examples.find(([id]) => id === 'new-delhi')[2][0]

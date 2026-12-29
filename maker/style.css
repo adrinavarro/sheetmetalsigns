@@ -24,6 +24,8 @@ canvas {
   position: absolute; width: 88%; height: 76%; object-fit: contain;
   filter: drop-shadow(0 3px 0 #48545b) drop-shadow(1px 8px 7px #16394744);
 }
+#local:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px }
+#local select { max-width: 100%; padding: 8px; font: inherit; color: inherit }
 .fields { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; margin: 28px 0 14px }
 .fields label { flex: 1 1 140px; min-width: 0 }
 details { margin-bottom: 22px; font-size: 14px; overflow-wrap: anywhere }

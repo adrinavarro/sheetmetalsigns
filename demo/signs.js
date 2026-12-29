@@ -39,17 +39,15 @@ export const examples = [
     { name: 'Bourbon Street' },
   ]],
   ...britainExamples,
-  ['korea', 'South Korea', [
-    { name: '풍무로69번길', name2: 'Pungmu-ro 69beon-gil', range: { from: 86, to: 1 } },
-    { name: '중앙대로', name2: 'Jungang-daero', city: 'Busan' },
-    { name: '정각로', name2: 'Jeonggak-ro', city: 'Incheon', outer: 'right' },
-    { name: '동성로', name2: 'Dongseong-ro', city: 'Daegu' },
-    { name: '둔산로', name2: 'Dunsan-ro', city: 'Daejeon', outer: 'right' },
-    { name: '내방로', name2: 'Naebang-ro', city: 'Gwangju' },
-  ]],
-  ['seoul', 'Seoul', [
-    { name: '세종대로', name2: 'Sejong-daero', outer: 'right' },
-    { name: '올림픽로35가길', name2: 'Olympic-ro 35ga-gil' },
+  ['korea', 'South Korea · 대한민국', [
+    { name: '풍무로69번길', name2: 'Pungmu-ro 69beon-gil', range: { from: 86, to: 1 }, city: 'Gimpo · 김포', slug: 'gimpo' },
+    { name: '중앙대로', name2: 'Jungang-daero', city: 'Busan · 부산', slug: 'busan' },
+    { name: '정각로', name2: 'Jeonggak-ro', city: 'Incheon · 인천', slug: 'incheon', outer: 'right' },
+    { name: '동성로', name2: 'Dongseong-ro', city: 'Daegu · 대구', slug: 'daegu' },
+    { name: '둔산로', name2: 'Dunsan-ro', city: 'Daejeon · 대전', slug: 'daejeon', outer: 'right' },
+    { name: '내방로', name2: 'Naebang-ro', city: 'Gwangju · 광주', slug: 'gwangju' },
+    { name: '세종대로', name2: 'Sejong-daero', outer: 'right', city: 'Seoul · 서울', slug: 'seoul' },
+    { name: '올림픽로35가길', name2: 'Olympic-ro 35ga-gil', city: 'Seoul · 서울', slug: 'seoul-2' },
   ]],
   ['paris', 'Paris', [
     { name: 'Rue de Rivoli', district: 4 },
@@ -67,6 +65,10 @@ export const examples = [
     { name: '明治通り', name2: 'Meiji-dori Ave.' },
   ]],
   ...japanExamples,
+  ['fukuoka-tenjin', 'Fukuoka · Tenjin 2006', [
+    { name: '雁林町通り', name2: 'Ganrinnocho-dori', block: '#0' },
+    { name: '大名紺屋町通り', name2: 'Daimyo Koyamachi-dori', block: '#16' },
+  ]],
   ['hong-kong', 'Hong Kong', [
     { name: 'Hing Wah Street', name2: '興華街' },
     { name: 'Queen’s Road Central', name2: '皇后大道中', outer: 'right' },

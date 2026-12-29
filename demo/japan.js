@@ -1,4 +1,4 @@
-export const japanExamples = [
+const cities = [
   ['yokohama', 'Yokohama · 横浜', [
     { name: '日本大通り', name2: 'Nihon-ōdōri' },
     { name: '馬車道', name2: 'Bashamichi' },
@@ -19,4 +19,9 @@ export const japanExamples = [
     { name: '国体道路', name2: 'Kokutai Dōro' },
     { name: '明治通り', name2: 'Meiji-dōri' },
   ]],
+]
+
+export const japanExamples = [
+  ['japan', 'Japan · 日本 (119-B)', cities.flatMap(([slug, city, signs]) =>
+    signs.map((sign, i) => ({ ...sign, city, slug: i ? `${slug}-${i+1}` : slug })))],
 ]

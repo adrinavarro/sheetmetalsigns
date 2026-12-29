@@ -4,6 +4,18 @@ import { japan } from '../src/japan.ts'
 
 const labels = d => d.items.filter(item => item.kind === 'text')
 
+it('keeps the optional Tenjin marker in the bottom strip without inventing a street number', () => {
+  const tenjin = japan['fukuoka-tenjin']
+  const sign = { name: '雁林町通り', name2: 'Ganrinnocho-dori', block: '#0' }
+  const d = tenjin(sign)
+  const [local, roman, marker] = labels(d)
+  const strip = d.items.find(item => item.kind === 'rect' && item.y > 0)
+  expect([local.value, roman.value, marker.value]).toEqual([sign.name, sign.name2, sign.block])
+  expect(roman.y + roman.descent).toBeLessThan(strip.y)
+  expect(marker.y - marker.ascent).toBeGreaterThan(strip.y)
+  expect(labels(tenjin({ name: 'Custom Road' })).map(t => t.value)).toEqual(['Custom Road'])
+})
+
 it.each(japanExamples)('renders %s with Japanese above the romanization in either input order', (id, _, samples) => {
   for (const { name, name2 } of samples) {
     const d = japan[id]({ name, name2 })

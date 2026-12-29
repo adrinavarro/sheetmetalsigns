@@ -6,6 +6,7 @@ const street = document.querySelector('#street')
 const detail = document.querySelector('#detail')
 const third = document.querySelector('#third')
 const samples = document.querySelector('#samples')
+const local = document.querySelector('#local select')
 const search = document.querySelector('#search')
 const styles = document.querySelector('#styles')
 const canvas = document.querySelector('canvas')
@@ -29,7 +30,8 @@ const fields = {
   paris: ['district', 'Arrondissement'],
   'new-orleans': ['name2', 'French name'],
   korea: ['name2', 'Romanization'],
-  seoul: ['name2', 'Romanization'],
+  japan: ['name2', 'Romanization'],
+  'fukuoka-tenjin': ['name2', 'Romanization'],
   generic: ['name2', 'Second line'],
   warsaw: ['district', 'District'],
   szczecin: ['district', 'District'],
@@ -46,8 +48,6 @@ const fields = {
   'dubai-zaabeel': ['name2', 'Arabic name'],
   'rio-corner': ['name2', 'Biography'],
   tokyo: ['name2', 'Second line'],
-  ...Object.fromEntries(['yokohama', 'osaka', 'nagoya', 'sapporo', 'fukuoka']
-    .map(id => [id, ['name2', 'Romanization']])),
   houston: ['block', 'Block'],
   phoenix: ['block', 'Block'],
   calgary: ['district', 'Direction'],
@@ -76,6 +76,7 @@ const fields = {
 }
 
 const extraFields = {
+  'fukuoka-tenjin': ['block', 'Marker'],
   hyderabad: ['name3', 'Urdu name'],
   chennai: ['district', 'Zone'],
   'new-delhi': ['name3', 'Punjabi name'],
@@ -186,33 +187,42 @@ function select(id, sample) {
   if (id === 'chennai') add('block', 'Ward', sample?.block)
   if (id === 'rio-de-janeiro') add('block', 'Postal code', sample?.block)
   if (['warsaw', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
-    'brisbane', 'korea', 'seoul'].includes(id)) {
+    'brisbane', 'korea'].includes(id)) {
     add('from', 'From', sample?.range?.from)
     add('to', 'To', sample?.range?.to)
   }
   render()
 }
 
-const cards = []
-function addCard(id, city, sample, slug = id) {
+const cards = examples.map(([id, city, choices]) => {
   const label = document.createElement('label')
-  label.innerHTML = `<input type="radio" name="style" value="${slug}">
-    <span><span aria-hidden="true"></span>${city}</span>`
+  label.innerHTML = `<input type="radio" name="style" value="${id}">
+    <span><span aria-hidden="true"></span><span>${city}</span></span>`
   const radio = label.querySelector('input')
+  const card = { id, city, choices, label, radio, preview: label.querySelector('span span') }
   radio.onclick = () => {
-    history.replaceState(null, '', `#${slug}`)
-    if (samples.checked || !street.value.trim()) select(id, sample)
-    else if (style !== id) select(id)
+    choose(card, card.match ?? choices[0], samples.checked || !street.value.trim())
     if (document.querySelector('.sky').getBoundingClientRect().top < 0) window.scrollTo(0, 0)
   }
   styles.append(label)
-  cards.push({ id, slug, city, sample, label, preview: label.querySelector('span span') })
-}
-for (const [id, city, choices] of examples) {
-  addCard(id, city, choices[0])
-  for (const sample of choices) {
-    if (sample.city) addCard(id, sample.city, sample, sample.city.toLowerCase())
+  return card
+})
+
+let active, selected
+function choose(card, sample, showSample, writeHash = true) {
+  const changed = active !== card
+  active = card
+  selected = sample
+  if (writeHash) history.replaceState(null, '', `#${sample.slug ?? card.id}`)
+  card.radio.checked = true
+  local.parentElement.hidden = !sample.city
+  if (sample.city) {
+    local.replaceChildren(...card.choices.map(sign => new Option(`${sign.city} — ${sign.name}`)))
+    local.selectedIndex = card.choices.indexOf(sample)
   }
+  if (showSample) select(card.id, sample)
+  else if (changed) select(card.id)
+  updateGrid()
 }
 
 let gridRevision = 0
@@ -221,14 +231,22 @@ async function updateGrid() {
   const name = street.value.trim() || street.placeholder
   const warning = document.querySelector('#warning')
   warning.textContent = ''
-  await Promise.all(cards.map(async ({ id, sample, preview }) => {
+  await Promise.all(cards.map(async card => {
+    const { id, preview } = card
+    const sample = card.match ?? (card === active && selected.city ? selected : card.choices[0])
+    const key = samples.checked ? sample : name
+    if (card.rendered === key) return
     const sign = samples.checked ? sample : { name }
     try {
       await loadFonts(id, sign, fonts)
-      if (current === gridRevision) preview.innerHTML = toSVG(id, sign)
+      if (current === gridRevision) {
+        preview.innerHTML = toSVG(id, sign)
+        card.rendered = key
+      }
     } catch (error) {
       if (current !== gridRevision) return
       console.error(error)
+      card.rendered = undefined
       preview.replaceChildren()
       warning.textContent = 'Some previews could not load. Edit the street name to retry.'
     }
@@ -238,10 +256,20 @@ async function updateGrid() {
 const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 search.oninput = () => {
   const query = normalize(search.value.trim())
-  const match = cards.find(card => card.slug === query)?.slug ?? styleFor({ city: search.value })
-  for (const { label, city, slug } of cards) {
-    label.hidden = slug !== match && !normalize(city).includes(query) && !slug.includes(query)
+  const match = styleFor({ city: search.value })
+  let refresh = false
+  for (const card of cards) {
+    const { label, city, id, choices } = card
+    const sample = query && !normalize(city).includes(query) ? choices.find(sign => sign.city &&
+      (normalize(sign.city).includes(query) || sign.slug === match)) : undefined
+    if (card.match !== sample) {
+      card.match = sample
+      card.preview.nextElementSibling.textContent = sample ? `${sample.city} (${city.split(' · ')[0]})` : city
+      refresh = true
+    }
+    label.hidden = !sample && id !== match && !normalize(city).includes(query) && !id.includes(query)
   }
+  if (refresh) updateGrid()
   document.querySelector('#empty').hidden = cards.some(({ label }) => !label.hidden)
 }
 samples.onchange = () => {
@@ -251,41 +279,33 @@ samples.onchange = () => {
 let timer
 street.oninput = () => {
   samples.checked = !street.value.trim()
-  if (samples.checked) select(style, selectedCard().sample)
+  if (samples.checked) select(style, selected)
   else if (localExample) select(style)
   else render()
   clearTimeout(timer)
   timer = setTimeout(updateGrid, 120)
 }
 detail.oninput = third.oninput = render
-document.querySelector('#sample').onclick = () => {
-  const choices = examples.find(([id]) => id === style)[2]
-  const next = choices.findIndex(sign => sign.name === (street.value || street.placeholder)) + 1
+function tryExample(sample) {
   samples.checked = true
-  const sample = choices[next % choices.length]
-  if (sample.city || selectedCard().slug !== style) {
-    const slug = sample.city?.toLowerCase() ?? style
-    history.replaceState(null, '', `#${slug}`)
-    selectedCard().label.querySelector('input').checked = true
-  }
-  select(style, sample)
-  updateGrid()
+  choose(active, sample, true)
+}
+local.onchange = () => tryExample(active.choices[local.selectedIndex])
+document.querySelector('#sample').onclick = () => {
+  const { choices } = active
+  tryExample(localExample ? choices[(choices.indexOf(selected) + 1) % choices.length] : selected)
 }
 save.onclick = () => {
   const link = document.createElement('a')
-  link.download = `${selectedCard().slug}-sign.png`
+  link.download = `${selected.slug ?? style}-sign.png`
   link.href = canvas.toDataURL()
   link.click()
 }
-function selectedCard() {
-  return cards.find(({ slug }) => slug === location.hash.slice(1)) ?? cards[0]
-}
 function showSelection() {
-  const card = selectedCard()
+  const slug = location.hash.slice(1)
+  const card = cards.find(card => card.id === slug || card.choices.some(sign => sign.slug === slug)) ?? cards[0]
   samples.checked = true
-  card.label.querySelector('input').checked = true
-  select(card.id, card.sample)
-  updateGrid()
+  choose(card, card.choices.find(sign => sign.slug === slug) ?? card.choices[0], true, false)
 }
 window.onhashchange = showSelection
 showSelection()

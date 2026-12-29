@@ -5,7 +5,7 @@ worker. No runtime dependencies. The dimensions are visual estimates for
 scenes, not fabrication specifications.
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-129 signs and download a transparent PNG. Local examples appear by default;
+120 designs and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -22,10 +22,20 @@ Link directly to a style with `https://tactile.earth/signs/#warsaw`.
 `letteringFor(style, sign)` lists the renderer's font stacks and drawn lettering.
 The maker notes real-world typefaces separately where known.
 
-Some cities share a national design. Busan, Incheon, Daegu, Daejeon and
-Gwangju have their own examples (e.g. [Busan](https://tactile.earth/signs/#busan))
-using `korea`. Seoul uses its own lettering. Yokohama, Osaka, Nagoya, Sapporo
-and Fukuoka use Japan's [119-B crossing-street plate](https://commons.wikimedia.org/wiki/File:Japanese_Road_sign_119-B.svg).
+Search for a city or use **Local example** on a national design.
+[South Korea](https://tactile.earth/signs/#korea) groups Gimpo, [Busan](https://tactile.earth/signs/#busan),
+Incheon, Daegu, Daejeon, Gwangju and Seoul under the [national road-name standard](https://law.go.kr/lsLinkCommonInfo.do?lsJoLnkSeq=1024555011&chrClsCd=010202).
+[Japan](https://tactile.earth/signs/#japan) shows Yokohama, [Osaka](https://tactile.earth/signs/#osaka),
+Nagoya, Sapporo and Fukuoka on the [119-B crossing-street plate](https://www.mlit.go.jp/road/sign/sign/douro/ichiran.pdf).
+These examples illustrate a shared format, not a claim that every street has that plate.
+Existing Japanese city IDs still render `japan`; the library's `seoul` ID
+still prefers Seoul Namsan when installed. The maker uses `korea` for Seoul.
+
+[Fukuoka · Tenjin 2006](https://tactile.earth/signs/#fukuoka-tenjin) is a separate
+historical design. Its gray face and green marker strip are based on
+[GK Graphics’ photographs](https://www.gk-graphics.jp/archives/works/works-145)
+of a [temporary pedestrian wayfinding trial](https://tenjin.keizai.biz/headline/801/),
+not a citywide standard. Set `block` to a marker such as `#0` or leave it blank.
 
 The regional examples include [Brisbane's CBD blade](https://docs.brisbane.qld.gov.au/standard-drawings/v23-City-Plan/3000-series-Traffic-management/BSD-3102-C-Street-name-plate-setout-sign-code-G5-2.pdf),
 [Auckland's street-name blade](https://at.govt.nz/media/165098/1009-street-name-blade-design-all-other-cbd.pdf)

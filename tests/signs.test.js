@@ -342,14 +342,11 @@ describe('metal and SVG', () => {
   })
 
   it('renders a distinct plate for each style with only a shared street name', () => {
-    const shared = new Map([
-      ['osaka','yokohama'], ['nagoya','yokohama'], ['sapporo','yokohama'], ['fukuoka','yokohama'],
-    ])
     const plates = new Map()
     for (const [id] of examples) {
       const svg = toSVG(id, {name:'Sunset Avenue'})
-      if (!plates.has(svg)) plates.set(svg,id)
-      expect(plates.get(svg),id).toBe(shared.get(id) ?? id)
+      expect(plates.get(svg),id).toBeUndefined()
+      plates.set(svg,id)
     }
   })
 

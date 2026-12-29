@@ -1,12 +1,16 @@
-import { center, drawing, polygon, type Point } from './drawing.js'
+import { center, drawing, plate, polygon, rect, type Point } from './drawing.js'
 import { label } from './fonts.js'
 import type { Sign } from './names.js'
 
-// 道路の通称名 (119-B): the two-ended blade identifies the crossing street.
-function crossingStreet({ name, name2 }: Sign) {
+function names({ name, name2 }: Sign) {
   const first = name.trim(), second = name2?.trim() ?? ''
-  const [local, roman] = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(first)
+  return /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(first)
     ? [first, second] : [second, first]
+}
+
+// 道路の通称名 (119-B): the two-ended blade identifies the crossing street.
+function crossingStreet(sign: Sign) {
+  const [local, roman] = names(sign)
   const main = label(local, 'Japanese', 32, .12)
   const sub = label(roman, 'Overpass', local ? 15 : 26)
   const w = Math.max(300, main.width+98, sub.width+98)
@@ -24,7 +28,23 @@ function crossingStreet({ name, name2 }: Sign) {
   return d
 }
 
+function tenjin(sign: Sign) {
+  const [local, roman] = names(sign)
+  const main = label(local, 'Japanese', 29, .04)
+  const sub = label(roman, 'Overpass', local ? 18 : 26)
+  const marker = label(String(sign.block ?? '').trim(), 'Overpass', 17)
+  const w = Math.max(320, main.width+38, sub.width+38, marker.width+38)
+  const d = plate(w, 100, .22, '#535960', 0)
+  rect(d, 0, 72, w, 28, 0, '#78ac50')
+  center(d, main, roman ? 36 : 49)
+  center(d, sub, local ? 64 : 49)
+  center(d, marker, 94)
+  return d
+}
+
 export const japan = {
+  japan: crossingStreet,
+  'fukuoka-tenjin': tenjin,
   yokohama: crossingStreet,
   osaka: crossingStreet,
   nagoya: crossingStreet,
