@@ -134,7 +134,7 @@ Readers' photographs and corrections, December 2026:
 | [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
 | [Kraków](https://tactile.earth/signs/#krakow) | [The city's wayfinding design](https://krakow.pl/zalacznik/295049) and a photograph of the cream blades. |
 | [Poznań](https://tactile.earth/signs/#poznan) | [City manual](https://www.poznan.pl/mim/public/main/attachments.att?co=show&instance=1017&parent=83657&lang=pl&id=244766) and photographs of the graphite blades. |
-| [Gdańsk](https://tactile.earth/signs/#gdansk) | The city information system's example sheet. Only its five district colours are known; the rest use brown. |
+| [Gdańsk](https://tactile.earth/signs/#gdansk) | The city information system's example sheet and [lettering standard, p. 4](https://bip.nieruchomoscigda.pl/file/nz/38671#page=4). Both lines prefer locally installed Arial Narrow CE or Arial Narrow, falling back to bundled Archivo Narrow Regular. Districts outside the five examples use brown. |
 | [Warsaw Old Town](https://tactile.earth/signs/#warsaw-old-town) | A photographed Nowy Świat plate. |
 | [Bengaluru](https://tactile.earth/signs/#bengaluru) | A photographed Mahayogi Vemana Road board, without its emblem and legs. |
 

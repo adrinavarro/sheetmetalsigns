@@ -70,7 +70,8 @@ function gdansk(sign: Sign) {
   const short = kind.toLowerCase().replace(/^ulica$/,'ul.').replace(/^aleja$/,'al.').replace(/^plac$/,'pl.')
   const main = label(short.endsWith('.') ? short+street : [short,street].filter(Boolean).join(' '),'Archivo Narrow Regular',41)
   const area = label(text(sign.district),'Archivo Narrow Regular',13)
-  const w = Math.max(360,main.width+34), h = area.width ? 88 : 62
+  for (const run of [main,area]) run.family = `"Arial Narrow CE", "Arial Narrow", ${run.family}`
+  const w = Math.max(360,main.width+34,area.width+34), h = area.width ? 88 : 62
   const d = plate(w,h,.2*h/88,'#f5eccd',0)
   put(d,main,right ? w-12 : 14,48,'#1c1b1a',right ? 'right' : 'left')
   if (area.width) {

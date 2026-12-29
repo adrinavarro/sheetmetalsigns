@@ -16,6 +16,8 @@ export const typefaces = {
   helsinki: 'Helvetica, according to a local reader.',
   // https://krakow.pl/zalacznik/295049
   krakow: 'Di Grotesk.',
+  // https://bip.nieruchomoscigda.pl/file/nz/38671#page=4
+  gdansk: 'Arial Narrow CE, specified in the Gdańsk city information system manual.',
   // https://www.poznan.pl/mim/public/main/attachments.att?co=show&instance=1017&parent=83657&lang=pl&id=244766
   poznan: 'The current city manual names Helvetica Neue Medium. Most blades photographed so far use older geometric lettering, as here.',
   mumbai: 'Transport Medium for the Latin lettering on the Carter Road example.',

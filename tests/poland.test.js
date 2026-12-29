@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { measure, toSVG } from '../src/index.ts'
 
 describe('Polish street plates', () => {
+  it('prefers local Arial Narrow CE on both Gdańsk lines and fits long district names', () => {
+    const sign = {name:'Długa',district:'Główne Miasto'}
+    const svg = toSVG('gdansk',sign)
+    expect(svg.match(/Arial Narrow CE&quot;, &quot;Arial Narrow&quot;, &quot;SMS Archivo Narrow Regular/g)).toHaveLength(2)
+    expect(measure('gdansk',{...sign,district:'Wrzeszcz '.repeat(8)}).width).toBeGreaterThan(measure('gdansk',sign).width)
+  })
+
   it('fits the Warsaw MSI stock lengths and keeps street type separate', () => {
     const sign = {name:'ul. Marszałkowska',range:{from:105,to:107},district:'Śródmieście Północne'}
     expect(toSVG('warsaw',sign)).toMatch(/>ulica<.*>105-107<.*>Marszałkowska<.*>Śródmieście Północne</)
