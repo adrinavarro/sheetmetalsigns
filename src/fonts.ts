@@ -4,13 +4,13 @@ import type { Context } from './drawing.js'
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
 type Face = 'Archivo Narrow' | 'Barlow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' | 'Noto Sans Sundanese' |
-  'DINish' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
+  'DINish' | 'Encode Sans Condensed' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
 
 const capRatio: Record<Face, number> = {
   'Noto Sans Sundanese': .75,
   Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711, Cabin: .7,
   'Archivo Narrow': .686, Barlow: .7, 'Barlow Condensed': .7, 'Gothic A1': .8,
-  'Libre Baskerville': .77, DINish: .69, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
+  'Libre Baskerville': .77, DINish: .69, 'Encode Sans Condensed': .74, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
 }
 
 // Separate CSS names prevent a late Latin-ext load from replacing the base face.

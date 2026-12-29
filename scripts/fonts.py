@@ -18,6 +18,7 @@ faces = [
     ("cabin", 400),
     ("cinzel", 600),
     ("dinish", 600),
+    ("encode-sans-condensed", 500),
     ("gothic-a1", 700),
     ("libre-baskerville", 700),
     ("noto-sans-sundanese", 600),
@@ -81,7 +82,7 @@ for slug, weight in faces:
         revision = font["name"].getDebugName(5).split(";")[0]
         source = f"[@fontsource/{slug} {version}](https://www.npmjs.com/package/@fontsource/{slug}/v/{version})"
         change = "KS X 1001 syllables, ASCII digits, space and punctuation; unhinted" if korean else f"{part}, unchanged"
-        rfn = "Stardos" if reserved and slug == "stardos-stencil" else "See license" if reserved else "None"
+        rfn = "Stardos" if reserved and slug == "stardos-stencil" else "Encode Sans" if reserved and slug == "encode-sans-condensed" else "See license" if reserved else "None"
         rows.append(f"| {family} {weight} | {revision} | {source} | [{license_name}]({license_path}) | {rfn} | {change} | {dest.stat().st_size:,} |")
 
 transit = out / "DaikonicTransitSans-VF.woff2"
