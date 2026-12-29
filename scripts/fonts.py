@@ -20,6 +20,7 @@ faces = [
     ("dinish", 600),
     ("gothic-a1", 700),
     ("libre-baskerville", 700),
+    ("noto-sans-sundanese", 600),
     ("overpass", 600),
     ("roboto-slab", 600),
     ("stardos-stencil", 400),
@@ -44,6 +45,10 @@ for slug, weight in faces:
     shutil.copyfile(license_file, license_path)
     korean = slug == "gothic-a1"
     parts = ["korean"] if korean else ["latin", "latin-ext"]
+    if slug == "noto-sans-sundanese":
+        parts = ["sundanese"]
+    if slug == "barlow":
+        parts.append("vietnamese")
     if slug in ("stardos-stencil", "dinish"):
         parts = ["latin"]
     if slug == "overpass":

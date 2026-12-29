@@ -8,6 +8,9 @@ it.each([
   ['karachi','شاہراہ فیصل','Shahrah-e-Faisal','SHAHRAH-E-FAISAL'],
   ['lahore','مال روڈ','Mall Road','Mall Road'],
   ['cairo','ش قصر النيل','Kasr El Nil St.','KASR EL NIL ST.'],
+  ['tehran','خیابان ولیعصر','Valiasr St.','Valiasr St.'],
+  ['alexandria','شارع أديب بك إسحاق','Rue Adib Bey Isaac','RUE ADIB BEY ISAAC'],
+  ['riyadh','طريق الملك فهد','King Fahd Road','King Fahd Road'],
 ])('%s keeps a joined native line above the supplied Latin name in either order', (city,name,name2,latin) => {
   const render = urduArabic[city]
   const d = render({name,name2})

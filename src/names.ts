@@ -17,6 +17,17 @@ export function outerRight(sign: Sign) {
 }
 
 const cities = {
+  'ho-chi-minh-city': ['hcmc', 'hồ chí minh', 'thành phố hồ chí minh', 'tp hcm', 'tphcm', 'saigon', 'sài gòn'],
+  shenzhen: ['深圳', '深圳市', 'sham chun'], suzhou: ['苏州', '苏州市', '蘇州', '蘇州市', 'soochow'],
+  hangzhou: ['杭州', '杭州市', 'hangchow'], wuhan: ['武汉', '武汉市', '武漢', '武漢市'],
+  tianjin: ['天津', '天津市', 'tientsin'], chongqing: ['重庆', '重庆市', '重慶', '重慶市', 'chungking'],
+  lagos: ['èkó'], luanda: ['são paulo de luanda'], kinshasa: ['léopoldville'],
+  bogota: ['bogotá dc', 'bogotá d c', 'santa fe de bogotá'], lima: [],
+  hajipur: ['हाजीपुर', 'hajipur bihar'], tehran: ['تهران', 'teheran'],
+  bandung: ['kota bandung', 'bandoeng'], 'kuala-lumpur': ['kl', '吉隆坡'],
+  'dar-es-salaam': ['dar-es-salam', 'daar es salaam', 'dar es salaam city'],
+  alexandria: ['الإسكندرية', 'الاسكندرية', 'al iskandariyah', 'alexandrie'],
+  johannesburg: ['joburg', 'jozi', 'jo’burg', "jo'burg"], riyadh: ['الرياض', 'ar riyad', 'riyad'],
   'san-francisco-chinatown': ['sf chinatown'], 'new-york-chinatown': ['manhattan chinatown'],
   'los-angeles-chinatown': ['la chinatown'], 'honolulu-chinatown': [],
   'vancouver-chinatown': [], 'london-chinatown': [], 'london-banglatown': ['banglatown'],
@@ -74,6 +85,10 @@ export type StyleId = LocalStyle | 'generic'
 export type Location = { city?: string; country?: string; lat?: number; lon?: number }
 
 const countries: Record<LocalStyle, string> = {
+  'ho-chi-minh-city': 'vn', shenzhen: 'cn', suzhou: 'cn', hangzhou: 'cn', wuhan: 'cn',
+  tianjin: 'cn', chongqing: 'cn', lagos: 'ng', luanda: 'ao', kinshasa: 'cd',
+  bogota: 'co', lima: 'pe', hajipur: 'in', tehran: 'ir', bandung: 'id', 'kuala-lumpur': 'my',
+  'dar-es-salaam': 'tz', alexandria: 'eg', johannesburg: 'za', riyadh: 'sa',
   melbourne: 'au', brisbane: 'au', perth: 'au', adelaide: 'au',
   auckland: 'nz', christchurch: 'nz', 'hamilton-nz': 'nz', tauranga: 'nz',
   houston: 'us', phoenix: 'us', calgary: 'ca', ottawa: 'ca', edmonton: 'ca',
@@ -176,6 +191,7 @@ function localStyle(place: string, lat?: number, lon?: number): LocalStyle | und
       if (lat >= s && lat <= n && lon >= w && lon <= e) {
         if (id === 'los-angeles' && place === 'beverly hills') return 'beverly-hills'
         if (id === 'korea' && byName.get(place) === 'seoul') return 'seoul'
+        if (id === 'hong-kong' && byName.get(place) === 'shenzhen') return 'shenzhen'
         return id
       }
     }

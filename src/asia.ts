@@ -92,16 +92,19 @@ function beijing(sign: Sign) {
   const main = local(name,pinyin ? 34 : 39,.16)
   const sub = label(pinyin.toUpperCase(),'Archivo Narrow',16,.08)
   const w = Math.max(300,main.width+130,sub.width+130)
-  const d = plate(w,96,.4,'#087653',3)
+  const horizontal = /^[EW]$/i.test(sign.suffixDirection ?? '')
+  const ends = horizontal ? ['西W','东E'] : ['南S','北N']
+  if (/^[WS]$/i.test(sign.suffixDirection ?? '')) ends.reverse()
+  const d = plate(w,96,.4,horizontal ? '#1555ab' : '#087653',3)
   frame(d,3,white,2,1)
   for (const right of [false,true]) {
     const x = right ? w-27 : 27
-    const direction = right ? '北N' : '南S'
+    const direction = ends[right ? 1 : 0]
     center(d,local(direction[0],17),39,white,x)
     center(d,label(direction[1],'Overpass',17),71,white,x)
     const dx = right ? 1 : -1
     polygon(d,[[x+dx*13,48],[x-dx*11,44],[x-dx*11,52]],white)
-    rect(d,x+dx*22-1,12,2,72,0,white)
+    rect(d,x-dx*22-1,12,2,72,0,white)
   }
   center(d,main,pinyin ? 49 : 65)
   center(d,sub,81)
@@ -270,5 +273,6 @@ function jerusalem(sign: Sign) {
 
 export const asia = {
   singapore, bangkok, taipei, shanghai, beijing, macau,
+  shenzhen: beijing, suzhou: beijing, hangzhou: beijing, wuhan: beijing, tianjin: beijing, chongqing: beijing,
   mumbai, dhaka, dubai, 'dubai-zaabeel': zaabeel, jerusalem,
 } satisfies Record<string,(sign: Sign) => Drawing>

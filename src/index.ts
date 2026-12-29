@@ -13,6 +13,7 @@ import { britain } from './britain.js'
 import { brazil } from './brazil.js'
 import { indianMetros } from './indianMetros.js'
 import { japan } from './japan.js'
+import { cityPlates } from './cityPlates.js'
 import { neighbourhoods } from './neighbourhoods.js'
 import { dimensions, needed, paint, svg, type Context, type Size } from './drawing.js'
 import { load, type FontOptions } from './fonts.js'
@@ -31,6 +32,7 @@ const styles = {
   'los-angeles-historic': historicLA, honolulu, waikiki, chicago,
   ...europe, ...americas, ...asia, ...east, ...india, ...urduArabic, ...neighbourhoods,
   ...oceania, ...northAmerica, ...britain, ...brazil, ...indianMetros, ...japan,
+  ...cityPlates, lagos: generic, kinshasa: generic, 'dar-es-salaam': generic,
 }
 
 function layout(style: StyleId, sign: Sign) {

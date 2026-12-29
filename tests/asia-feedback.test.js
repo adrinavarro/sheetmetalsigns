@@ -3,6 +3,18 @@ import { asia } from '../src/asia.ts'
 
 const labels = d => d.items.filter(item => item.kind === 'text')
 
+it('changes the shared Chinese plate by axis, not by city', () => {
+  const road = {name:'深南大道',name2:'Shennan Dadao'}
+  const east = asia.shenzhen({...road,suffixDirection:'E'})
+  const west = asia.suzhou({...road,suffixDirection:'W'})
+  const north = asia.beijing(road)
+  expect(east.items[0].color).not.toBe(north.items[0].color)
+  expect(west.items[0].color).toBe(east.items[0].color)
+  expect(labels(east).map(t => t.value)).toEqual(['西','W','东','E',road.name,'SHENNAN DADAO'])
+  expect(labels(west).slice(0,4).map(t => t.value)).toEqual(['东','E','西','W'])
+  expect(labels(north).slice(0,4).map(t => t.value)).toEqual(['南','S','北','N'])
+})
+
 it('keeps the Zaa’beel badge and district off the standard Dubai plate', () => {
   const sign = {name:'الحمرية',name2:'Al Hamriya'}
   const plate = asia.dubai(sign)

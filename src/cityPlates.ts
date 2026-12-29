@@ -1,0 +1,74 @@
+import { center, drawing, frame, panel, plate, rect } from './drawing.js'
+import { label } from './fonts.js'
+import type { Sign } from './names.js'
+
+function hoChiMinhCity({ name, name2 }: Sign) {
+  const heading = label(name2?.trim().toUpperCase() ?? '','Barlow',15,0,true)
+  const street = label(name.trim().toUpperCase(),'Barlow',26,0,true)
+  const h = Math.max(112,street.ascent+street.descent+40+(heading.width ? heading.ascent+heading.descent+8 : 0))
+  const d = plate(Math.max(210,street.width+46,heading.width+46),h,.4,'#123c91',2)
+  frame(d,9,'#fff',1.5,8)
+  const top = heading.width ? 20+heading.ascent+heading.descent+8 : 20
+  center(d,heading,20+heading.ascent)
+  center(d,street,(top+h-20+street.ascent-street.descent)/2)
+  return d
+}
+
+function bandung({ name, name2 }: Sign) {
+  const street = label(name.trim().toUpperCase(),'DINish',29,.03)
+  const sundanese = label(name2?.trim() ?? '','Noto Sans Sundanese',20)
+  const h = sundanese.width ? 67+sundanese.ascent+sundanese.descent+14 : 78
+  const d = plate(Math.max(236,street.width+40,sundanese.width+40),h,.34,'#085437',6)
+  frame(d,4,'#fff',2,3)
+  center(d,street,sundanese.width ? 46 : 53)
+  center(d,sundanese,62+sundanese.ascent)
+  return d
+}
+
+function kualaLumpur({ name, name2 }: Sign) {
+  const current = label(name.trim().toUpperCase(),'Barlow Condensed',32,.018)
+  const former = label(name2?.trim().toUpperCase() ?? '','Barlow Condensed',16,.025)
+  const width = Math.max(240,current.width+40,former.width+36)
+  const d = drawing(width,76,.3,0,former.width ? 44 : 0)
+  panel(d,'#14469a',5)
+  rect(d,4,4,width-8,68,2,'#fff',2)
+  center(d,current,54)
+  if (former.width) {
+    const w = Math.max(width*.45,former.width+34)
+    panel(d,'#fff',3,{ x:(width-w)/2, y:82, width:w, height:38 })
+    center(d,former,109,'#182235')
+  }
+  return d
+}
+
+function luanda({ name }: Sign) {
+  const street = label(name.trim().toUpperCase(),'Tinos',27,.035)
+  const d = plate(Math.max(240,street.width+58),92,.3,'#282c2e',1)
+  const brass = '#efcd83'
+  frame(d,7,brass,1.5)
+  for (const x of [15,d.width-15]) for (const y of [15,77]) rect(d,x-2,y-2,4,4,2,brass)
+  center(d,street,60,brass)
+  return d
+}
+
+function bogota({ name, name2 }: Sign) {
+  const road = label(name.trim().toUpperCase(),'Barlow Condensed',38)
+  const common = label(name2?.trim().toUpperCase() ?? '','Barlow Condensed',16)
+  const d = plate(Math.max(186,road.width+34,common.width+34),common.width ? 102 : 74,.23,'#254f44',5)
+  frame(d,4,'#fff',2,3)
+  center(d,road,56)
+  center(d,common,85)
+  return d
+}
+
+function lima({ name }: Sign) {
+  const street = label(name.trim().toUpperCase(),'Libre Baskerville',24,.03)
+  const d = plate(Math.max(212,street.width+44),84,.25,'#f4c343',2)
+  const ink = '#29231e'
+  frame(d,5,ink,2)
+  frame(d,9,ink,1)
+  center(d,street,54,ink)
+  return d
+}
+
+export const cityPlates = { 'ho-chi-minh-city': hoChiMinhCity, bandung, 'kuala-lumpur': kualaLumpur, luanda, bogota, lima }

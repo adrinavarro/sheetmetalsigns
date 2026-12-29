@@ -133,6 +133,31 @@ try {
   await page.locator('#local select').selectOption({index:2})
   assert.equal(await page.inputValue('#detail'),'Midōsuji')
   assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
+  for (const [query,id,slug] of [
+    ['Sài Gòn','ho-chi-minh-city','ho-chi-minh-city'], ['हाजीपुर','ahmedabad','hajipur'],
+    ['Joburg','cape-town','johannesburg'], ['Léopoldville','generic','kinshasa'],
+    ['Tientsin','beijing','tianjin'], ['深圳市','beijing','shenzhen'],
+  ]) {
+    await page.fill('#search',query)
+    await card(id).click()
+    assert.equal(new URL(page.url()).hash,`#${slug}`)
+    await page.waitForSelector('#save:enabled')
+    assert.equal(await page.evaluate(() => document.body.scrollWidth),380)
+  }
+  assert.equal(await page.inputValue('.fields select'),'E')
+  await page.locator('.fields select').selectOption('N')
+  await page.fill('#street','Custom Road')
+  assert.equal(await page.inputValue('.fields select'),'N')
+  await page.fill('#detail','Custom Pinyin')
+  await page.waitForSelector('canvas[aria-label*="Custom Pinyin"]')
+  await page.goto('http://localhost/signs/index.html#bandung')
+  await page.waitForSelector('canvas[aria-label*="Braga"]')
+  await page.goto('http://localhost/signs/index.html#shenzhen')
+  await page.waitForSelector('canvas[aria-label*="Shennan Dadao"]')
+  assert.equal(await page.inputValue('.fields select'),'E')
+  const png = page.waitForEvent('download')
+  await page.click('#save')
+  assert.equal((await png).suggestedFilename(),'shenzhen-sign.png')
   await page.goto('http://localhost/signs/index.html#new-delhi')
   await page.waitForSelector('canvas[aria-label*="Akbar Road"]')
   const delhi = examples.find(([id]) => id === 'new-delhi')[2][0]

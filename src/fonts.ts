@@ -3,10 +3,11 @@ import type { Context } from './drawing.js'
 
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
-type Face = 'Archivo Narrow' | 'Barlow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' |
+type Face = 'Archivo Narrow' | 'Barlow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' | 'Noto Sans Sundanese' |
   'DINish' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
 
 const capRatio: Record<Face, number> = {
+  'Noto Sans Sundanese': .75,
   Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711, Cabin: .7,
   'Archivo Narrow': .686, Barlow: .7, 'Barlow Condensed': .7, 'Gothic A1': .8,
   'Libre Baskerville': .77, DINish: .69, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
@@ -14,7 +15,8 @@ const capRatio: Record<Face, number> = {
 
 // Separate CSS names prevent a late Latin-ext load from replacing the base face.
 const catalog = Object.entries(metrics).map(([file, [family, weight, em, chars, widths]]) => {
-  const extra = file.includes('latin-ext') ? ' Ext' : file.includes('cyrillic-ext') ? ' Cyrillic Ext'
+  const extra = file.includes('vietnamese') ? ' Vietnamese'
+    : file.includes('latin-ext') ? ' Ext' : file.includes('cyrillic-ext') ? ' Cyrillic Ext'
     : file.includes('cyrillic') ? ' Cyrillic' : ''
   const font = { family: `SMS ${family}${extra}`, weight, file }
   const advances = new Map(Array.from(chars, (ch, i) => [ch, widths[i] / em]))
@@ -105,7 +107,8 @@ export function label(value: string, face: Face, cap: number, tracking = 0, gene
   const { fonts, missing, advance, first } = coverage(value,face,generic,tracking)
   if (!generic && value && first && !fonts.length) fonts.push(first)
   // The local CJK plates were sized for full ems, including their punctuation.
-  const device = missing && (generic || /[\p{Script=Greek}\p{Script=Georgian}\p{Script=Armenian}\p{Script=Ethiopic}]/u.test(value) || joined.test(value) || rtl.test(value))
+  const device = face === 'Noto Sans Sundanese' || (missing && (generic || joined.test(value) || rtl.test(value)
+    || /[\p{Script=Greek}\p{Script=Georgian}\p{Script=Armenian}\p{Script=Ethiopic}]/u.test(value)))
   const local = face === 'Bengali' ? '"Kohinoor Bangla", "Noto Sans Bengali", "Nirmala UI", '
     : face === 'Japanese' ? '"Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", '
     : face === 'Chinese' ? '"PingFang HK", "Microsoft JhengHei", "Noto Sans CJK HK", '

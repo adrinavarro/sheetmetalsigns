@@ -32,6 +32,8 @@
     h2 span { font: 13px ui-monospace, monospace; color: #47647b; margin-right: 14px; vertical-align: 2px }
     .plates { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 30px 3vw; align-items: center }
     .plate { display: grid; place-items: center; justify-self: center }
+    .plate[data-city] { position: relative; margin-bottom: 20px }
+    .plate[data-city]::after { content: attr(data-city); position: absolute; top: calc(100% + 7px); color: #41586a; font-size: 14px; white-space: nowrap }
     .plate > * { width: 100%; height: auto; display: block; filter: drop-shadow(0 2px 1px #15304442) drop-shadow(0 6px 6px #22405722) }
     [role=alert] { color: #932136 }
     @media (max-width: 860px) {
@@ -56,7 +58,7 @@
         <path fill="currentColor" d="M22 1h4v44h-4zM2 5h38l7 7-7 7H2zM1 29l7-7h38v14H8z"/>
         <path stroke="#d2e1eb" stroke-width="3" d="M8 12h27M13 29h27"/>
       </svg>sheetmetalsigns</h1>
-      <p><span id="count"></span> street sign styles in TypeScript.</p>
+      <p><span id="count"></span> in TypeScript.</p>
     </div>
     <nav aria-label="Gallery controls">
       <select aria-label="Jump to city"><option value="">Jump to city</option></select>
@@ -72,7 +74,7 @@
     import { examples } from './signs.js'
 
     const gallery = document.querySelector('main')
-    document.querySelector('#count').textContent = examples.length
+    document.querySelector('#count').textContent = `${examples.length} street sign styles · ${examples.flatMap(row => row[2]).length} examples`
     const menu = document.querySelector('select')
     const plates = []
     for (const [i, [id, city, signs]] of examples.entries()) {
@@ -84,7 +86,12 @@
         const box = document.createElement('div')
         box.className = 'plate'
         box.setAttribute('role', 'img')
-        box.setAttribute('aria-label', [sign.name, sign.name2, sign.name3, sign.name4, sign.block, sign.suffixDirection, sign.district].filter(Boolean).join(' '))
+        if (sign.city) {
+          box.dataset.city = sign.city
+          if (sign.slug !== id) box.id = sign.slug
+          menu.add(new Option(`${sign.city} — ${sign.name}`, sign.slug))
+        }
+        box.setAttribute('aria-label', [sign.city, sign.name, sign.name2, sign.name3, sign.name4, sign.block, sign.suffixDirection, sign.district].filter(Boolean).join(' '))
         section.lastChild.append(box)
         const { width, height, plate } = measure(id, sign)
         const ideal = id === 'london' ? 390*width : (id === 'paris' ? 110 : 83)*width/plate.height

@@ -9,6 +9,7 @@ both the copyright notice above the license and the font's name records.
 | Archivo Narrow 700 | Version 3.002 | [@fontsource/archivo-narrow 5.3.1](https://www.npmjs.com/package/@fontsource/archivo-narrow/v/5.3.1) | [OFL 1.1](fonts/archivo-narrow-OFL.txt) | None | latin-ext, unchanged | 10,852 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | latin, unchanged | 22,772 |
 | Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | latin-ext, unchanged | 14,968 |
+| Barlow 600 | Version 1.408 | [@fontsource/barlow 5.3.1](https://www.npmjs.com/package/@fontsource/barlow/v/5.3.1) | [OFL 1.1](fonts/barlow-OFL.txt) | None | vietnamese, unchanged | 7,896 |
 | Barlow Condensed 600 | Version 1.408 | [@fontsource/barlow-condensed 5.3.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/5.3.1) | [OFL 1.1](fonts/barlow-condensed-OFL.txt) | None | latin, unchanged | 22,308 |
 | Barlow Condensed 600 | Version 1.408 | [@fontsource/barlow-condensed 5.3.1](https://www.npmjs.com/package/@fontsource/barlow-condensed/v/5.3.1) | [OFL 1.1](fonts/barlow-condensed-OFL.txt) | None | latin-ext, unchanged | 14,516 |
 | Cabin 400 | Version 3.001 | [@fontsource/cabin 5.3.1](https://www.npmjs.com/package/@fontsource/cabin/v/5.3.1) | [OFL 1.1](fonts/cabin-OFL.txt) | None | latin, unchanged | 16,776 |
@@ -19,6 +20,7 @@ both the copyright notice above the license and the font's name records.
 | Gothic A1 700 | Version 2.50 | [@fontsource/gothic-a1 5.3.1](https://www.npmjs.com/package/@fontsource/gothic-a1/v/5.3.1) | [OFL 1.1](fonts/gothic-a1-OFL.txt) | None | KS X 1001 syllables, ASCII digits, space and punctuation; unhinted | 108,376 |
 | Libre Baskerville 700 | Version 2.005 | [@fontsource/libre-baskerville 5.3.1](https://www.npmjs.com/package/@fontsource/libre-baskerville/v/5.3.1) | [OFL 1.1](fonts/libre-baskerville-OFL.txt) | None | latin, unchanged | 20,436 |
 | Libre Baskerville 700 | Version 2.005 | [@fontsource/libre-baskerville 5.3.1](https://www.npmjs.com/package/@fontsource/libre-baskerville/v/5.3.1) | [OFL 1.1](fonts/libre-baskerville-OFL.txt) | None | latin-ext, unchanged | 21,708 |
+| Noto Sans Sundanese 600 | Version 2.005 | [@fontsource/noto-sans-sundanese 5.3.1](https://www.npmjs.com/package/@fontsource/noto-sans-sundanese/v/5.3.1) | [OFL 1.1](fonts/noto-sans-sundanese-OFL.txt) | None | sundanese, unchanged | 5,352 |
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | latin, unchanged | 17,536 |
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | latin-ext, unchanged | 20,672 |
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | cyrillic, unchanged | 11,068 |

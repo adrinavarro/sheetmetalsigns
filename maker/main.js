@@ -14,6 +14,14 @@ const message = document.querySelector('[role=alert]')
 const save = document.querySelector('#save')
 const fonts = { base: './fonts/' }
 const fields = {
+  'ho-chi-minh-city': ['name2', 'Street type (above)'],
+  bandung: ['name2', 'Sundanese name'],
+  'kuala-lumpur': ['name2', 'Former name'],
+  bogota: ['name2', 'Common name'],
+  tehran: ['name2', 'Romanization'],
+  alexandria: ['name2', 'French name'],
+  riyadh: ['name2', 'English name'],
+  beijing: ['name2', 'Pinyin'],
   ...Object.fromEntries(examples.filter(([id]) => id.endsWith('-chinatown'))
     .map(([id]) => [id, ['name2', 'Chinese name']])),
   'london-banglatown': ['name2', 'Bengali name'],
@@ -56,7 +64,7 @@ const fields = {
   macau: ['name2', 'Chinese name'],
   dubai: ['name2', 'Arabic name'],
   ...Object.fromEntries(['helsinki', 'brussels', 'dublin', 'athens', 'bangkok', 'taipei',
-    'shanghai', 'beijing', 'mumbai', 'jerusalem', 'wellington']
+    'shanghai', 'mumbai', 'jerusalem', 'wellington']
     .map(id => [id, ['name2', 'Second line']])),
   'rio-de-janeiro': ['name2', 'Biography'],
   vienna: ['district', 'District'],
@@ -151,6 +159,7 @@ async function render() {
 }
 
 function select(id, sample) {
+  const previousAxis = additional.get('suffixDirection')?.value
   style = id
   localExample = sample
   const example = sample ?? examples.find(([key]) => key === id)[2][0]
@@ -184,6 +193,18 @@ function select(id, sample) {
     add('block', 'PIN code', sample?.block)
   }
   if (id === 'guangzhou') add('name4', 'Right cross street', sample?.name4)
+  if (id === 'beijing') {
+    const label = document.createElement('label')
+    const axis = document.createElement('select')
+    for (const [value, title] of [['N', 'South → North'], ['E', 'West → East'], ['S', 'North → South'], ['W', 'East → West']]) {
+      axis.add(new Option(title, value))
+    }
+    axis.value = sample ? sample.suffixDirection ?? 'N' : previousAxis ?? selected.suffixDirection ?? 'N'
+    axis.onchange = render
+    label.append('Street direction', axis)
+    save.before(label)
+    additional.set('suffixDirection', axis)
+  }
   if (id === 'chennai') add('block', 'Ward', sample?.block)
   if (id === 'rio-de-janeiro') add('block', 'Postal code', sample?.block)
   if (['warsaw', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
@@ -215,9 +236,10 @@ function choose(card, sample, showSample, writeHash = true) {
   selected = sample
   if (writeHash) history.replaceState(null, '', `#${sample.slug ?? card.id}`)
   card.radio.checked = true
-  local.parentElement.hidden = !sample.city
-  if (sample.city) {
-    local.replaceChildren(...card.choices.map(sign => new Option(`${sign.city} — ${sign.name}`)))
+  const grouped = card.choices.some(sign => sign.city)
+  local.parentElement.hidden = !grouped
+  if (grouped) {
+    local.replaceChildren(...card.choices.map(sign => new Option(sign.city ? `${sign.city} — ${sign.name}` : sign.name)))
     local.selectedIndex = card.choices.indexOf(sample)
   }
   if (showSample) select(card.id, sample)

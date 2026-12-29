@@ -6,6 +6,26 @@ import { generic, hongKong, korea, tokyo } from '../src/world.ts'
 import { gothic } from '../src/gothic.ts'
 
 describe('local naming', () => {
+  it('resolves local spellings to the same plate as their maker examples', () => {
+    for (const [city,country,slug] of [
+      ['Sài Gòn','VN','ho-chi-minh-city'], ['深圳市','CN','shenzhen'], ['Èkó','NG','lagos'],
+      ['Luanda','AO','luanda'], ['Léopoldville','CD','kinshasa'], ['Bogotá D.C.','CO','bogota'],
+      ['Lima','PE','lima'], ['हाजीपुर','IN','hajipur'], ['تهران','IR','tehran'],
+      ['Bandoeng','ID','bandung'], ['KL','MY','kuala-lumpur'], ['Dar es Salaam','TZ','dar-es-salaam'],
+      ['蘇州','CN','suzhou'], ['Hangchow','CN','hangzhou'], ['武漢','CN','wuhan'],
+      ['Tientsin','CN','tianjin'], ['الإسكندرية','EG','alexandria'], ['Jozi','ZA','johannesburg'],
+      ['Chungking','CN','chongqing'], ['Ar-Riyāḑ','SA','riyadh'],
+    ]) {
+      expect(styleFor({city,country}),city).toBe(slug)
+      expect(styleFor({city,country:'US'}),city).toBeUndefined()
+      const matches = examples.flatMap(([id,,signs]) => signs
+        .filter(s => (s.slug ?? id) === slug).map(s => [id,s]))
+      expect(matches,city).toHaveLength(1)
+      const [[id,sign]] = matches
+      expect(toSVG(slug,sign)).toBe(toSVG(id,sign))
+    }
+  })
+
   it('distinguishes Seoul from national plates and matches local council names', () => {
     expect(styleFor({city:'서울',country:'KR',lat:37.56,lon:126.98})).toBe('seoul')
     expect(styleFor({city:'Seoul',country:'US'})).toBeUndefined()
@@ -135,7 +155,8 @@ describe('style lookup', () => {
       expect(styleFor({city,country})).toBe(id)
       expect(styleFor({city,country:'CA'})).toBeUndefined()
     }
-    expect(styleFor({city:'Shenzhen',country:'CN',lat:22.5431,lon:114.0579})).toBeUndefined()
+    expect(styleFor({city:'Shenzhen',country:'CN',lat:22.5431,lon:114.0579})).toBe('shenzhen')
+    expect(styleFor({city:'深圳市',country:'HK',lat:22.5431,lon:114.0579})).toBeUndefined()
     expect(styleFor({country:'hK',lat:22.32,lon:114.17})).toBe('hong-kong')
     expect(styleFor({country:'fr',lat:29.9575,lon:-90.063})).toBeUndefined()
     expect(styleFor({country:'jp',lat:21.278,lon:-157.827})).toBeUndefined()
@@ -327,6 +348,16 @@ describe('centre-line lettering', () => {
 })
 
 describe('metal and SVG', () => {
+  it('removes the separate former-name plate in Kuala Lumpur when cleared', () => {
+    const name = 'Jalan Tuanku Abdul Rahman'
+    const current = measure('kuala-lumpur',{name})
+    const pair = measure('kuala-lumpur',{name,name2:'Jalan Batu Road'})
+    expect(pair.outline).toHaveLength(2)
+    expect(pair.height).toBeGreaterThan(current.height)
+    expect(current.outline).toHaveLength(1)
+    expect(current.height).toBe(current.plate.height)
+  })
+
   it('keeps the Macao tile grid fixed and separates the two scripts regardless of input order', () => {
     const name = 'Avenida Doutor Stanley Ho', name2 = '何鴻燊博士大馬路'
     const svg = toSVG('macau',{name,name2})

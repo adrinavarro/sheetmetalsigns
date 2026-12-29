@@ -446,5 +446,5 @@ export const americas = {
   toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
   'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
   'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
-  sydney, wellington, 'cape-town': capeTown,
+  sydney, wellington, 'cape-town': capeTown, johannesburg: capeTown,
 } satisfies Record<string, (sign: Sign) => Drawing>

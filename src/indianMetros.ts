@@ -71,11 +71,11 @@ function chennai(sign: Sign) {
 }
 
 function ahmedabad(sign: Sign) {
-  const { width, height, draw } = inscriptions(sign,/\p{Script=Gujarati}/u)
+  const { width, height, draw } = inscriptions(sign,/[\p{Script=Gujarati}\p{Script=Devanagari}]/u)
   const d = plate(width,height,.35,'#075789',5)
   frame(d,4,'#fff',2,3)
   draw(d,0,'#fff',true)
   return d
 }
 
-export const indianMetros = { bengaluru, hyderabad, chennai, ahmedabad } satisfies Record<string,(sign: Sign) => Drawing>
+export const indianMetros = { bengaluru, hyderabad, chennai, ahmedabad, hajipur: ahmedabad } satisfies Record<string,(sign: Sign) => Drawing>
