@@ -223,7 +223,7 @@ export const examples = [
   ['dubai', 'Dubai', [{ name: 'Al Hamriya', name2: 'الحمرية' }, { name: 'Al Majles St', name2: 'شارع المجلس' }]],
   ['dubai-zaabeel', 'Dubai · Zaa’beel 1 rollout', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
-  ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '900–1000' }, { name: 'Florida' }]],
+  ['buenos-aires', 'Buenos Aires', [{ name: 'Av. Corrientes', block: '1100-1200', arrow: 'right' }, {name: 'Av. Córdoba', block: '500-600', arrow: 'left'}, {name:'Av. del Libertador', block: '6200-6300', 'district': 13 }, { name: 'Florida', block:'700-600', arrow: 'pedestrian' }]],
   ['sao-paulo', 'São Paulo', [
     { name: 'Avenida Paulista', block: '01310-200', range: { from: 1512, to: 2132 } },
     { name: 'Rua Augusta' },

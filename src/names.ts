@@ -5,7 +5,7 @@ export type Sign = {
   name4?: string
   green?: boolean
   block?: string | number
-  arrow?: 'left' | 'right'
+  arrow?: 'left' | 'right' | 'pedestrian'
   outer?: 'left' | 'right'
   suffixDirection?: string
   district?: string | number
