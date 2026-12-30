@@ -170,16 +170,17 @@ function koreanPlate(sign: Sign, local: string) {
   const range = sign.range ? from.width+to.width+56 : 0
   const w = Math.max(320,main.width+range+86,roman.width+91)
   const d = koreanShape(w,right)
-  const end = w-(right ? 52 : 18)
   if (sign.range) {
-    const x = right ? 18 : 49
+    const x = right ? w-49-from.width-28-to.width : 49
     put(d,from,x,41)
     put(d,to,x+from.width+28,41)
     const arrow: Point[] = [[0,0],[8,-8],[10,-6],[5,-1.6],[17,-1.6],[17,1.6],[5,1.6],[10,6],[8,8]]
     polygon(d,arrow.map(([a,b]) => [x+from.width+5+(sign.arrow === 'right' ? 17-a : a),33+b]),'#fff')
   }
-  put(d,main,end,roman.width ? 47 : 62,'#fff','right')
-  put(d,roman,end,80,'#fff','right')
+  // The name sits at the flat end and the house numbers by the point.
+  const side = right ? 'left' : 'right', x = right ? 18 : w-18
+  put(d,main,x,roman.width ? 47 : 62,'#fff',side)
+  put(d,roman,x,80,'#fff',side)
   return d
 }
 

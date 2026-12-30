@@ -30,3 +30,12 @@ it('gives Korean plates a rounded white cap that is wider than the rest of the e
     expect(white.filter(([x]) => Math.abs(x-side(white)) < 3).length).toBeGreaterThan(4)
   }
 })
+
+it('puts a Korean name at the flat end and the house numbers by the point', () => {
+  const at = (outer) => korea({name:'인사동7길',name2:'Insadong 7-gil',range:{from:1,to:44},outer})
+    .items.filter(item => item.kind === 'text').map(item => [item.value,item.x])
+  const left = Object.fromEntries(at('left')), right = Object.fromEntries(at('right'))
+  expect(left['1']).toBeLessThan(left['인사동7길'])
+  expect(right['1']).toBeGreaterThan(right['인사동7길'])
+  expect(right['인사동7길']).toBeCloseTo(right['Insadong 7-gil'],0)
+})
