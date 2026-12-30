@@ -189,8 +189,11 @@ function portlandHistoric(sign: Sign) {
   return d
 }
 
+const ordinals = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
 function portlandChinatown(sign: Sign) {
-  const { start, name, kind } = parts(sign.name)
+  const { start, name: plain, kind } = parts(sign.name)
+  // The photographed sign spells its number out.
+  const name = ordinals[Number(/^(\d+)(?:st|nd|rd|th)$/i.exec(plain)?.[1])-1] ?? plain
   const main = gothic([start || String(sign.district ?? '').toUpperCase(),name.toUpperCase()].filter(Boolean).join(' '),38,.86,.115,.18)
   const suffix = gothic(kind.toUpperCase(),38,.86,.115,.18)
   const han = label(String(sign.name2 ?? '').trim(),'Chinese',22,.3)

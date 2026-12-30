@@ -36,3 +36,9 @@ it("picks each Portland district's topper by name and invents no block", () => {
   expect(toSVG('portland-historic',{ name:'Northeast Knott Street',name2:'Irvington' }))
     .toBe(toSVG('portland-historic',{ name:'NE Knott St',name2:'Irvington' }))
 })
+
+it('spells a low number out in Portland Chinatown', () => {
+  const name2 = '西北第四街'
+  expect(toSVG('portland-chinatown',{ name:'Northwest 4th Avenue',name2 }))
+    .toBe(toSVG('portland-chinatown',{ name:'NW Fourth Avenue',name2 }))
+})
