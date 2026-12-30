@@ -17,6 +17,8 @@ export const typefaces = {
   'helsinki-old': 'Koru (Katukoru). The preview uses Helsinki Enamel, our own drawing of the historic lettering.',
   // https://diario.madrid.es/blog/notas-de-prensa/madrid-fabrica-una-media-de-370-placas-nuevas-al-ano-para-sus-vias-y-sustituye-612/
   madrid: 'Gill Sans MT Condensed. The preview uses Madrid Enamel, our own drawing of the lettering.',
+  // https://pedroreina.net/pm/
+  'madrid-tiles': 'Painted by hand. The preview uses Madrid Tile, our own drawing of the brushed capitals.',
   // https://krakow.pl/zalacznik/295049
   krakow: 'Di Grotesk.',
   // https://bip.nieruchomoscigda.pl/file/nz/38671#page=4

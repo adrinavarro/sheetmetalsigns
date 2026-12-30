@@ -9,6 +9,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from helsinki import build_enamel
 from madrid import build_madrid
+from madrid_tiles import build_tiles
 
 out = Path("fonts")
 out.mkdir(exist_ok=True)
@@ -93,8 +94,9 @@ for slug, weight, *name in faces:
         rfn = "Stardos" if reserved and slug == "stardos-stencil" else "Encode Sans" if reserved and slug == "encode-sans-condensed" else "See license" if reserved else "None"
         rows.append(f"| {family} {weight} | {revision} | {source} | [{license_name}]({license_path}) | {rfn} | {change} | {dest.stat().st_size:,} |")
 
-for slug, build in [("helsinki", build_enamel), ("madrid", build_madrid)]:
-    enamel = out / f"{slug}-enamel.woff2"
+for name, slug, build in [("helsinki-enamel", "helsinki", build_enamel), ("madrid-enamel", "madrid", build_madrid),
+                          ("madrid-tile", "madrid_tiles", build_tiles)]:
+    enamel = out / f"{name}.woff2"
     build(enamel)
     font = TTFont(enamel)
     family = font["name"].getDebugName(1)

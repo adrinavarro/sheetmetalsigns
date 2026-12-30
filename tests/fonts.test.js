@@ -84,6 +84,24 @@ it('sets the Madrid plate in its own capitals at the city’s sizes', () => {
   expect(fontsFor('madrid',{name:'Calle de Dvořák'}).map(f => f.family).join()).toContain('Barlow Condensed')
 })
 
+it('letters the Madrid tiles with a smaller article and breaks long names', () => {
+  const sizes = svg => Object.fromEntries([...svg.matchAll(/font-size="([\d.]+)".*?>([^<]+)<\/text>/g)].map(([,size,text]) => [text,Number(size)]))
+  const short = sizes(toSVG('madrid-tiles',{name:'Calle de la Alameda'}))
+  expect(Object.keys(short)).toEqual(['CALLE','DE LA','ALAMEDA'])
+  expect(short['DE LA']).toBeLessThan(short.CALLE)
+  expect(short.ALAMEDA).toBeGreaterThan(short.CALLE)
+  expect(Object.keys(sizes(toSVG('madrid-tiles',{name:'Calle de la Maestra Justa Freire'})))).toEqual(['CALLE','DE LA','MAESTRA','JUSTA FREIRE'])
+  expect(Object.keys(sizes(toSVG('madrid-tiles',{name:'Gran Vía'})))).toEqual(['GRAN VÍA'])
+  const scene = name => toSVG('madrid-tiles',{name}).split('<text')[0]
+  const [avenue,tree,square,street] = ['Calle de la Alameda','Calle del Almendro','Plaza de Lavapiés','Calle de Cuchilleros'].map(scene)
+  expect(new Set([avenue,tree,square,street]).size).toBe(4)
+  expect(scene('Paseo del Prado')).toBe(avenue)
+  expect(scene('Calle del Árbol')).toBe(tree)
+  expect(scene('Plaza Mayor')).toBe(square)
+  expect(scene('Calle de Florencia')).toBe(street)
+  expect(fontsFor('madrid-tiles',{name:'Calle del Águila'}).map(f => f.family)).toEqual(['SMS Madrid Tile'])
+})
+
 it('centers Bengali lettering using the local face and joined-script shaping', () => {
   const sign = {name:'ধানমন্ডি'}
   expect(fontsFor('dhaka',sign)).toEqual([])
