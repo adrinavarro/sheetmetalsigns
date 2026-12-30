@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-151 designs with 342 examples and download a transparent PNG. Local examples appear by default;
+151 designs with 343 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -128,7 +128,7 @@ Readers' photographs and corrections, December 2026:
 | [Ankara](https://tactile.earth/signs/#ankara), [Izmir](https://tactile.earth/signs/#izmir) | One reader's photographs. Municipal emblems and transit pictograms are left out. |
 | [Philadelphia](https://tactile.earth/signs/#philadelphia), [Chinatown](https://tactile.earth/signs/#philadelphia-chinatown) | [The six-sided blade](https://hiddencityphila.org/2013/06/signs-of-change/). A numeric `block` supplies both ends, `suffixDirection` the yellow compass letter. Names of up to six letters get the bell, as on a photographed Palmer St blade. 第十街 is a translation, not a transcribed sign. |
 | [Montréal](https://tactile.earth/signs/#montreal) | One reader's photograph of Rue Saint-André. The city's rosette is its official mark, so it is left out. |
-| [Helsinki](https://tactile.earth/signs/#helsinki), [old enamel](https://tactile.earth/signs/#helsinki-old) | [Street signs in Helsinki](https://commons.wikimedia.org/wiki/Category:Street_name_signs_in_Helsinki). |
+| [Helsinki](https://tactile.earth/signs/#helsinki), [old enamel](https://tactile.earth/signs/#helsinki-old) | [Street signs in Helsinki](https://commons.wikimedia.org/wiki/Category:Street_name_signs_in_Helsinki). The city calls the historic face [Koru or Katukoru](https://www.kirjastot.fi/kysy/mika-on-helsingin-keskustan-vanhempien). Helsinki Enamel is an independent alphabet drawn from photographs, not the city font. |
 | [Kuala Lumpur](https://tactile.earth/signs/#kuala-lumpur) | `block` is the postcode on the orange line. |
 | [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Contributed by [manucorsu](https://github.com/manucorsu). The [walking figure](https://commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg) is CC0. |
 | [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
@@ -285,4 +285,4 @@ The two transit-only assets use the pinned sources in [FONTS.md](FONTS.md):
 copy the upright Daikonic WOFF2 unchanged with its OFL and NOTICE, and run
 `fonttools ttLib.woff2 compress MetroSongTC-Medium.ttf -o fonts/MetroSongTC-Medium.woff2`
 with the upstream LICENSE alongside as `fonts/MetroSong-OFL.txt`.
-Code: [MIT](LICENSE). Bundled fonts: SIL OFL 1.1 or Apache 2.0 (Roboto Slab).
+Code and [Helsinki Enamel](scripts/helsinki.py): [MIT](LICENSE). Third-party fonts: SIL OFL 1.1 or Apache 2.0 (Roboto Slab).

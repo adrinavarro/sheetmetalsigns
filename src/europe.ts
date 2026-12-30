@@ -243,20 +243,20 @@ function helsinki({ name, name2 }: Sign) {
 
 // The old centre keeps one narrow enamel strip per language.
 function helsinkiOld({ name, name2 }: Sign) {
-  const rows = [name,name2].map(value => label(text(value).toLocaleUpperCase('fi'),'Barlow Condensed',26,.09))
+  const rows = [name,name2].map(value => label(text(value).toLocaleUpperCase('fi'),'Helsinki Enamel',29))
     .filter(run => run.width)
-  const w = Math.max(200,...rows.map(run => run.width+54))
-  const d = drawing(w,rows.length*48-2,.13*rows.length)
-  if (rows.length > 1) rect(d,2,44,w-4,6,0,'#4a4843')
+  const w = Math.max(200,...rows.map(run => run.width+30))
+  const d = drawing(w,rows.length*46,.13*rows.length)
   rows.forEach((run,i) => {
-    const y = i*48
+    const y = i*46
     panel(d,'#f3f2ea',2,{ x:0,y,width:w,height:46 })
     rect(d,1,y+1,w-2,44,1.5,'#00000040',1)
-    for (const x of [9,w-9]) {
-      rect(d,x-2.5,y+20.5,5,5,2.5,'#55534d')
-      path(d,'M-1.4 .7L1.4 -.7','#c2bfb5',.7,x,y+23)
+    for (const x of [6,w-6]) {
+      rect(d,x-4,y+19,8,8,4,'#aaa597')
+      rect(d,x-3,y+20,6,6,3,'#373532')
+      path(d,'M-1.7 -.8L1.7 .8','#908c80',.7,x,y+23)
     }
-    center(d,run,y+37,ink)
+    center(d,run,y+38,'#1c1c24')
   })
   return d
 }

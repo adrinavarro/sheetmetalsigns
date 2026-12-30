@@ -14,6 +14,7 @@ export const typefaces = {
   istanbul: 'Kent, drawn for the city by Yetkin Başarır.',
   montreal: 'Univers 55 for the street type and direction, Univers 65 for the name, according to a local reader.',
   helsinki: 'Helvetica, according to a local reader.',
+  'helsinki-old': 'Koru (Katukoru). The preview uses Helsinki Enamel, our own drawing of the historic lettering.',
   // https://krakow.pl/zalacznik/295049
   krakow: 'Di Grotesk.',
   // https://bip.nieruchomoscigda.pl/file/nz/38671#page=4

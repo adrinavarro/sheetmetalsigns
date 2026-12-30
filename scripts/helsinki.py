@@ -1,0 +1,114 @@
+"""Original capitals for Helsinki's bilingual enamel strips, drawn on a 100-unit cap."""
+from unicodedata import normalize
+
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.cu2quPen import Cu2QuPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.svgLib.path import parse_path
+
+
+# Ink width and outline, with the top at 0 and baseline at 100.
+oval = ("M28 -1Q55 -1 55 50Q55 101 28 101Q1 101 1 50Q1 -1 28 -1Z"
+        "M28 4Q17 4 17 50Q17 96 28 96Q39 96 39 50Q39 4 28 4Z")
+letters = {
+    "A": (57, "M0 100L22 5L21 0H39L57 100H41L36 73H12L7 100Z M13 67H35L26 10Z"),
+    "B": (51, "M0 0H23Q49 0 49 24Q49 43 34 47Q51 50 51 73Q51 100 24 100H0L1 95V5Z"
+              "M16 5V45H21Q34 45 34 24Q34 5 21 5Z M16 50V95H22Q35 95 35 73Q35 50 21 50Z"),
+    "C": (49, "M47 1V27H43Q39 4 29 4Q16 4 16 50Q16 95 30 95Q41 95 44 72H49Q47 101 28 101"
+              "Q0 101 0 50Q0 -1 29 -1Q36 -1 42 3Z"),
+    "D": (52, "M0 0H21Q52 0 52 50Q52 100 22 100H0L1 95V5Z M16 5V95H21Q36 95 36 50Q36 5 21 5Z"),
+    "E": (47, "M0 0H46V25H43Q41 5 26 5H16V45H22Q30 45 31 34H34V62H31Q30 50 22 50H16V95H24"
+              "Q42 95 44 73H47V100H0L1 95V5Z"),
+    "F": (46, "M0 0H46V25H42Q40 5 28 5H16V46H22Q30 46 31 34H35V63H31Q30 51 22 51H16V95L17 100H0L1 95V5Z"),
+    "G": (52, "M48 1V27H44Q40 4 29 4Q16 4 16 50Q16 96 29 96Q37 96 37 79V56L31 53V50H52V100H49L44 94"
+              "Q37 101 28 101Q0 101 0 50Q0 -1 29 -1Q36 -1 42 3Z"),
+    "H": (51, "M0 0H17L16 5V45H35V5L34 0H51L50 5V95L51 100H34L35 95V51H16V95L17 100H0L1 95V5Z"),
+    "I": (17, "M0 0H17L16 5V95L17 100H0L1 95V5Z"),
+    "J": (39, "M22 0H39L38 5V76Q38 101 17 101Q0 101 0 80H6Q7 95 15 95Q23 95 23 78V5Z"),
+    "K": (54, "M0 0H17L16 5V49L44 4L45 0H53L31 36L54 100H37L20 50L16 56V95L17 100H0L1 95V5Z"),
+    "L": (41, "M0 0H17L16 5V95H22Q35 95 37 70H41V100H0L1 95V5Z"),
+    "M": (67, "M0 0H19L35 68L49 0H67L66 5V95L67 100H50L51 95V17L33 100H27L7 17V95L8 100H0L1 95V5Z"),
+    "N": (50, "M0 0H17L43 63V5L42 0H50L49 5V100H43L7 15V95L8 100H0L1 95V5Z"),
+    "O": (56, oval),
+    "P": (50, "M0 0H23Q50 0 50 27Q50 55 23 55H16V95L17 100H0L1 95V5Z M16 5V50H21Q34 50 34 27Q34 5 21 5Z"),
+    "Q": (56, oval + "M24 98Q34 90 46 102Q51 107 56 104V108Q45 119 33 105Z"),
+    "R": (54, "M0 0H23Q50 0 50 25Q50 45 34 50L54 100H37L21 53H16V95L17 100H0L1 95V5Z"
+              "M16 5V48H21Q34 48 34 26Q34 5 21 5Z"),
+    "S": (50, "M45 1V25H42Q38 3 23 3Q9 3 9 17Q9 27 28 40Q50 55 50 73Q50 101 24 101Q14 101 6 96L1 100V71H4"
+              "Q8 97 24 97Q42 97 42 80Q42 68 20 55Q0 42 0 24Q0 -1 23 -1Q32 -1 40 4Z"),
+    "T": (52, "M0 0H52V28H48Q46 5 34 5V95L35 100H17L18 95V5Q6 5 4 28H0Z"),
+    "U": (53, "M0 0H17L16 5V72Q16 94 31 94Q47 94 47 71V5L46 0H53L52 5V71Q52 101 28 101Q1 101 1 73V5Z"),
+    "V": (55, "M0 0H17L16 5L31 80L48 5L47 0H55L31 100H21Z"),
+    "W": (79, "M0 0H16L15 5L27 78L39 0H47L60 78L72 5L71 0H79L61 100H50L39 35L28 100H17Z"),
+    "X": (55, "M0 0H17L31 36L47 0H55L35 44L55 100H38L22 57L6 100H0L19 49Z"),
+    "Y": (55, "M0 0H17L32 44L48 0H55L35 53V95L36 100H19L20 95V54Z"),
+    "Z": (48, "M1 0H48V5L16 95H26Q41 95 44 72H48V100H0V95L32 5H22Q8 5 5 27H1Z"),
+    "0": (56, oval),
+    "1": (32, "M0 13L21 0H24V94L32 96V100H1V96L9 94V15L0 19Z"),
+    "2": (48, "M1 25Q3 -1 25 -1Q48 -1 48 23Q48 42 28 65L10 87H36Q43 87 45 76H48L46 100H0V94"
+              "L19 65Q33 43 33 22Q33 5 22 5Q11 5 6 25Z"),
+    "3": (48, "M2 21Q7 -1 25 -1Q46 -1 46 22Q46 39 31 47Q48 52 48 72Q48 101 22 101Q4 101 0 79H5"
+              "Q11 95 21 95Q33 95 33 73Q33 51 14 51V46Q31 45 31 23Q31 6 21 6Q12 6 7 21Z"),
+    "4": (51, "M0 67L30 0H42V67H51V74H42V100H28V74H0Z M7 67H28V21Z"),
+    "5": (47, "M6 0H45L42 13H11L9 38Q47 32 47 68Q47 101 22 101Q3 101 0 78H5Q10 95 21 95"
+              "Q32 95 32 70Q32 42 3 47Z"),
+    "6": (50, "M46 4Q18 8 16 46Q22 39 30 39Q50 39 50 69Q50 101 26 101Q0 101 0 59Q0 1 46 -1Z"
+              "M15 57Q15 96 26 96Q36 96 36 69Q36 45 27 45Q20 45 15 57Z"),
+    "7": (48, "M2 0H48V6Q25 62 25 100H9Q11 64 40 13H14Q7 13 4 26H0Z"),
+    "8": (50, "M0 74Q0 57 15 48Q2 40 2 23Q2 -1 25 -1Q48 -1 48 23Q48 37 36 45Q50 56 50 73Q50 101 25 101Q0 101 0 74Z"
+              "M14 18Q14 29 31 41Q39 34 39 21Q39 4 25 4Q14 4 14 18Z M10 76Q10 96 25 96Q38 96 38 80Q38 65 20 52Q10 61 10 76Z"),
+    "9": (50, "M4 96Q32 92 34 54Q28 61 20 61Q0 61 0 31Q0 -1 24 -1Q50 -1 50 41Q50 99 4 101Z"
+              "M35 43Q35 4 24 4Q14 4 14 31Q14 55 23 55Q30 55 35 43Z"),
+    " ": (20, ""),
+    "-": (28, "M0 46H28V54H0Z"),
+    ".": (13, "M0 86H13V100H0Z"),
+    "'": (10, "M0 0H10L7 24H3Z"),
+}
+
+marks = {
+    "ÄÖÜ": "M-16 -12A6 6 0 1 0 -4 -12A6 6 0 1 0 -16 -12Z M4 -12A6 6 0 1 0 16 -12A6 6 0 1 0 4 -12Z",
+    "Å": "M-10 -14A10 10 0 1 0 10 -14A10 10 0 1 0 -10 -14Z M-5 -14A5 5 0 1 1 5 -14A5 5 0 1 1 -5 -14Z",
+    "É": "M-6 -6L3 -22H15L-1 -6Z",
+    "ŠŽ": "M-17 -22H-9L0 -14L9 -22H17L3 -5H-3Z",
+}
+
+
+def build_enamel(dest):
+    glyphs, widths, cmap = {}, {}, {}
+    for ch in [None, *letters, *"".join(marks)]:
+        name = f"uni{ord(ch):04X}" if ch else ".notdef"
+        if ch:
+            cmap[ord(ch)] = name
+        width, outline = letters[normalize("NFD", ch or " ")[0]]
+        pen = TTGlyphPen(None)
+        curves = Cu2QuPen(pen, max_err=0.5)
+
+        # Keep five units of side bearing; invert the drawing's downward y-axis.
+        def draw(data, offset):
+            parse_path(data, TransformPen(curves, (10, 0, 0, -10, 50 + offset, 1000)))
+
+        draw(outline, 0)
+        for chars, mark in marks.items():
+            if ch and ch in chars:
+                draw(mark, width * 5)
+        glyphs[name] = pen.glyph()
+        glyphs[name].recalcBounds(None)
+        widths[name] = ((width + 10) * 10, glyphs[name].xMin)
+
+    fb = FontBuilder(1400, isTTF=True)
+    fb.setupGlyphOrder(list(glyphs))
+    fb.setupCharacterMap(cmap)
+    fb.setupGlyf(glyphs)
+    fb.setupHorizontalMetrics(widths)
+    fb.setupHorizontalHeader(ascent=1250, descent=-150)
+    fb.setupNameTable({"familyName": "Helsinki Enamel", "styleName": "Regular",
+                       "fullName": "Helsinki Enamel Regular", "psName": "HelsinkiEnamel-Regular",
+                       "version": "Version 1.000", "licenseDescription": "MIT License"})
+    fb.setupOS2(sCapHeight=1000, sTypoAscender=1250, sTypoDescender=-150,
+                usWinAscent=1250, usWinDescent=150)
+    fb.setupPost()
+    fb.font["head"].created = fb.font["head"].modified = 3850070400
+    fb.font.recalcTimestamp = False
+    fb.font.flavor = "woff2"
+    fb.save(dest)

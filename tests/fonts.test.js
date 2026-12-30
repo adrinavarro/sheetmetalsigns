@@ -58,6 +58,17 @@ it('covers demo text except for scripts supplied by device fonts', () => {
 
 afterEach(() => vi.unstubAllGlobals())
 
+it('sets the historic Helsinki strips in enamel capitals without changing modern Helsinki', () => {
+  const sign = {name:'Åboleden',name2:'Mannerheimva\u0308gen'}
+  const svg = toSVG('helsinki-old',sign)
+  expect(svg).toMatch(/>ÅBOLEDEN<.*>MANNERHEIMVÄGEN</)
+  const [enamel] = fontsFor('helsinki-old',sign)
+  expect(enamel.family).toBe('SMS Helsinki Enamel')
+  const font = face(enamel.file)
+  expect([...'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ0123456789-'].every(ch => font.hasGlyphForCodePoint(ch.codePointAt(0)))).toBe(true)
+  expect(toSVG('helsinki',sign)).toContain('SMS Arimo Bold')
+})
+
 it('centers Bengali lettering using the local face and joined-script shaping', () => {
   const sign = {name:'ধানমন্ডি'}
   expect(fontsFor('dhaka',sign)).toEqual([])

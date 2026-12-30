@@ -134,6 +134,7 @@ export const examples = [
     { name: 'Esplanadi' },
   ]],
   ['helsinki-old', 'Helsinki · Old enamel', [
+    { name: 'Aleksanterinkatu', name2: 'Alexandersgatan' },
     { name: 'Mannerheimintie', name2: 'Mannerheimvägen' },
     { name: 'Aurorankatu', name2: 'Auroragatan' },
   ]],

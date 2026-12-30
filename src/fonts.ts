@@ -4,10 +4,10 @@ import type { Context } from './drawing.js'
 export type Font = { family: string; weight: number; file: string }
 export type FontOptions = { base: string | URL; fontSet?: FontFaceSet }
 type Face = 'Archivo Narrow' | 'Archivo Narrow Regular' | 'Arimo' | 'Arimo Bold' | 'Cabin Bold' | 'Tenor Sans' | 'Barlow' | 'Barlow Condensed' | 'Cabin' | 'Gothic A1' | 'Libre Baskerville' | 'Noto Sans Sundanese' |
-  'DINish' | 'Encode Sans Condensed' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
+  'DINish' | 'Encode Sans Condensed' | 'Helsinki Enamel' | 'Overpass' | 'Tinos' | 'Japanese' | 'Chinese' | 'Cinzel' | 'Stardos Stencil' | 'Bengali' | 'Roboto Slab'
 
 const capRatio: Record<Face, number> = {
-  'Noto Sans Sundanese': .75,
+  'Noto Sans Sundanese': .75, 'Helsinki Enamel': 1000/1400,
   Cinzel: .7, 'Stardos Stencil': .694, Bengali: .75, 'Roboto Slab': .711, Cabin: .7,
   'Archivo Narrow': .686, 'Archivo Narrow Regular': .686, Arimo: .716, 'Arimo Bold': .716, 'Cabin Bold': .7, 'Tenor Sans': .7, Barlow: .7, 'Barlow Condensed': .7, 'Gothic A1': .8,
   'Libre Baskerville': .77, DINish: .69, 'Encode Sans Condensed': .74, Overpass: .7, Tinos: .655, Japanese: .85, Chinese: .85,
