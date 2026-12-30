@@ -74,7 +74,7 @@ marks = {
 }
 
 
-def build_enamel(dest):
+def build_enamel(dest, family="Helsinki Enamel", letters=letters, marks=marks, bearing=5, descent=150):
     glyphs, widths, cmap = {}, {}, {}
     for ch in [None, *letters, *"".join(marks)]:
         name = f"uni{ord(ch):04X}" if ch else ".notdef"
@@ -84,9 +84,9 @@ def build_enamel(dest):
         pen = TTGlyphPen(None)
         curves = Cu2QuPen(pen, max_err=0.5)
 
-        # Keep five units of side bearing; invert the drawing's downward y-axis.
+        # Add the side bearing; invert the drawing's downward y-axis.
         def draw(data, offset):
-            parse_path(data, TransformPen(curves, (10, 0, 0, -10, 50 + offset, 1000)))
+            parse_path(data, TransformPen(curves, (10, 0, 0, -10, bearing * 10 + offset, 1000)))
 
         draw(outline, 0)
         for chars, mark in marks.items():
@@ -94,19 +94,19 @@ def build_enamel(dest):
                 draw(mark, width * 5)
         glyphs[name] = pen.glyph()
         glyphs[name].recalcBounds(None)
-        widths[name] = ((width + 10) * 10, glyphs[name].xMin)
+        widths[name] = ((width + 2 * bearing) * 10, glyphs[name].xMin)
 
     fb = FontBuilder(1400, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cmap)
     fb.setupGlyf(glyphs)
     fb.setupHorizontalMetrics(widths)
-    fb.setupHorizontalHeader(ascent=1250, descent=-150)
-    fb.setupNameTable({"familyName": "Helsinki Enamel", "styleName": "Regular",
-                       "fullName": "Helsinki Enamel Regular", "psName": "HelsinkiEnamel-Regular",
+    fb.setupHorizontalHeader(ascent=1250, descent=-descent)
+    fb.setupNameTable({"familyName": family, "styleName": "Regular",
+                       "fullName": f"{family} Regular", "psName": f"{family.replace(' ', '')}-Regular",
                        "version": "Version 1.000", "licenseDescription": "MIT License"})
-    fb.setupOS2(sCapHeight=1000, sTypoAscender=1250, sTypoDescender=-150,
-                usWinAscent=1250, usWinDescent=150)
+    fb.setupOS2(sCapHeight=1000, sTypoAscender=1250, sTypoDescender=-descent,
+                usWinAscent=1250, usWinDescent=descent)
     fb.setupPost()
     fb.font["head"].created = fb.font["head"].modified = 3850070400
     fb.font.recalcTimestamp = False

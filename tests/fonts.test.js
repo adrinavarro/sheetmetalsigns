@@ -1,7 +1,7 @@
 import { openSync } from 'fontkit'
 import { afterEach, expect, it, vi } from 'vitest'
 import { examples } from '../demo/signs.js'
-import { draw, fontsFor, loadFonts, loadTransitFonts, toSVG, transitFont } from '../src/index.ts'
+import { draw, fontsFor, loadFonts, loadTransitFonts, measure, toSVG, transitFont } from '../src/index.ts'
 import { metrics, syllables } from '../src/advances.ts'
 import { generic } from '../src/world.ts'
 
@@ -67,6 +67,21 @@ it('sets the historic Helsinki strips in enamel capitals without changing modern
   const font = face(enamel.file)
   expect([...'ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ0123456789-'].every(ch => font.hasGlyphForCodePoint(ch.codePointAt(0)))).toBe(true)
   expect(toSVG('helsinki',sign)).toContain('SMS Arimo Bold')
+})
+
+it('sets the Madrid plate in its own capitals at the city’s sizes', () => {
+  const sizes = name => { const { width, height } = measure('madrid',{name}); return [width,height].map(m => Math.round(m*1000)) }
+  expect(toSVG('madrid',{name:'Calle de la Maestra Justa Freire'})).toMatch(/>CALLE DE LA<.*>MAESTRA JUSTA FREIRE</)
+  expect(toSVG('madrid',{name:'Gran Vía'})).toContain('>GRAN VÍA<')
+  expect(sizes('Plaza de Cibeles')).toEqual([450,250])
+  const [wide] = sizes('Calle del General Kirkpatrick')
+  expect(wide).toBeGreaterThan(450)
+  expect(wide % 50).toBe(0)
+  expect(sizes('Calle de '+'Nuestra Señora de la Concepción '.repeat(4))).toEqual([1200,250])
+  const [enamel] = fontsFor('madrid',{name:'Calle de Alcalá'})
+  const font = face(enamel.file)
+  expect([...'ABCDEFGHIJKLMNOPQRSTUVWXYZÁÉÍÓÚÜÑÇ0123456789-'].every(ch => font.hasGlyphForCodePoint(ch.codePointAt(0)))).toBe(true)
+  expect(fontsFor('madrid',{name:'Calle de Dvořák'}).map(f => f.family).join()).toContain('Barlow Condensed')
 })
 
 it('centers Bengali lettering using the local face and joined-script shaping', () => {

@@ -1,5 +1,5 @@
 import { center, drawing, frame, panel, path, plate, polygon, put, rect, type Drawing } from './drawing.js'
-import { label } from './fonts.js'
+import { coverage, label } from './fonts.js'
 import { inscription } from './inscription.js'
 import type { Sign } from './names.js'
 
@@ -118,7 +118,60 @@ function florence({ name }: Sign) {
   return d
 }
 
+// The simplified one-colour arms, traced by eye from a photographed plate, ten units to the millimetre.
+function madridArms(d: Drawing, x: number, y: number, field: string) {
+  const draw = (data: string, color = white) => path(d,data,color,0,x,y,.1)
+  let crown = 'M105 205V122Q100 86 52 82Q58 58 95 62Q104 72 122 78Q124 90 140 96Q142 110 160 112Q166 126 182 134'
+  for (const c of [252,389,526]) {
+    crown += `Q${c-52} 126 ${c-46} 112Q${c-28} 108 ${c-28} 92Q${c-10} 88 ${c} 58`
+      + `Q${c+10} 88 ${c+28} 92Q${c+28} 108 ${c+46} 112Q${c+52} 126 ${c+69} 134`
+  }
+  draw(crown+'Q612 126 618 112Q636 110 638 96Q654 90 656 78Q674 72 683 62Q720 58 726 82Q678 86 673 122V205Z')
+  for (const top of [208,244,280]) rect(d,x+9.6,y+top/10,58.6,3.2,1.6,white)
+  draw('M105 308H673V800C673 940 540 985 389 985S105 940 105 800Z')
+  // Crown piercings and jewels, then the seven stars of the border.
+  for (const c of [150,220,286,354,422,490,558,628]) draw(`M${c-16} 150Q${c} 172 ${c+16} 150Q${c+14} 176 ${c} 176T${c-16} 150Z`,field)
+  for (const c of [252,526]) draw(`M${c-52} 246Q${c-34} 260 ${c-52} 274H${c+52}Q${c+34} 260 ${c+52} 246Z M${c-34} 260Q${c} 236 ${c+34} 260Q${c} 284 ${c-34} 260Z`,field)
+  for (const c of [165,340,438,613]) draw(`M${c-5} 246H${c+5}V274H${c-5}Z`,field)
+  for (const [sx,sy] of [[152,358],[389,358],[626,358],[152,582],[626,582],[152,808],[626,808]]) {
+    draw(`M${sx} ${sy-20}L${sx+17} ${sy+10}H${sx-17}Z M${sx} ${sy+20}L${sx-17} ${sy-10}H${sx+17}Z`,field)
+  }
+  draw('M203 408H575V798H203Z M205 830H573Q530 882 389 882T205 830Z',field)
+  // Strawberry tree, and the bear standing against it.
+  draw('M389 414C470 414 516 450 516 496S470 578 420 578V770Q420 790 432 800H346Q362 790 362 770V578C300 578 262 542 262 496S308 414 389 414Z')
+  draw('M422 594Q424 576 440 580L452 588Q466 578 476 586Q494 588 490 604L486 624Q510 672 514 706Q536 742 528 764Q524 780 536 800H456Q452 744 432 708L416 676Q412 664 426 660L436 650L428 622Q414 612 422 594Z')
+}
+
+const madridStreet = /^((?:CALLE|PLAZA|AVENIDA|PASEO|GLORIETA|RONDA|CUESTA|TRAVES[IÍ]A|CAMINO|CARRERA|CARRETERA|COSTANILLA|PASAJE|CALLEJ[OÓ]N|PLAZUELA|PUERTA|BULEVAR|PARQUE|JARD[IÍ]N(?:ES)?)(?: (?:DE LAS|DE LOS|DE LA|DEL|DE))?) (.+)$/
+
 function madrid({ name }: Sign) {
+  // City model of 2013: Pantone 2757 C, 250 mm high, 450 to 1200 mm wide in 50 mm steps.
+  const blue = '#001e60', edge = 153, margin = 45
+  const [, kind = '', street = capitals(name)] = madridStreet.exec(capitals(name)) ?? []
+  const run = (value: string, cap: number) => {
+    const face = coverage(value,'Madrid Enamel').missing ? 'Barlow Condensed' : 'Madrid Enamel'
+    const full = label(value,face,cap)
+    return label(value,face,cap*Math.min(1,(1200-edge-margin)/full.width))
+  }
+  const top = run(kind,48), main = run(street,70)
+  const w = Math.min(1200,Math.max(450,Math.ceil((edge+Math.max(top.width,main.width)+margin)/50)*50))
+  const d = plate(w,250,.25,white,3)
+  rect(d,6,6,w-12,238,1,blue)
+  frame(d,.6,'#00000030',1.2,2.4)
+  for (const x of w > 700 ? [17,w/2,w-17] : [17,w-17]) {
+    for (const y of [17,233]) {
+      rect(d,x-4,y-4,8,8,4,'#b9bec6')
+      path(d,'M-2.2 0H2.2M0 -2.2V2.2','#4c525c',1.1,x,y)
+    }
+  }
+  madridArms(d,39,kind ? 44 : 73,blue)
+  put(d,top,edge-4,92,white)
+  put(d,main,edge-6,kind ? 204 : 160,white)
+  return d
+}
+
+// Painted ceramic tiles remain in the historic centre.
+function madridTiles({ name }: Sign) {
   const words = capitals(name).match(/^(CALLE DE LA|CALLE DEL|CALLE DE|PLAZA DE|CALLE|PLAZA) (.+)$/)
   const w = 192
   const d = drawing(w,w,.6)
@@ -423,7 +476,7 @@ function moscow({ name, name2, block }: Sign) {
 }
 
 export const europe = {
-  lisbon, rome, venice, florence, madrid, barcelona, amsterdam, vienna, prague, budapest,
+  lisbon, rome, venice, florence, madrid, 'madrid-tiles': madridTiles, barcelona, amsterdam, vienna, prague, budapest,
   copenhagen, stockholm, helsinki, 'helsinki-old': helsinkiOld, brussels, dublin, edinburgh, liverpool, athens, zurich,
   warsaw, szczecin, moscow,
 }
