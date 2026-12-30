@@ -1,7 +1,16 @@
 import { expect, it } from 'vitest'
 import { measure, styleFor, toSVG } from '../dist/index.js'
+import { examples } from '../demo/signs.js'
 
 const values = (id,sign) => [...toSVG(id,sign).matchAll(/<text[^>]*>([^<]*)</g)].map(m => m[1])
+
+it('shows the quarter and numbered city district together on Prague samples', () => {
+  const [id,,samples] = examples.find(([style]) => style === 'prague')
+  expect(samples.map(sign => values(id,sign))).toEqual([
+    ['KARLOVA','STARÉ MĚSTO - PRAHA 1'],
+    ['NERUDOVA','MALÁ STRANA - PRAHA 1'],
+  ])
+})
 
 it('separates road names from road types in Turkey', () => {
   expect(values('istanbul',{ name:'İstiklal Caddesi',name2:'Kuloğlu',district:'Beyoğlu' }))

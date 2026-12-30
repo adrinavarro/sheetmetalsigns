@@ -124,7 +124,7 @@ export const examples = [
   ['barcelona', 'Barcelona', [{ name: 'Plaça de Catalunya' }, { name: 'Carrer de Mallorca' }, { name: 'La Rambla' }]],
   ['amsterdam', 'Amsterdam', [{ name: 'Prinsengracht' }, { name: 'Damrak' }]],
   ['vienna', 'Vienna', [{ name: 'Graben', district: '1' }, { name: 'Ringstraße' }]],
-  ['prague', 'Prague', [{ name: 'Karlova', district: 'Praha 1' }, { name: 'Nerudova' }]],
+  ['prague', 'Prague', [{ name: 'Karlova', district: 'Staré Město - Praha 1' }, { name: 'Nerudova', district: 'Malá Strana - Praha 1' }]],
   ['budapest', 'Budapest', [{ name: 'Váci utca', district: 'V' }, { name: 'Andrássy út' }]],
   ['copenhagen', 'Copenhagen', [{ name: 'Nyhavn' }, { name: 'Nørrebrogade' }]],
   ['stockholm', 'Stockholm', [{ name: 'Drottninggatan', block: '1–15' }, { name: 'Storgatan' }]],

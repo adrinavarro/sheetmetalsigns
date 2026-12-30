@@ -82,7 +82,7 @@ const fields = {
     .map(id => [id, ['name2', 'Second line']])),
   'rio-de-janeiro': ['name2', 'Biography'],
   vienna: ['district', 'District'],
-  prague: ['district', 'District'],
+  prague: ['district', 'Quarter - numbered district'],
   budapest: ['district', 'District'],
   liverpool: ['district', 'Postcode'],
   ...Object.fromEntries(['istanbul', 'ankara', 'krakow', 'poznan', 'gdansk', 'warsaw-old-town']
