@@ -17,7 +17,7 @@ const oneWay = { '': 'None', left: 'Left', right: 'Right' }
 const twoWay = { ...oneWay, both: 'Both ways' }
 const arrows = {
   oakland: oneWay, berkeley: oneWay, 'mountain-view': oneWay, stanford: oneWay, 'warsaw-old-town': oneWay,
-  izmir: twoWay, santiago: twoWay, 'buenos-aires': { ...twoWay, pedestrian: 'Pedestrian street' },
+  'new-york-downtown': oneWay, izmir: twoWay, santiago: twoWay, 'buenos-aires': { ...twoWay, pedestrian: 'Pedestrian street' },
 }
 const fields = {
   'ho-chi-minh-city': ['name2', 'Street type (above)'],
@@ -31,6 +31,10 @@ const fields = {
   beijing: ['name2', 'Pinyin'],
   ...Object.fromEntries(examples.filter(([id]) => id.endsWith('-chinatown'))
     .map(([id]) => [id, ['name2', 'Chinese name']])),
+  'seattle-olmsted': ['block', 'Block'],
+  'new-york-historic': ['name2', 'Historic district'],
+  'new-york-downtown': ['name2', 'Second line'],
+  'portland-historic': ['name2', 'Historic district'],
   'london-banglatown': ['name2', 'Bengali name'],
   'toronto-koreatown': ['name2', 'Korean inscription'],
   'san-francisco': ['block', 'Block'],
@@ -118,6 +122,9 @@ const extraFields = {
   'los-angeles-chinatown': ['block', 'Block'],
   'honolulu-chinatown': ['block', 'Block'],
   'vancouver-chinatown': ['block', 'Block'],
+  'portland-chinatown': ['block', 'Block'],
+  'portland-historic': ['block', 'Block'],
+  'new-york-downtown': ['block', 'Address numbers'],
   'london-chinatown': ['district', 'Postcode district'],
   'london-banglatown': ['district', 'Postcode district'],
 }

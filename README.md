@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-145 designs with 325 examples and download a transparent PNG. Local examples appear by default;
+151 designs with 342 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -137,6 +137,18 @@ Readers' photographs and corrections, December 2026:
 | [Gdańsk](https://tactile.earth/signs/#gdansk) | The city information system's example sheet and [lettering standard, p. 4](https://bip.nieruchomoscigda.pl/file/nz/38671#page=4). Both lines prefer locally installed Arial Narrow CE or Arial Narrow, falling back to bundled Archivo Narrow Regular. Districts outside the five examples use brown. |
 | [Warsaw Old Town](https://tactile.earth/signs/#warsaw-old-town) | A photographed Nowy Świat plate. |
 | [Bengaluru](https://tactile.earth/signs/#bengaluru) | A photographed Mahayogi Vemana Road board, without its emblem and legs. |
+
+Parks and historic districts, checked December 30, 2026. Dimensions and exact
+colours are estimates from the photographs.
+
+| Sign Maker | Basis and limits |
+| --- | --- |
+| [The Presidio](https://tactile.earth/signs/#presidio) | [Presidio Trust sign standards, May 2026](https://wp.presidio.gov/wp-content/uploads/2026/08/Presidio-Sign-Standards-and-Guidelines-Accessible-Ver-2.pdf#page=28), sign ST01: black on white. The Trust uses brown for directional and parking signs, and is phasing out the Main Post's black street signs. |
+| [Seattle's Olmsted boulevards](https://tactile.earth/signs/#seattle-olmsted) | [Brown blades, SDOT 2009](https://sdotblog.seattle.gov/2009/11/02/a-new-color-for-olmsted-boulevard-signs/). Cross streets stay green. |
+| [New York historic districts](https://tactile.earth/signs/#new-york-historic) | [Brown blades](https://forgotten-ny.com/2014/04/the-perversity-of-street-sign-replacement/). `name2` is the district on the black strip; leave it out for a blade without one. |
+| [Lower Manhattan](https://tactile.earth/signs/#new-york-downtown) | [Wall Street](https://commons.wikimedia.org/wiki/File:Wall_Street_Sign_(1-9).jpg) and the [Downtown Alliance's streetscape](https://downtownny.com/news/adny-30-streetscape/). Use `range`, or `block`, for the address numbers. The landmark photographs on the real signs are left out. |
+| [Portland historic districts](https://tactile.earth/signs/#portland-historic) | Photographs on [Wikimedia Commons](https://commons.wikimedia.org/w/index.php?title=Special:MediaSearch&type=image&search=Portland+Oregon+historic+district+street+sign). `name2` picks the topper: Alphabet District, East Portland, Irvington, Mississippi, Multnomah Village, Sullivan's Gulch, Skidmore-Old Town or Yamhill. Any other name gets a plain black one. The ornaments are simplified. The Skidmore photograph is toned, so its black is a guess from Yamhill's. |
+| [Portland Chinatown](https://tactile.earth/signs/#portland-chinatown) | The photographed NW Fourth Avenue sign. |
 
 ## Render a street sign
 
