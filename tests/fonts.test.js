@@ -73,6 +73,11 @@ it('sets the Madrid plate in its own capitals at the city’s sizes', () => {
   const sizes = name => { const { width, height } = measure('madrid',{name}); return [width,height].map(m => Math.round(m*1000)) }
   expect(toSVG('madrid',{name:'Calle de la Maestra Justa Freire'})).toMatch(/>CALLE DE LA<.*>MAESTRA JUSTA FREIRE</)
   expect(toSVG('madrid',{name:'Gran Vía'})).toContain('>GRAN VÍA<')
+  const lines = name => [...toSVG('madrid',{name}).matchAll(/>([^<>]+)<\/text>/g)].map(([,line]) => line)
+  expect(lines('C/ de Alcalá')).toEqual(['CALLE DE','ALCALÁ'])
+  expect(lines('Avda. de la Albufera')).toEqual(['AVENIDA DE LA','ALBUFERA'])
+  expect(lines('Corredera Baja de San Pablo')).toEqual(['CORREDERA BAJA DE','SAN PABLO'])
+  expect(lines('Cava Baja')).toEqual(['CAVA BAJA'])
   expect(sizes('Plaza de Cibeles')).toEqual([450,250])
   const [wide] = sizes('Calle del General Kirkpatrick')
   expect(wide).toBeGreaterThan(450)
@@ -98,7 +103,8 @@ it('letters the Madrid tiles with a smaller article and breaks long names', () =
   expect(scene('Paseo del Prado')).toBe(avenue)
   expect(scene('Calle del Árbol')).toBe(tree)
   expect(scene('Plaza Mayor')).toBe(square)
-  expect(scene('Calle de Florencia')).toBe(street)
+  for (const name of ['Calle de Florencia','Calle de Rosa Luxemburgo','Calle de Loreto Prado y Enrique Chicote']) expect(scene(name)).toBe(street)
+  expect(fontsFor('madrid-tiles',{name:'Calle del 7 de Julio'}).map(f => f.family)).toEqual(['SMS Madrid Tile'])
   expect(fontsFor('madrid-tiles',{name:'Calle del Águila'}).map(f => f.family)).toEqual(['SMS Madrid Tile'])
 })
 

@@ -142,12 +142,20 @@ function madridArms(d: Drawing, x: number, y: number, field: string) {
   draw('M422 594Q424 576 440 580L452 588Q466 578 476 586Q494 588 490 604L486 624Q510 672 514 706Q536 742 528 764Q524 780 536 800H456Q452 744 432 708L416 676Q412 664 426 660L436 650L428 622Q414 612 422 594Z')
 }
 
-const madridStreet = /^((?:CALLE|PLAZA|AVENIDA|PASEO|GLORIETA|RONDA|CUESTA|TRAVES[IÍ]A|CAMINO|CARRERA|CARRETERA|COSTANILLA|PASAJE|CALLEJ[OÓ]N|PLAZUELA|PUERTA|BULEVAR|PARQUE|JARD[IÍ]N(?:ES)?)(?: (?:DE LAS|DE LOS|DE LA|DEL|DE))?) (.+)$/
+const madridTypes = /^((?:CALLE|PLAZA|AVENIDA|PASEO|GLORIETA|RONDA|CUESTA|TRAVES[IÍ]A|CAMINO|CARRERA|CARRETERA|COSTANILLA|PASAJE|PASADIZO|CALLEJ[OÓ]N|PLAZUELA|PUERTA|BULEVAR|PARQUE|JARD[IÍ]N(?:ES)?|(?:CAVA|CORREDERA)(?=(?: ALTA| BAJA)? DE))(?: (?:ALTA|BAJA)(?= DE))?(?: (?:DE LAS|DE LOS|DE LA|DEL|DE))?) (.+)$/
+
+// Plates spell the street type out, so everyday abbreviations are expanded.
+function madridParts(name: string) {
+  const full = capitals(name).replace(/^(C\/|AVDA\.?|AVD\.|AV\.|PZA\.?|PL\.|P[º°]\.?) ?(?=\S)/,(_,short: string) =>
+    short[0] === 'C' ? 'CALLE ' : short[0] === 'A' ? 'AVENIDA ' : /^P[º°]/.test(short) ? 'PASEO ' : 'PLAZA ')
+  const [, kind = '', street = full] = madridTypes.exec(full) ?? []
+  return { kind, street }
+}
 
 function madrid({ name }: Sign) {
   // City model of 2013: Pantone 2757 C, 250 mm high, 450 to 1200 mm wide in 50 mm steps.
   const blue = '#001e60', edge = 153, margin = 45
-  const [, kind = '', street = capitals(name)] = madridStreet.exec(capitals(name)) ?? []
+  const { kind, street } = madridParts(name)
   const run = (value: string, cap: number) => {
     const face = coverage(value,'Madrid Enamel').missing ? 'Barlow Condensed' : 'Madrid Enamel'
     const full = label(value,face,cap)
@@ -172,7 +180,6 @@ function madrid({ name }: Sign) {
 
 // Real plaques illustrate their own street. These four invented scenes follow the kinds that recur among them.
 const brush = (d: Drawing) => (data: string, color: string, x = 0, y = 0, scale = 1, stroke = 0) => path(d,data,color,stroke,x,y,scale)
-const blob = (x: number, y: number, r: number) => `M${x-r} ${y}A${r} ${r} 0 1 1 ${x+r} ${y}A${r} ${r} 0 1 1 ${x-r} ${y}Z`
 
 function shrubs(d: Drawing, places: [number, number, number][]) {
   const draw = brush(d)
@@ -226,18 +233,19 @@ function madridTree(d: Drawing) {
   }
   let dark = '', light = '', petals = '', hearts = ''
   spray(110,0,(x,y,i) => {
-    const leaf = `M${x-5} ${y+2}Q${x-1} ${y-5} ${x+5} ${y-3}Q${x+3} ${y+4} ${x-5} ${y+2}Z`
+    const leaf = `M${x-5} ${y+2}q4-7 10-5q-2 7-10 5z`
     if (i%2) dark += leaf; else light += leaf
   })
   spray(54,1.1,(x,y) => {
-    for (const [px,py] of [[0,-2.3],[2.2,-.7],[1.4,1.9],[-1.4,1.9],[-2.2,-.7]]) petals += blob(x+px,y+py,1.7)
-    hearts += blob(x,y,1.1)
+    // Five round petals, each an arc between the corners of a pentagon.
+    petals += `M${x} ${(y-2.6).toFixed(1)}`+['2.5 1.8','-.9 2.9','-3.1 0','-.9-2.9','2.4-1.8'].map(side => `a1.6 1.6 0 1 1 ${side}`).join('')+'z'
+    hearts += `M${x-1.1} ${y}h2.2`
   })
   draw(dark,'#5f8064')
   draw(light,'#9db27f')
   draw(petals,'#f6dcd8')
   draw(petals,'#c98a8a',0,0,1,.35)
-  draw(hearts,'#b5535a')
+  draw(hearts,'#b5535a',0,0,1,2.2)
 }
 
 function madridFountain(d: Drawing) {
@@ -300,11 +308,12 @@ function madridBalconies(d: Drawing) {
   }
 }
 
+// Only the whole name counts: Rosa Luxemburgo is no rose, nor Loreto Prado a meadow.
+const madridTrees = /^(ALMENDROS?|OLMOS?|OLIVOS?|OLIVAR|GRANADOS?|ESPINOS?|ACACIAS?|CASTAÑOS?|NARANJOS?|LIM[OÓ]N|LIMONEROS?|HIGUERAS?|NOGAL(ES)?|PINOS?|ROBLES?|ENCINAS?|MADROÑOS?|[AÁ]RBOL(ES)?|PRIMAVERA|FLOR(ES)?|ROSAS?)( ALTA| BAJA)?$/
 function madridScene(kind: string, street: string) {
-  const name = `${kind} ${street}`
-  if (/(?<!\p{L})(ALMENDRO|OLMO|OLIV(O|AR)|GRANADO|ESPINO|ACACIAS?|CASTAÑO|NARANJO|LIM[OÓ]N|HIGUERA|NOGAL|PINO|ROBLE|ENCINA|MADROÑO|[AÁ]RBOL|PRIMAVERA|FLOR(A|ES)?|ROSA)(?!\p{L})/u.test(name)) return madridTree
-  if (/^(PASEO|AVENIDA|RONDA|CAMINO|CARRETERA|PARQUE|JARD)|ALAMEDA|HUERTA|JARDIN|PRADO/.test(name)) return madridAvenue
-  if (/^(PLAZA|PLAZUELA|GLORIETA|PUERTA)|FUENTE|CAÑOS/.test(name)) return madridFountain
+  if (madridTrees.test(street)) return madridTree
+  if (/^(PASEO|AVENIDA|RONDA|CAMINO|CARRETERA|PARQUE|JARD)/.test(kind) || /^(ALAMEDA|HUERTAS?|JARDINES|PRADO)$/.test(street)) return madridAvenue
+  if (/^(PLAZA|PLAZUELA|GLORIETA|PUERTA)/.test(kind) || /^(FUENTES?|CAÑOS)( |$)/.test(street)) return madridFountain
   return madridBalconies
 }
 
@@ -318,7 +327,7 @@ function madridTiles({ name }: Sign) {
     const full = run(value,cap)
     center(d,run(value,cap*Math.min(1,room/full.width)),baseline,blue)
   }
-  const [, kind = '', street = capitals(name)] = madridStreet.exec(capitals(name)) ?? []
+  const { kind, street } = madridParts(name)
   madridScene(kind,street)(d)
   if (kind) {
     // The article is smaller than the street type and shares its baseline.
