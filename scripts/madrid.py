@@ -1,7 +1,7 @@
 """Original condensed capitals for Madrid's blue plates, drawn from photographs on a 100-unit cap.
 
 The city specifies Gill Sans MT Condensed, which cannot be redistributed."""
-from helsinki import build_enamel
+from enamel import build_font
 
 # Advance and outline. Outer contours run clockwise, counters the other way.
 # Uprights are 12 units: 8.2 mm on a photographed 70 mm capital.
@@ -69,4 +69,4 @@ marks = {
 
 
 def build_madrid(dest):
-    build_enamel(dest, "Madrid Enamel", letters, marks, bearing=1, descent=260)
+    build_font(dest, "Madrid Enamel", letters, marks, bearing=1, descent=260)

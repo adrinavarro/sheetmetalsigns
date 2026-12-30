@@ -1,5 +1,5 @@
 """Original brush-drawn capitals for Madrid's ceramic plaques, from photographs, on a 100-unit cap."""
-from helsinki import build_enamel
+from enamel import build_font
 
 
 def stem(x):
@@ -91,4 +91,4 @@ marks = {
 
 
 def build_tiles(dest):
-    build_enamel(dest, "Madrid Tile", letters, marks, bearing=2, descent=260)
+    build_font(dest, "Madrid Tile", letters, marks, bearing=2, descent=260)
