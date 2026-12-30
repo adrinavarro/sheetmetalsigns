@@ -146,7 +146,7 @@ const madridTypes = /^((?:CALLE|PLAZA|AVENIDA|PASEO|GLORIETA|RONDA|CUESTA|TRAVES
 
 // Plates spell the street type out, so everyday abbreviations are expanded.
 function madridParts(name: string) {
-  const full = capitals(name).replace(/^(C\/|AVDA\.?|AVD\.|AV\.|PZA\.?|PL\.|P[º°]\.?) ?(?=\S)/,(_,short: string) =>
+  const full = capitals(name).normalize('NFC').replace(/^(C\/|AVDA\.?|AVD\.|AV\.|PZA\.?|PL\.|P[º°]\.?) ?(?=\S)/,(_,short: string) =>
     short[0] === 'C' ? 'CALLE ' : short[0] === 'A' ? 'AVENIDA ' : /^P[º°]/.test(short) ? 'PASEO ' : 'PLAZA ')
   const [, kind = '', street = full] = madridTypes.exec(full) ?? []
   return { kind, street }
@@ -323,28 +323,36 @@ function madridTiles({ name }: Sign) {
   const d = drawing(240,240,.6)
   panel(d,'#fbf8f1')
   const run = (value: string, cap: number) => label(value,coverage(value,'Madrid Tile').missing ? 'Libre Baskerville' : 'Madrid Tile',cap)
-  const line = (value: string, baseline: number, cap: number) => {
-    const full = run(value,cap)
-    center(d,run(value,cap*Math.min(1,room/full.width)),baseline,blue)
-  }
   const { kind, street } = madridParts(name)
+  // Long names take two rows, broken at the space nearest the middle.
+  const single = kind ? 38 : 46, spaces = [...street.matchAll(/ /g)].map(m => m.index)
+  const rows = [street]
+  if (spaces.length && run(street,single).width > room*1.6) {
+    const middle = spaces.reduce((a,b) => Math.abs(b-street.length/2) < Math.abs(a-street.length/2) ? b : a)
+    rows.splice(0,1,street.slice(0,middle),street.slice(middle+1))
+  }
+  const two = rows.length > 1, top = d.items.length
   madridScene(kind,street)(d)
+  // Two rows stay larger than the street type, so the scene gives up the space.
+  if (kind && two) for (const item of d.items.slice(top)) if (item.kind === 'path') {
+    item.x = 120+(item.x-120)*.86
+    item.y = 4+(item.y-4)*.86
+    item.scale *= .86
+  }
   if (kind) {
     // The article is smaller than the street type and shares its baseline.
-    const [type, ...rest] = kind.split(' '), article = rest.join(' '), gap = article ? 7 : 0
-    const fit = Math.min(1,(room-gap)/(run(type,29).width+run(article,21).width))
-    const first = run(type,29*fit), second = run(article,21*fit)
+    const [, type, article = ''] = /^(.+?)(?: (DE.*))?$/.exec(kind)!, gap = article ? 7 : 0
+    const [cap, small, baseline] = two ? [24,18,156] : [29,21,180]
+    const fit = Math.min(1,(room-gap)/(run(type,cap).width+run(article,small).width))
+    const first = run(type,cap*fit), second = run(article,small*fit)
     const x = (240-first.width-gap-second.width)/2
-    put(d,first,x,180,blue)
-    put(d,second,x+first.width+gap,180,blue)
+    put(d,first,x,baseline,blue)
+    put(d,second,x+first.width+gap,baseline,blue)
   }
-  // Long names take two rows, broken at the space nearest the middle.
-  const cap = kind ? 38 : 46, spaces = [...street.matchAll(/ /g)].map(m => m.index)
-  if (spaces.length && run(street,cap).width > room*1.6) {
-    const middle = spaces.reduce((a,b) => Math.abs(b-street.length/2) < Math.abs(a-street.length/2) ? b : a)
-    line(street.slice(0,middle),kind ? 205 : 188,kind ? 19 : 28)
-    line(street.slice(middle+1),kind ? 230 : 226,kind ? 19 : 28)
-  } else line(street,kind ? 228 : 210,cap)
+  const cap = two ? 28 : single
+  const fit = Math.min(1,room/Math.max(...rows.map(row => run(row,cap).width)))
+  const baselines = two ? kind ? [193,230] : [188,226] : [kind ? 228 : 210]
+  rows.forEach((row,i) => center(d,run(row,cap*fit),baselines[i],blue))
   tiles(d,80)
   return d
 }
