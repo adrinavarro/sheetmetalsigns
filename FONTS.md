@@ -35,6 +35,8 @@ both the copyright notice above the license and the font's name records.
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | latin-ext, unchanged | 20,672 |
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | cyrillic, unchanged | 11,068 |
 | Overpass 600 | Version 4.000 | [@fontsource/overpass 5.3.1](https://www.npmjs.com/package/@fontsource/overpass/v/5.3.1) | [OFL 1.1](fonts/overpass-OFL.txt) | None | cyrillic-ext, unchanged | 6,940 |
+| Roboto 800 | Version 3.015 | [@fontsource/roboto 5.3.1](https://www.npmjs.com/package/@fontsource/roboto/v/5.3.1) | [OFL 1.1](fonts/roboto-OFL.txt) | None | latin, unchanged | 22,128 |
+| Roboto 800 | Version 3.015 | [@fontsource/roboto 5.3.1](https://www.npmjs.com/package/@fontsource/roboto/v/5.3.1) | [OFL 1.1](fonts/roboto-OFL.txt) | None | latin-ext, unchanged | 15,216 |
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin, unchanged | 14,352 |
 | Roboto Slab 600 | Version 2.002 | [@fontsource/roboto-slab 5.3.1](https://www.npmjs.com/package/@fontsource/roboto-slab/v/5.3.1) | [Apache 2.0](fonts/roboto-slab-Apache.txt) | None | latin-ext, unchanged | 9,400 |
 | Stardos Stencil 400 | Version 1.001 | [@fontsource/stardos-stencil 5.3.1](https://www.npmjs.com/package/@fontsource/stardos-stencil/v/5.3.1) | [OFL 1.1](fonts/stardos-stencil-OFL.txt) | Stardos | latin, unchanged | 14,840 |

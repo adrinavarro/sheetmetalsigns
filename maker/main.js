@@ -15,9 +15,12 @@ const save = document.querySelector('#save')
 const fonts = { base: './fonts/' }
 const oneWay = { '': 'None', left: 'Left', right: 'Right' }
 const twoWay = { ...oneWay, both: 'Both ways' }
+const pedestrian = { ...twoWay, pedestrian: 'Pedestrian street' }
 const arrows = {
   oakland: oneWay, berkeley: oneWay, 'mountain-view': oneWay, stanford: oneWay, 'warsaw-old-town': oneWay,
-  'new-york-downtown': oneWay, izmir: twoWay, santiago: twoWay, 'buenos-aires': { ...twoWay, pedestrian: 'Pedestrian street' },
+  'new-york-downtown': oneWay, istanbul: twoWay, izmir: twoWay, santiago: twoWay,
+  talca: twoWay, temuco: twoWay, 'las-condes-el-golf': twoWay,
+  'buenos-aires': pedestrian, 'buenos-aires-blue': pedestrian,
 }
 const fields = {
   'ho-chi-minh-city': ['name2', 'Street type (above)'],
@@ -96,15 +99,19 @@ const fields = {
   philadelphia: ['block', 'Block'],
   stockholm: ['block', 'Block range'],
   sydney: ['block', 'Address range'],
+  'melbourne-old': ['block', 'Address range (optional)'],
   'buenos-aires': ['block', 'Block range'],
+  'buenos-aires-blue': ['block', 'Block range'],
+  'las-condes-el-golf': ['block', 'Number'],
 }
 
 const extraFields = {
   istanbul: ['name2', 'Neighbourhood'],
+  izmir: ['name2', 'Neighbourhood'],
   ankara: ['name2', 'Neighbourhood'],
   'warsaw-old-town': ['block', 'House number'],
   'kuala-lumpur': ['block', 'Postcode'],
-  'buenos-aires': ['district', 'Comuna'],
+  'buenos-aires': ['district', 'Comuna (optional)'],
   'philadelphia-chinatown': ['block', 'Block'],
   'fukuoka-tenjin': ['block', 'Marker'],
   hyderabad: ['name3', 'Urdu name'],
@@ -213,6 +220,7 @@ function select(id, sample) {
     additional.set(key, input)
   }
   if (id === 'mumbai') add('district', 'English district', sample?.district)
+  if (id === 'istanbul') add('block', 'TN number', sample?.block)
   if (id === 'new-delhi') {
     add('name4', 'Urdu name', sample?.name4)
     add('block', 'PIN code', sample?.block)
@@ -231,6 +239,18 @@ function select(id, sample) {
     save.before(label)
     additional.set('arrow', direction)
   }
+  if (id === 'buenos-aires') {
+    const label = document.createElement('label')
+    const side = document.createElement('select')
+    // The arrow sits opposite the outer (street name) end.
+    side.add(new Option('Left', 'right'))
+    side.add(new Option('Right', 'left'))
+    side.value = sample?.outer ?? 'right'
+    side.onchange = render
+    label.append('Arrow panel', side)
+    save.before(label)
+    additional.set('outer', side)
+  }
   if (id === 'beijing') {
     const label = document.createElement('label')
     const axis = document.createElement('select')
@@ -246,7 +266,7 @@ function select(id, sample) {
   if (id === 'chennai') add('block', 'Ward', sample?.block)
   if (id === 'rio-de-janeiro') add('block', 'Postal code', sample?.block)
   if (['warsaw', 'krakow', 'poznan', 'ankara', 'szczecin', 'shanghai', 'rio-de-janeiro', 'sao-paulo', 'belo-horizonte',
-    'brisbane', 'korea'].includes(id)) {
+    'brisbane', 'korea', 'istanbul', 'santiago-centro', 'temuco'].includes(id)) {
     add('from', 'From', sample?.range?.from)
     add('to', 'To', sample?.range?.to)
   }
@@ -362,7 +382,7 @@ save.onclick = () => {
   link.click()
 }
 function showSelection() {
-  const slug = location.hash.slice(1)
+  const slug = location.hash === '#buenos-aires-casa' ? 'buenos-aires' : location.hash.slice(1)
   const card = cards.find(card => card.id === slug || card.choices.some(sign => sign.slug === slug)) ?? cards[0]
   samples.checked = true
   choose(card, card.choices.find(sign => sign.slug === slug) ?? card.choices[0], true, false)

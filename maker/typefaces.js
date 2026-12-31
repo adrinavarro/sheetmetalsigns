@@ -2,6 +2,9 @@
 export const typefaces = {
   // City of Sydney, standard drawing 6.2.1 (linked in README).
   sydney: 'Gill Sans Regular for both street names and numbers.',
+  melbourne: 'Narrow lettering as on Rush Place. The council logo is omitted.',
+  'melbourne-old': 'Wider lettering with the number range below the street type. The former council logo is omitted.',
+  maroondah: 'AS 1744 Series D or C on the council drawing. The preview approximates the lettering and omits the logo.',
   // https://www.westminster.gov.uk/licensing/city-promotions-events-and-filming/street-name-plate-licensing
   // https://thebeautyoftransport.com/2021/11/03/how-serifs-lost-the-road-war-but-won-the-streets/#comment-34290
   london: 'Westminster’s 1967 lettering is closely associated with Univers Bold Condensed. Other boroughs vary.',
@@ -12,6 +15,8 @@ export const typefaces = {
   'warsaw-old-town': 'Zapf Humanist 601, according to a reader in Poland.',
   // https://en.wikipedia.org/wiki/Street_signs_of_Istanbul
   istanbul: 'Kent, drawn for the city by Yetkin Başarır.',
+  'buenos-aires': 'A reader suggests Univers; the design credits do not confirm the typeface.',
+  'buenos-aires-blue': 'The installed signs were black. Blue was the original proposal from the design team.',
   montreal: 'Univers 55 for the street type and direction, Univers 65 for the name, according to a local reader.',
   helsinki: 'Helvetica, according to a local reader.',
   'helsinki-old': 'Koru (Katukoru). The preview uses Helsinki Enamel, our own drawing of the historic lettering.',

@@ -344,35 +344,31 @@ function havana({ name }: Sign) {
   return d
 }
 
-function buenosAires({ name, block, range: addressRange, arrow: direction, district }: Sign) {
-  const main = label(name,'Overpass',37)
-  const address = addressRange
-    ? `${addressRange.from} - ${addressRange.to}`
-    : block !== undefined && String(block).trim() ? String(block).trim() : ''
-  const range = label(address,'Overpass',25)
-  const area = String(district ?? '').trim()
-  const comuna = label(/^\d+$/.test(area) ? `Comuna ${area}` : area,'Overpass',17)
-  const arrowSpace = direction ? 142 : 0
-  const w = Math.max(300,main.width+44+arrowSpace,range.width+44+arrowSpace)
-  const h = 178
-  const d = blade(w,h,.38,'#151617',1)
-  put(d,main,20,58,white)
-  if (range.width) put(d,range,20,111,white)
-  put(d,comuna,20,range.width ? 151 : 100,white)
-  const x = w-126, y = 88
+function buenosAiresArrows(d: Drawing, x: number, y: number, direction: 'left' | 'right' | 'both') {
+  const shaft = 'M-51 0L-11 -40H23L-6 -11H51V11H-6L23 40H-11Z'
+  if (direction === 'both') {
+    path(d,shaft,white,0,x-6,y-32,.71)
+    path(d,shaft,white,0,x+6,y+32,-.71)
+  } else path(d,shaft,white,0,x,y,direction === 'left' ? 1 : -1)
+}
+
+function buenosAires({ name, block, range, arrow: direction, district, outer = 'right' }: Sign, blue = false) {
+  const main = label(name.trim(),'Roboto',31,-.014)
+  const address = label(range ? `${range.from} - ${range.to}` : String(block ?? '').trim(),'Roboto',31,-.025)
+  const area = blue ? '' : String(district ?? '').trim()
+  const comuna = label(/^\d+$/.test(area) ? `Comuna ${area}` : area,'Roboto',21)
+  const w = Math.max(528,Math.max(main.width,address.width,comuna.width)+(direction ? 181 : 44))
+  const d = blade(w,211,.38,blue ? '#294681' : '#1e1e1e',0)
+  for (const y of [58,105,152]) rect(d,0,y,w,1,0,'#ffffff24')
+  const x = outer === 'right' ? w-22 : 22
+  put(d,main,x,address.width || comuna.width ? 49 : 115,white,outer)
+  put(d,address,x,145,white,outer)
+  put(d,comuna,x,190,white,outer)
+  const offset = outer === 'right' ? 0 : w-153
   if (direction === 'pedestrian') {
-    // CC0: commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg
-    const scale = .26
-    const ix = w-112, iy = (h-435.88*scale)/2
-    const tx = ix-426.35*scale, ty = iy-339.904*scale
-    path(d,'M609.783 377.023c0 20.503-16.621 37.123-37.123 37.123-20.503 0-37.123-16.621-37.123-37.123 0-20.503 16.621-37.123 37.123-37.123 20.503 0 37.123 16.621 37.123 37.123z',white,0,tx,ty,scale)
-    path(d,'M516.35 490.41s-30.339 157.53-36.871 168.19c-5.5865 9.1154-49.18 80.642-49.18 80.642-9.3065 15.26-.48739 26.17 9.3724 31.862 8.3938 4.8456 26.437 3.6458 32.403-6.5301 0 0 48.366-75.267 53.643-91.5 3.6534-11.238 12.143-57.857 12.143-57.857s46.996 48.47 52.143 57.143c6.4876 10.933 18.571 87.143 18.571 87.143 2.8898 13.56 15.822 17.982 29.286 15.714 10.633-1.7908 21.753-8.9851 19.286-22.143 0 0-10.746-88.36-19.286-102.86-10.191-17.302-65-76.429-65-76.429l15.714-70s10.086 20.446 17.143 29.286c8.0255 10.053 58.571 39.286 58.571 39.286 4.6363 3.1097 15.133 1.3962 19.286-6.4286 3.3332-6.2806 3.1763-16.454-4.2857-21.429 0 0-41.655-26.151-51.429-34.286-10.87-9.03-32.86-69.27-32.86-69.27-6.8208-9.3864-16.151-19.742-32.143-20-16.119-.26028-24.187 8.6196-31.429 13.571 0 0-61.747 45.105-67.857 54.286-6.1469 9.236-17.143 78.571-17.143 78.571-1.7236 7.9 1.3621 14.253 10.714 16.429 11.443 2.662 19.645-4.4634 20.714-10 0 0 7.0508-54.765 12.143-62.857 5.9288-9.4214 26.346-20.521 26.346-20.521z',white,0,tx,ty,scale)
-  } else if (direction === 'left' || direction === 'right') {
-    arrow(d,x,y,direction === 'right',white,3)
-  } else if (direction === 'both') {
-    arrow(d,x,y+20,true,white,3)
-    arrow(d,x,y-20,false,white,3)
-  }
+    rect(d,offset+61,22,18,18,9,white)
+    path(d,'M68 48Q71 39 80 41L110 54V85H104L101 60L93 59L98 80L113 139L105 144L86 99L77 113L69 144L58 141L67 104L81 81L73 66L67 77L46 85L43 79L61 69Z',white,0,offset)
+  } else if (direction) buenosAiresArrows(d,offset+(direction === 'both' ? 69 : 84),direction === 'both' ? 83 : 105,direction)
   return d
 }
 
@@ -520,7 +516,8 @@ export const americas = {
   boston, philadelphia, 'philadelphia-chinatown': philadelphiaChinatown, santiago, 'washington-dc': washington, seattle, portland,
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
   toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
-  'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
+  'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'buenos-aires-casa': buenosAires,
+  'buenos-aires-blue': sign => buenosAires(sign,true), 'rio-de-janeiro': rio,
   'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
   sydney, wellington, 'cape-town': capeTown, johannesburg: capeTown,
 } satisfies Record<string, (sign: Sign) => Drawing>
