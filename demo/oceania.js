@@ -1,5 +1,5 @@
 export const oceaniaExamples = [
-  ['melbourne', 'Melbourne', [{ name: 'Rush Place' }, { name: 'Flinders Street' }, { name: 'AC/DC Lane' }]],
+  ['melbourne', 'Melbourne', [{ name: 'Rush Place' }, { name: 'Flinders Street' }, { name: 'Bourke Street' }]],
   ['melbourne-old', 'Melbourne · Older numbered signs', [
     { name: 'Flinders Street', block: '282 - 210' },
     { name: 'Elizabeth Street', block: '168 - 124' },
