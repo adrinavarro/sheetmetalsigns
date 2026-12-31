@@ -16,15 +16,37 @@ function splitStreet(value: string) {
   return suffix ? [name.slice(0,at).trim(),suffix] : [name,'']
 }
 
-function melbourne({ name }: Sign) {
+function melbourne({ name, block, range }: Sign, older = false) {
   const [street, suffix] = splitStreet(name)
-  const main = label(street,'Cabin',106)
-  const end = label(suffix,'Cabin',74)
-  const width = main.width + (end.width ? 38+end.width : 0)
-  const d = plate(Math.max(800,width+135),198,.198,'#003f84',4)
+  const face = older ? 'Arimo Bold' : 'Barlow Condensed'
+  const cap = older ? 84 : 100
+  const main = label(street,face,cap)
+  const end = label(suffix,face,cap)
+  const numbers = label(older ? (range ? `${range.from} - ${range.to}` : String(block ?? '').trim()) : '',face,31)
+  const width = main.width + (end.width ? 36+end.width : 0)
+  const d = plate(Math.max(540,Math.max(width,numbers.width)+120),198,.198,older ? '#142e78' : '#2455c6',0)
+  rect(d,0,0,d.width,13,0,'#00000040')
+  rect(d,0,185,d.width,13,0,'#ffffff26')
   const x = (d.width-width)/2
-  put(d,main,x,145)
-  put(d,end,x+main.width+38,145)
+  const baseline = numbers.width ? 116 : 99+cap/2
+  put(d,main,x,baseline)
+  put(d,end,x+main.width+36,baseline)
+  put(d,numbers,(d.width+Math.max(width,numbers.width))/2,175,'#fff','right')
+  return d
+}
+
+// MCC-701, public roads below 80 km/h.
+function maroondah({ name }: Sign) {
+  const [street, suffix] = splitStreet(name)
+  const header = label('CITY OF MAROONDAH','Arimo Bold',25)
+  const main = label(street.toUpperCase(),'Barlow Condensed',100,.045)
+  const end = label(suffix.toUpperCase(),'Barlow Condensed',50,.045)
+  const width = Math.max(header.width,main.width+(end.width ? 26+end.width : 0))
+  const d = plate(Math.max(500,width+80),200,.2,'#fff',0)
+  const x = (d.width-width)/2
+  put(d,header,x,47,'#161616')
+  put(d,main,x,175,'#00653c')
+  put(d,end,x+main.width+26,125,'#00653c')
   return d
 }
 
@@ -100,7 +122,7 @@ function nzBlade(city: keyof typeof blades, { name, arrow: direction }: Sign) {
 }
 
 export const oceania = {
-  melbourne, brisbane, perth, adelaide,
+  melbourne, 'melbourne-old': sign => melbourne(sign,true), maroondah, brisbane, perth, adelaide,
   auckland: sign => nzBlade('auckland',sign),
   christchurch: sign => nzBlade('christchurch',sign),
   'hamilton-nz': sign => nzBlade('hamilton-nz',sign),

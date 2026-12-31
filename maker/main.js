@@ -99,6 +99,7 @@ const fields = {
   philadelphia: ['block', 'Block'],
   stockholm: ['block', 'Block range'],
   sydney: ['block', 'Address range'],
+  'melbourne-old': ['block', 'Address range (optional)'],
   'buenos-aires': ['block', 'Block range'],
   'buenos-aires-blue': ['block', 'Block range'],
   'las-condes-el-golf': ['block', 'Number'],

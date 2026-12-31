@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-157 designs with 362 examples and download a transparent PNG. Local examples appear by default;
+159 designs with 366 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -113,6 +113,16 @@ Sydney follows [City of Sydney drawing 6.2.1](https://www.cityofsydney.nsw.gov.a
 and the [George Street blade](https://commons.wikimedia.org/wiki/File:George_Street,_Sydney_sign.jpg).
 Use `block` for the optional address range. Gill Sans Regular is used when
 installed; bundled Cabin Regular provides the fallback and layout metrics.
+
+[Melbourne](https://tactile.earth/signs/#melbourne) uses Barlow Condensed for the
+unnumbered Rush Place style. [Older blades](https://tactile.earth/signs/#melbourne-old)
+use Arimo Bold and an optional lower-right `block` or `range`. Both fonts are
+approximations based on [@def_not_bird’s photos](https://x.com/def_not_bird/status/2138484199443300614).
+The [Greater Melbourne council map](https://x.com/def_not_bird/status/2138484492398653551)
+by @gertiegoogoo shows Flinders Street and Norman Road.
+[Maroondah](https://tactile.earth/signs/#maroondah) follows the below-80 km/h layout in
+[MCC-701](https://www.maroondah.vic.gov.au/files/assets/public/v/1/documents/development/building/maroondah-standard-drawing/engineering-standard-drawings/mcc-701-01.pdf),
+with a black council heading and green lettering. Council logos are omitted.
 
 Warsaw follows [the city's MSI drawings](https://zdm.waw.pl/wp-content/uploads/2020/10/2_Dokumentacja-techniczna-468.pdf#page=13),
 which name Humanist 777 Roman Condensed, and a [photo of the blades](https://commons.wikimedia.org/wiki/File:Tablica_MSI_Aleje_Jerozolimskie_r%C3%B3g_Marsza%C5%82kowskiej.JPG).
@@ -253,7 +263,7 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   arrow panel sits opposite, independently of traffic direction.
 - `district`: postcode, district, neighbourhood or directional quadrant.
   `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin,
-  Istanbul, Ankara, Santiago Centro, Temuco, Buenos Aires, Brisbane, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).
+  Istanbul, Ankara, Santiago Centro, Temuco, Buenos Aires, Brisbane, `melbourne-old`, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).
   São Paulo uses `block` for the CEP and `name2` for the short street name.
   In Chennai `district` is the zone and `block` the ward.
   In Shanghai, `suffixDirection: 'N'` selects the north/south axis and `outer: 'right'` swaps the ends.
