@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-151 designs with 343 examples and download a transparent PNG. Local examples appear by default;
+157 designs with 358 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -124,15 +124,21 @@ Readers' photographs and corrections, December 2026:
 
 | Sign Maker | Basis and limits |
 | --- | --- |
-| [Istanbul](https://tactile.earth/signs/#istanbul) | [Layout and one colour per district](https://en.wikipedia.org/wiki/Street_signs_of_Istanbul). `name2` is the neighbourhood and `district` picks the colour of the bottom strip. The screen colours approximate the Pantone inks. |
-| [Ankara](https://tactile.earth/signs/#ankara), [Izmir](https://tactile.earth/signs/#izmir) | One reader's photographs. Municipal emblems and transit pictograms are left out. |
+| [Istanbul](https://tactile.earth/signs/#istanbul) | [District colours](https://en.wikipedia.org/wiki/Street_signs_of_Istanbul) approximate the Pantone inks. `name2` is the neighbourhood; `district` and `block` (TN) share the bottom strip. The [house numbers and arrow](https://pbs.twimg.com/media/HayF-cgWoAE8xdp.png) sit beside the road type. A leading [Şehit](https://pbs.twimg.com/media/Haya-KxXUAAzf3A.png) gets its own smaller line. |
+| [Ankara](https://tactile.earth/signs/#ankara), [İzmir](https://tactile.earth/signs/#izmir) | On the blue İzmir plate `name2` is the neighbourhood between the [fixed street identifier](https://www.izmir.bel.tr/tr/Projeler/meydanlar-caddeler-sokaklar-numaralandirildi-levhalandi/1357/4) (`block`, TN) and arrow. Municipal emblems and transit pictograms are left out. |
+| [Kielce](https://tactile.earth/signs/#kielce) | [Reader's photograph](https://pbs.twimg.com/media/HayNEDiWoAAnl2g.jpg). Mixed case, abbreviated `ul.` and an inset black line, without the municipal shield. |
 | [Philadelphia](https://tactile.earth/signs/#philadelphia), [Chinatown](https://tactile.earth/signs/#philadelphia-chinatown) | [The six-sided blade](https://hiddencityphila.org/2013/06/signs-of-change/). A numeric `block` supplies both ends, `suffixDirection` the yellow compass letter. Names of up to six letters get the bell, as on a photographed Palmer St blade. 第十街 is a translation, not a transcribed sign. |
 | [Montréal](https://tactile.earth/signs/#montreal) | One reader's photograph of Rue Saint-André. The city's rosette is its official mark, so it is left out. |
 | [Helsinki](https://tactile.earth/signs/#helsinki), [old enamel](https://tactile.earth/signs/#helsinki-old) | [Street signs in Helsinki](https://commons.wikimedia.org/wiki/Category:Street_name_signs_in_Helsinki). The city calls the historic face [Koru or Katukoru](https://www.kirjastot.fi/kysy/mika-on-helsingin-keskustan-vanhempien). Helsinki Enamel is an independent alphabet drawn from photographs, not the city font. |
 | [Prague](https://tactile.earth/signs/#prague) | Use `district` for the complete second line, e.g. `Staré Město - Praha 1` on Karlova. [Prague’s sign guide](https://praha.eu/ulicni-tabule-soucasnost) specifies the quarter and numbered city district. |
 | [Kuala Lumpur](https://tactile.earth/signs/#kuala-lumpur) | `block` is the postcode on the orange line. |
 | [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Contributed by [manucorsu](https://github.com/manucorsu). The [walking figure](https://commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg) is CC0. |
+| [Buenos Aires · Casa Estudio](https://tactile.earth/signs/#buenos-aires-casa) | [Marcela Romero and Pablo Cosgaya](https://www.casaestudio.com.ar/trabajos/?categoria=consultoria#senalizacion-urbana) were on the team led by [Diana Cabeza](https://estudiocabeza.com/proyectos-total/urbano/mobiliario-urbano). The black implementation, not the blue proposal. Univers is a reader identification, not confirmed; the illustration uses Arimo Bold and an original walking figure. |
 | [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
+| [Santiago Centro](https://tactile.earth/signs/#santiago-centro) | [Red lettering on stainless steel](https://media.biobiochile.cl/wp-content/uploads/2023/08/polemica-cambio-calles-santiago.jpg). `range` keeps the photographed order. |
+| [Las Condes · El Golf](https://tactile.earth/signs/#las-condes-el-golf) | [Isidora Goyenechea](https://www.alamy.com/santiago-chile-october-16-2018-outdoor-view-of-informative-sign-of-isidora-goyenechea-located-in-financial-center-buildings-oof-santiago-de-chile-n-las-condes-image230751594.html). Arched green panel with `block` below the street name. |
+| [Talca](https://tactile.earth/signs/#talca) | [Calle 9 Norte](https://www.atentos.cl/wp-content/uploads/2018/06/IMG_4968_Fotor.jpg), with the arrow in a pale disc. |
+| [Temuco](https://tactile.earth/signs/#temuco) | The [city's wood signs](https://www.temuco.cl/temuco-acerca-su-historia-con-la-de-personajes-historicos-de-chile-gracias-a-la-ia-en-las-senaleticas-de-la-ciudad/) link to local history videos. The illustration omits the QR codes. |
 | [Kraków](https://tactile.earth/signs/#krakow) | [The city's wayfinding design](https://krakow.pl/zalacznik/295049) and a photograph of the cream blades. |
 | [Poznań](https://tactile.earth/signs/#poznan) | [City manual](https://www.poznan.pl/mim/public/main/attachments.att?co=show&instance=1017&parent=83657&lang=pl&id=244766) and photographs of the graphite blades. |
 | [Gdańsk](https://tactile.earth/signs/#gdansk) | The city information system's example sheet and [lettering standard, p. 4](https://bip.nieruchomoscigda.pl/file/nz/38671#page=4). Both lines prefer locally installed Arial Narrow CE or Arial Narrow, falling back to bundled Archivo Narrow Regular. Districts outside the five examples use brown. |
@@ -236,7 +242,8 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
 - `block`: string or number; `arrow`: `'left'` or `'right'`, and `'both'` in
-  Izmir, Santiago and Buenos Aires, which also takes `'pedestrian'`; `suffixDirection`:
+  Istanbul, İzmir, Ñuñoa, Talca, Temuco, El Golf and both Buenos Aires designs
+  (which also take `'pedestrian'`); `suffixDirection`:
   e.g. `'W'` for a Los Angeles block.
 - `outer`: the end away from the pole, `'left'` or `'right'`. Switch it for
   the back face of a Los Angeles, Korean, Tokyo or Hong Kong sign. It moves
@@ -244,7 +251,7 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
 - `district`: postcode, district, neighbourhood or directional quadrant.
   `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin,
-  Brisbane, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).
+  Istanbul, Ankara, Santiago Centro, Temuco, Buenos Aires, Brisbane, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).
   São Paulo uses `block` for the CEP and `name2` for the short street name.
   In Chennai `district` is the zone and `block` the ward.
   In Shanghai, `suffixDirection: 'N'` selects the north/south axis and `outer: 'right'` swaps the ends.

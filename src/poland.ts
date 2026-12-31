@@ -111,4 +111,13 @@ function warsawOldTown(sign: Sign) {
   return d
 }
 
-export const poland = { krakow, poznan, gdansk, 'warsaw-old-town': warsawOldTown }
+function kielce(sign: Sign) {
+  const { kind, street } = polishStreet(sign)
+  const main = label([kind === 'ulica' ? 'ul.' : kind,street].filter(Boolean).join(' '),'Barlow Condensed',36)
+  const d = plate(Math.max(368,main.width+44),80,.22,white,6)
+  frame(d,4,'#151515',1.8,5)
+  center(d,main,57,'#151515')
+  return d
+}
+
+export const poland = { krakow, poznan, gdansk, kielce, 'warsaw-old-town': warsawOldTown }

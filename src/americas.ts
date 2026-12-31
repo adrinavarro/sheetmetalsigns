@@ -376,6 +376,23 @@ function buenosAires({ name, block, range: addressRange, arrow: direction, distr
   return d
 }
 
+function buenosAiresCasa({ name, block, range, arrow: direction }: Sign) {
+  const main = label(name.trim(),'Arimo Bold',28)
+  const address = label(range ? `${range.from} - ${range.to}` : String(block ?? '').trim(),'Arimo Bold',28)
+  const w = Math.max(360,Math.max(main.width,address.width)+(direction ? 152 : 40))
+  const d = blade(w,144,.38,'#151617',1)
+  put(d,main,w-20,address.width ? 59 : 89,white,'right')
+  put(d,address,w-20,115,white,'right')
+  if (direction === 'pedestrian') {
+    rect(d,68,18,21,21,10.5,white)
+    path(d,'M62 43H78L92 62L109 69L105 79L84 71L76 62L71 81L87 96L94 124H80L73 103L58 91L50 106L33 124H16L39 96L49 63L37 70L32 87H21L27 62Z',white)
+  } else if (direction === 'both') {
+    arrow(d,16,46,false,white,3.2)
+    arrow(d,16,98,true,white,3.2)
+  } else if (direction) arrow(d,16,72,direction === 'right',white,3.2)
+  return d
+}
+
 // Ñuñoa's framed blade, with its direction in a panel of its own.
 function santiago({ name, arrow: direction }: Sign) {
   const { runs, width } = lines(caps(name),value => label(value,'Archivo Narrow Regular',26,.02),190)
@@ -520,7 +537,7 @@ export const americas = {
   boston, philadelphia, 'philadelphia-chinatown': philadelphiaChinatown, santiago, 'washington-dc': washington, seattle, portland,
   'miami-beach': miamiBeach, 'beverly-hills': beverlyHills, 'santa-fe': santaFe, savannah,
   toronto, 'toronto-legacy': torontoLegacy, montreal, vancouver, 'mexico-city': sign => ceramic(sign,true), havana,
-  'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'rio-de-janeiro': rio,
+  'san-juan': sign => ceramic(sign,false), 'buenos-aires': buenosAires, 'buenos-aires-casa': buenosAiresCasa, 'rio-de-janeiro': rio,
   'rio-corner': rioCorner, 'sao-paulo': saoPaulo,
   sydney, wellington, 'cape-town': capeTown, johannesburg: capeTown,
 } satisfies Record<string, (sign: Sign) => Drawing>

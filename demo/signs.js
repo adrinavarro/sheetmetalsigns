@@ -103,6 +103,7 @@ export const examples = [
     { name: 'Lipowa', district: 'Golęcino-Gocław', range: { from: 8, to: 4 } },
     { name: 'Szkolna', district: 'Golęcino-Gocław' },
   ]],
+  ['kielce', 'Kielce', [{ name: 'ul. płk. St. Dąbka' }, { name: 'ul. Wojska Polskiego' }]],
   ['krakow', 'Kraków', [
     { name: 'Floriana Straszewskiego', range: { from: 2, to: 1 }, district: 'I Stare Miasto' },
     { name: 'Podzamcze', range: { from: 8, to: 14 }, district: 'I Stare Miasto' },
@@ -144,15 +145,19 @@ export const examples = [
   ['liverpool', 'Liverpool', [{ name: 'Penny Lane', district: 'L18' }, { name: 'Mathew Street' }]],
   ['athens', 'Athens', [{ name: 'Ερμού', name2: 'Ermou' }, { name: 'Athinas' }]],
   ['istanbul', 'Istanbul', [
+    { name: 'İstiklal Caddesi', name2: 'Tomtom Mahallesi', district: 'Beyoğlu', block: 20, range: { from: 1, to: 265 }, arrow: 'both' },
     { name: 'Adam Mickiewicz Sokağı', name2: 'Polonezköy', district: 'Beykoz' },
     { name: 'İstiklal Caddesi', name2: 'Kuloğlu', district: 'Beyoğlu' },
     { name: 'Bağdat Caddesi', district: 'Kadıköy' },
+    { name: 'Hanımefendi Sokağı', name2: 'Merkez Mahallesi', district: 'Şişli', block: 15, range: { from: 160, to: 2 }, arrow: 'left' },
+    { name: 'Şehit Cengiz Erdoğan Sokağı', name2: 'İncirköy Mahallesi', district: 'Beykoz', block: 29, range: { from: 28, to: 2 }, arrow: 'right' },
   ]],
   ['ankara', 'Ankara', [
     { name: 'Gazi Mustafa Kemal Bulvarı', name2: 'Kızılay Mahallesi', district: 'Çankaya', range: { from: 2, to: 42 } },
     { name: 'Atatürk Bulvarı', district: 'Çankaya' },
   ]],
   ['izmir', 'Izmir · İzmir', [
+    { name: 'Fransa Sokağı', name2: 'Kültür Mahallesi', block: 9, arrow: 'both' },
     { name: 'Sakarya Caddesi', arrow: 'left' },
     { name: '1593/1. Sokak', block: 10, arrow: 'both' },
   ]],
@@ -274,10 +279,25 @@ export const examples = [
     { name: 'Av. del Libertador', block: '6200-6300', district: 13, arrow: 'both' },
     { name: 'Florida', block: '700-600', district: 1, arrow: 'pedestrian' },
   ]],
-  ['santiago', 'Santiago · Ñuñoa', [
+  ['buenos-aires-casa', 'Buenos Aires · Casa Estudio', [
+    { name: 'Carlos Pellegrini', block: '900 - 800', arrow: 'left' },
+    { name: 'Av. Córdoba', block: '4100 - 4200', arrow: 'both' },
+    { name: 'Lavalle', block: '500 - 600', arrow: 'pedestrian' },
+  ]],
+  ['santiago', 'Chile · Santiago · Ñuñoa', [
     { name: 'Suárez Mujica', arrow: 'both' },
     { name: 'Av. Pedro de Valdivia', arrow: 'left' },
   ]],
+  ['santiago-centro', 'Chile · Santiago Centro', [
+    { name: 'Paseo Huérfanos', range: { from: 1098, to: 1000 } },
+    { name: 'Paseo Ahumada', range: { from: 298, to: 200 } },
+    { name: 'Miraflores', range: { from: 301, to: 399 } },
+  ]],
+  ['las-condes-el-golf', 'Chile · Las Condes · Barrio El Golf', [
+    { name: 'Isidora Goyenechea', block: 3621, arrow: 'both' },
+  ]],
+  ['talca', 'Chile · Talca', [{ name: 'Calle 9 Norte', arrow: 'both' }]],
+  ['temuco', 'Chile · Temuco', [{ name: 'Av. San Martin', range: { from: 769, to: 715 }, arrow: 'right' }]],
   ['sao-paulo', 'São Paulo', [
     { name: 'Avenida Paulista', block: '01310-200', range: { from: 1512, to: 2132 } },
     { name: 'Rua Augusta' },
