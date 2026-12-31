@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-158 designs with 361 examples and download a transparent PNG. Local examples appear by default;
+157 designs with 362 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -132,7 +132,7 @@ Readers' photographs and corrections, December 2026:
 | [Helsinki](https://tactile.earth/signs/#helsinki), [old enamel](https://tactile.earth/signs/#helsinki-old) | [Street signs in Helsinki](https://commons.wikimedia.org/wiki/Category:Street_name_signs_in_Helsinki). The city calls the historic face [Koru or Katukoru](https://www.kirjastot.fi/kysy/mika-on-helsingin-keskustan-vanhempien). Helsinki Enamel is an independent alphabet drawn from photographs, not the city font. |
 | [Prague](https://tactile.earth/signs/#prague) | Use `district` for the complete second line, e.g. `Staré Město - Praha 1` on Karlova. [Prague’s sign guide](https://praha.eu/ulicni-tabule-soucasnost) specifies the quarter and numbered city district. |
 | [Kuala Lumpur](https://tactile.earth/signs/#kuala-lumpur) | `block` is the postcode on the orange line. |
-| [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Contributed by [manucorsu](https://github.com/manucorsu). The [walking figure](https://commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg) is CC0. |
+| [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Black Casa Estudio plate, also available under the original `buenos-aires-casa` ID. Thanks to [manucorsu](https://github.com/manucorsu) for the original contribution and [installation photos](https://x.com/manu_corsu/status/2138463388120531085). `district` optionally adds the Comuna. The [Venezuela sign](https://commons.wikimedia.org/wiki/File:Calle_Venezuela_-_Buenos_Aires.jpg) shows a right-pointing arrow on the left. |
 | [Buenos Aires · Casa Estudio](https://tactile.earth/signs/#buenos-aires-casa), [blue proposal](https://tactile.earth/signs/#buenos-aires-blue) | [Marcela Romero and Pablo Cosgaya](https://www.casaestudio.com.ar/trabajos/?categoria=consultoria#senalizacion-urbana) were on the team led by [Diana Cabeza](https://estudiocabeza.com/proyectos-total/urbano/mobiliario-urbano). [Casa Estudio’s original proposal was blue; the installed signs were black](https://x.com/CasaEstudioBa/status/2138317666695672077). Both previews use Roboto ExtraBold as an open approximation. The suggested identification of Univers is unconfirmed. |
 | [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
 | [Santiago Centro](https://tactile.earth/signs/#santiago-centro) | [Red lettering on stainless steel](https://media.biobiochile.cl/wp-content/uploads/2023/08/polemica-cambio-calles-santiago.jpg). `range` keeps the photographed order. |
@@ -242,13 +242,15 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
 - `block`: string or number; `arrow`: `'left'` or `'right'`, and `'both'` in
-  Istanbul, İzmir, Ñuñoa, Talca, Temuco, El Golf and all three Buenos Aires designs
+  Istanbul, İzmir, Ñuñoa, Talca, Temuco, El Golf and both Buenos Aires designs
   (which also take `'pedestrian'`); `suffixDirection`:
   e.g. `'W'` for a Los Angeles block.
 - `outer`: the end away from the pole, `'left'` or `'right'`. Switch it for
   the back face of a Los Angeles, Korean, Tokyo or Hong Kong sign. It moves
   the slant, point or chevron without reversing the lettering or Korean range
   arrow. If omitted, the shape follows `arrow`, then defaults to `'left'`.
+  In Buenos Aires `outer` selects the text side (default `'right'`); the
+  arrow panel sits opposite, independently of traffic direction.
 - `district`: postcode, district, neighbourhood or directional quadrant.
   `range: { from, to }` supplies addresses in Korea, Shanghai, Warsaw, Szczecin,
   Istanbul, Ankara, Santiago Centro, Temuco, Buenos Aires, Brisbane, Rio and [São Paulo](https://www.cetsp.com.br/media/1469459/PlacaIdentVLogradRev00.pdf).

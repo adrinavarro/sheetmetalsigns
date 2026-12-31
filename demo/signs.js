@@ -279,13 +279,14 @@ export const examples = [
   ['dubai', 'Dubai', [{ name: 'Al Hamriya', name2: 'الحمرية' }, { name: 'Al Majles St', name2: 'شارع المجلس' }]],
   ['dubai-zaabeel', 'Dubai · Zaa’beel 1 rollout', [{ name: 'Al Majles St', name2: 'شارع المجلس' }, { name: 'Zaa’beel St', name2: 'شارع زعبيل' }]],
   ['jerusalem', 'Jerusalem', [{ name: 'רחוב יפו', name2: 'شارع يافا', name3: 'Jaffa Street' }, { name: 'King George Street' }]],
-  ['buenos-aires', 'Buenos Aires', [
-    { name: 'Av. Corrientes', block: '1100-1200', district: 1, arrow: 'right' },
-    { name: 'Av. Córdoba', block: '500-600', district: 1, arrow: 'left' },
-    { name: 'Av. del Libertador', block: '6200-6300', district: 13, arrow: 'both' },
-    { name: 'Florida', block: '700-600', district: 1, arrow: 'pedestrian' },
+  ['buenos-aires', 'Buenos Aires · Casa Estudio', [
+    { name: 'Venezuela', block: '200 - 300', district: 1, arrow: 'right' },
+    { name: 'Armenia', block: '1700 - 1800', district: 14, arrow: 'right', outer: 'left' },
+    { name: 'Costa Rica', block: '4500 - 4600', district: 14, arrow: 'left', outer: 'left' },
+    { name: 'Av. De Mayo', block: '900 - 1000', arrow: 'right' },
+    { name: 'Tacuarí', block: '0 - 50', arrow: 'left', outer: 'left' },
+    ...casaExamples,
   ]],
-  ['buenos-aires-casa', 'Buenos Aires · Casa Estudio', casaExamples],
   ['buenos-aires-blue', 'Buenos Aires · Casa Estudio · Blue proposal', casaExamples],
   ['santiago', 'Chile · Santiago · Ñuñoa', [
     { name: 'Suárez Mujica', arrow: 'both' },

@@ -47,13 +47,18 @@ it('keeps Chilean street numbers in plate order and adds only requested panels',
   expect(measure('las-condes-el-golf',{...sign,arrow:'both'}).outline).toHaveLength(2)
 })
 
-it('abbreviates the Kielce street prefix once and keeps the two Buenos Aires designs distinct', () => {
+it('abbreviates the Kielce street prefix once', () => {
   for (const name of ['ul. Wojska Polskiego','ulica Wojska Polskiego','Wojska Polskiego']) {
     expect(values('kielce',{name})).toEqual(['ul. Wojska Polskiego'])
   }
+})
+
+it('uses the black Casa plate with an optional Comuna for both Buenos Aires IDs', () => {
   const sign = {name:'Lavalle',range:{from:500,to:600},district:1,arrow:'pedestrian'}
-  expect(values('buenos-aires-casa',sign)).toEqual(['Lavalle','500 - 600'])
+  expect(toSVG('buenos-aires',sign)).toBe(toSVG('buenos-aires-casa',sign))
   expect(values('buenos-aires',sign)).toEqual(['Lavalle','500 - 600','Comuna 1'])
+  expect(values('buenos-aires',{...sign,district:'  '})).toEqual(['Lavalle','500 - 600'])
+  expect(values('buenos-aires-blue',sign)).toEqual(['Lavalle','500 - 600'])
 })
 
 it('keeps Casa’s proposal and installed plate aligned for all directions', () => {

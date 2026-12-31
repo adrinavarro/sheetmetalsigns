@@ -20,7 +20,7 @@ const arrows = {
   oakland: oneWay, berkeley: oneWay, 'mountain-view': oneWay, stanford: oneWay, 'warsaw-old-town': oneWay,
   'new-york-downtown': oneWay, istanbul: twoWay, izmir: twoWay, santiago: twoWay,
   talca: twoWay, temuco: twoWay, 'las-condes-el-golf': twoWay,
-  'buenos-aires': pedestrian, 'buenos-aires-casa': pedestrian, 'buenos-aires-blue': pedestrian,
+  'buenos-aires': pedestrian, 'buenos-aires-blue': pedestrian,
 }
 const fields = {
   'ho-chi-minh-city': ['name2', 'Street type (above)'],
@@ -100,7 +100,6 @@ const fields = {
   stockholm: ['block', 'Block range'],
   sydney: ['block', 'Address range'],
   'buenos-aires': ['block', 'Block range'],
-  'buenos-aires-casa': ['block', 'Block range'],
   'buenos-aires-blue': ['block', 'Block range'],
   'las-condes-el-golf': ['block', 'Number'],
 }
@@ -111,7 +110,7 @@ const extraFields = {
   ankara: ['name2', 'Neighbourhood'],
   'warsaw-old-town': ['block', 'House number'],
   'kuala-lumpur': ['block', 'Postcode'],
-  'buenos-aires': ['district', 'Comuna'],
+  'buenos-aires': ['district', 'Comuna (optional)'],
   'philadelphia-chinatown': ['block', 'Block'],
   'fukuoka-tenjin': ['block', 'Marker'],
   hyderabad: ['name3', 'Urdu name'],
@@ -238,6 +237,18 @@ function select(id, sample) {
     label.append(arrows[id] === oneWay && fields[id][0] === 'block' ? 'Block arrow' : 'Arrow', direction)
     save.before(label)
     additional.set('arrow', direction)
+  }
+  if (id === 'buenos-aires') {
+    const label = document.createElement('label')
+    const side = document.createElement('select')
+    // The arrow sits opposite the outer (street name) end.
+    side.add(new Option('Left', 'right'))
+    side.add(new Option('Right', 'left'))
+    side.value = sample?.outer ?? 'right'
+    side.onchange = render
+    label.append('Arrow panel', side)
+    save.before(label)
+    additional.set('outer', side)
   }
   if (id === 'beijing') {
     const label = document.createElement('label')
@@ -370,7 +381,7 @@ save.onclick = () => {
   link.click()
 }
 function showSelection() {
-  const slug = location.hash.slice(1)
+  const slug = location.hash === '#buenos-aires-casa' ? 'buenos-aires' : location.hash.slice(1)
   const card = cards.find(card => card.id === slug || card.choices.some(sign => sign.slug === slug)) ?? cards[0]
   samples.checked = true
   choose(card, card.choices.find(sign => sign.slug === slug) ?? card.choices[0], true, false)

@@ -5,6 +5,20 @@ import { svg } from '../src/drawing.ts'
 const render = (id, sign) => svg(americas[id](sign))
 const values = (id, sign) => americas[id](sign).items.filter(i => i.kind === 'text').map(i => i.value)
 
+it('moves the Buenos Aires panel without reversing traffic or the street name', () => {
+  for (const arrow of ['left','right','both','pedestrian']) {
+    const sign = { name:'Costa Rica', block:'4500 - 4600', district:14, arrow }
+    const right = americas['buenos-aires'](sign)
+    const left = americas['buenos-aires']({...sign,outer:'left'})
+    const symbol = d => d.items.find(i => i.kind === 'path')
+    const name = d => d.items.find(i => i.kind === 'text')
+    expect(symbol(right).x).toBeLessThan(name(right).x)
+    expect(symbol(left).x).toBeGreaterThan(name(left).x + name(left).width)
+    expect(symbol(left).scale).toBe(symbol(right).scale)
+    expect(name(left).value).toBe(name(right).value)
+  }
+})
+
 describe('Rio plates', () => {
   it('stacks the type over the name, biography and footer details', () => {
     const sign = {name:'Avenida Presidente Vargas',name2:'1882 - 1954. Presidente do Brasil de 1930 a 1945 e de 1951 a 1954.',
