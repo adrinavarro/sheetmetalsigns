@@ -29,6 +29,7 @@ faces = [
     ("libre-baskerville", 700),
     ("noto-sans-sundanese", 600),
     ("overpass", 600),
+    ("roboto", 800),
     ("roboto-slab", 600),
     ("stardos-stencil", 400),
     ("tenor-sans", 400),

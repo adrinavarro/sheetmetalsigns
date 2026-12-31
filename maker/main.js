@@ -20,7 +20,7 @@ const arrows = {
   oakland: oneWay, berkeley: oneWay, 'mountain-view': oneWay, stanford: oneWay, 'warsaw-old-town': oneWay,
   'new-york-downtown': oneWay, istanbul: twoWay, izmir: twoWay, santiago: twoWay,
   talca: twoWay, temuco: twoWay, 'las-condes-el-golf': twoWay,
-  'buenos-aires': pedestrian, 'buenos-aires-casa': pedestrian,
+  'buenos-aires': pedestrian, 'buenos-aires-casa': pedestrian, 'buenos-aires-blue': pedestrian,
 }
 const fields = {
   'ho-chi-minh-city': ['name2', 'Street type (above)'],
@@ -101,6 +101,7 @@ const fields = {
   sydney: ['block', 'Address range'],
   'buenos-aires': ['block', 'Block range'],
   'buenos-aires-casa': ['block', 'Block range'],
+  'buenos-aires-blue': ['block', 'Block range'],
   'las-condes-el-golf': ['block', 'Number'],
 }
 

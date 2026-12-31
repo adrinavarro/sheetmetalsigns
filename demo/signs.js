@@ -5,6 +5,12 @@ import { brazilExamples } from './brazil.js'
 import { indianMetrosExamples } from './indianMetros.js'
 import { japanExamples } from './japan.js'
 
+const casaExamples = [
+  { name: 'Carlos Pellegrini', block: '900 - 800', arrow: 'left' },
+  { name: 'Av. Córdoba', block: '4100 - 4200', arrow: 'both' },
+  { name: 'Lavalle', block: '500 - 600', arrow: 'pedestrian' },
+]
+
 export const examples = [
   ['san-francisco', 'San Francisco', [
     { name: 'Lombard Street', block: 1000, arrow: 'left' },
@@ -279,11 +285,8 @@ export const examples = [
     { name: 'Av. del Libertador', block: '6200-6300', district: 13, arrow: 'both' },
     { name: 'Florida', block: '700-600', district: 1, arrow: 'pedestrian' },
   ]],
-  ['buenos-aires-casa', 'Buenos Aires · Casa Estudio', [
-    { name: 'Carlos Pellegrini', block: '900 - 800', arrow: 'left' },
-    { name: 'Av. Córdoba', block: '4100 - 4200', arrow: 'both' },
-    { name: 'Lavalle', block: '500 - 600', arrow: 'pedestrian' },
-  ]],
+  ['buenos-aires-casa', 'Buenos Aires · Casa Estudio', casaExamples],
+  ['buenos-aires-blue', 'Buenos Aires · Casa Estudio · Blue proposal', casaExamples],
   ['santiago', 'Chile · Santiago · Ñuñoa', [
     { name: 'Suárez Mujica', arrow: 'both' },
     { name: 'Av. Pedro de Valdivia', arrow: 'left' },

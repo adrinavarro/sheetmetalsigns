@@ -10,7 +10,7 @@ fabrication specifications.
 [![Street signs from London, Tokyo, Oakland, Stanford, Paris and New York](maker/public/street-signs.png)](https://tactile.earth/signs/)
 
 [Try Sign Maker](https://tactile.earth/signs/) to preview your street on
-157 designs with 358 examples and download a transparent PNG. Local examples appear by default;
+158 designs with 361 examples and download a transparent PNG. Local examples appear by default;
 type a name to compare it across cities, or clear it to restore the examples.
 These are city-inspired illustrations, not exact reproductions of municipal standards.
 For example, Athens uses drawn capitals based on the [Ermou plaque](https://commons.wikimedia.org/wiki/File:Place_name_sign,_Odos_Ermou_(cropped).jpg).
@@ -133,7 +133,7 @@ Readers' photographs and corrections, December 2026:
 | [Prague](https://tactile.earth/signs/#prague) | Use `district` for the complete second line, e.g. `Staré Město - Praha 1` on Karlova. [Prague’s sign guide](https://praha.eu/ulicni-tabule-soucasnost) specifies the quarter and numbered city district. |
 | [Kuala Lumpur](https://tactile.earth/signs/#kuala-lumpur) | `block` is the postcode on the orange line. |
 | [Buenos Aires](https://tactile.earth/signs/#buenos-aires) | Contributed by [manucorsu](https://github.com/manucorsu). The [walking figure](https://commons.wikimedia.org/wiki/File:Man_walking_icon_1410105361.svg) is CC0. |
-| [Buenos Aires · Casa Estudio](https://tactile.earth/signs/#buenos-aires-casa) | [Marcela Romero and Pablo Cosgaya](https://www.casaestudio.com.ar/trabajos/?categoria=consultoria#senalizacion-urbana) were on the team led by [Diana Cabeza](https://estudiocabeza.com/proyectos-total/urbano/mobiliario-urbano). The black implementation, not the blue proposal. Univers is a reader identification, not confirmed; the illustration uses Arimo Bold and an original walking figure. |
+| [Buenos Aires · Casa Estudio](https://tactile.earth/signs/#buenos-aires-casa), [blue proposal](https://tactile.earth/signs/#buenos-aires-blue) | [Marcela Romero and Pablo Cosgaya](https://www.casaestudio.com.ar/trabajos/?categoria=consultoria#senalizacion-urbana) were on the team led by [Diana Cabeza](https://estudiocabeza.com/proyectos-total/urbano/mobiliario-urbano). [Casa Estudio’s original proposal was blue; the installed signs were black](https://x.com/CasaEstudioBa/status/2138317666695672077). Both previews use Roboto ExtraBold as an open approximation. The suggested identification of Univers is unconfirmed. |
 | [Santiago · Ñuñoa](https://tactile.earth/signs/#santiago) | [Blades in Ñuñoa](https://commons.wikimedia.org/wiki/File:R%C3%B3tulos_de_calles_en_la_comuna_de_%C3%91u%C3%B1oa,_Santiago_de_Chile.jpg). Other communes differ. |
 | [Santiago Centro](https://tactile.earth/signs/#santiago-centro) | [Red lettering on stainless steel](https://media.biobiochile.cl/wp-content/uploads/2023/08/polemica-cambio-calles-santiago.jpg). `range` keeps the photographed order. |
 | [Las Condes · El Golf](https://tactile.earth/signs/#las-condes-el-golf) | [Isidora Goyenechea](https://www.alamy.com/santiago-chile-october-16-2018-outdoor-view-of-informative-sign-of-isidora-goyenechea-located-in-financial-center-buildings-oof-santiago-de-chile-n-las-condes-image230751594.html). Arched green panel with `block` below the street name. |
@@ -242,7 +242,7 @@ Choose `generic` yourself for a plain slate sign with the name as written, an op
   overrides the [sourced French names](src/names.ts). The list includes
   historical names; individual modern plates may differ.
 - `block`: string or number; `arrow`: `'left'` or `'right'`, and `'both'` in
-  Istanbul, İzmir, Ñuñoa, Talca, Temuco, El Golf and both Buenos Aires designs
+  Istanbul, İzmir, Ñuñoa, Talca, Temuco, El Golf and all three Buenos Aires designs
   (which also take `'pedestrian'`); `suffixDirection`:
   e.g. `'W'` for a Los Angeles block.
 - `outer`: the end away from the pole, `'left'` or `'right'`. Switch it for

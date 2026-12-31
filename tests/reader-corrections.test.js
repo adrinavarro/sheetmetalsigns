@@ -56,6 +56,16 @@ it('abbreviates the Kielce street prefix once and keeps the two Buenos Aires des
   expect(values('buenos-aires',sign)).toEqual(['Lavalle','500 - 600','Comuna 1'])
 })
 
+it('keeps Casa’s proposal and installed plate aligned for all directions', () => {
+  for (const arrow of ['left','right','both','pedestrian',undefined]) {
+    const sign = {name:'Av. Córdoba',range:{from:4100,to:4200},arrow}
+    const blue = toSVG('buenos-aires-blue',sign)
+    expect(blue).toContain('SMS Roboto')
+    expect(blue.replace('#294681','#1e1e1e')).toBe(toSVG('buenos-aires-casa',sign))
+    expect(blue.match(/<path /g) ?? []).toHaveLength(arrow === 'both' ? 2 : arrow ? 1 : 0)
+  }
+})
+
 it('puts block ends, compass and bell on Philadelphia blades', () => {
   const gold = '#f2bd3c'
   expect(toSVG('philadelphia',{ name:'Palmer Street' })).toContain(gold)

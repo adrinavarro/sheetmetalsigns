@@ -13,6 +13,7 @@ export const typefaces = {
   // https://en.wikipedia.org/wiki/Street_signs_of_Istanbul
   istanbul: 'Kent, drawn for the city by Yetkin Başarır.',
   'buenos-aires-casa': 'A reader suggests Univers; the design credits do not confirm the typeface.',
+  'buenos-aires-blue': 'The installed signs were black. Blue was the original proposal from the design team.',
   montreal: 'Univers 55 for the street type and direction, Univers 65 for the name, according to a local reader.',
   helsinki: 'Helvetica, according to a local reader.',
   'helsinki-old': 'Koru (Katukoru). The preview uses Helsinki Enamel, our own drawing of the historic lettering.',
